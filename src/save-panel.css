@@ -1,0 +1,26 @@
+.save-panel p {
+  white-space: pre-line;
+  line-height: 1.55;
+  color: var(--cream);
+}
+.save-panel footer .btn {
+  flex: 1 1 auto;
+}
+.save-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin: 0.9rem 0;
+}
+.save-actions button {
+  flex: 1 1 8rem;
+}
+.forgeHero .import-save {
+  display: block;
+  margin: 0.75em auto 0;
+  font-size: 0.93em;
+  color: #f4cf92;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  padding: 0.3em 0.8em;
+}

@@ -32,6 +32,7 @@ Zırhçı → Sahneyi düzenle → Görseli indir → Komutu kopyala → dış a
 | --- | --- |
 | Başlangıç | `index.html`, `src/game.ts` ekranlar, diyaloglar, girdi, gezinme ve bazı durum değişiklikleri |
 | Oyun durumu | `src/model.ts` tipler, `src/rules.ts` kayıt, geçişler, ekonomi, rakipler, tur çözümü |
+| Kayıt koruması | `src/save-format.ts` şema ve göç, `src/save-store.ts` korumalı yazma, `src/save-panel.ts` uyarı ve JSON aktarımı. `tests/saves.test.mjs` ve `tests/ludus.test.mjs` kayıt testleri. |
 | 3B gladyatör | `src/appearance.ts` yüz, vücut, ekipman ve rakip kimlikleri. Şehir, arena, profil, çanta ve oluşturucu aynı görünümü ve `src/arena/fighter.js` iskeletini kullanır. `src/arena/preview.js` önizlemeyi çizer. WebGL 2 kapalıysa eski çizimler kalır. |
 | Karakter | `src/identity.ts` görünüm, başlangıç tarzı ve eşya listesi, `src/growth.ts` puanlar, itibar, ekipman yuvaları, tribün ve dükkân metinleri |
 | Dünya | `src/plaza.ts` harita ve yürüyüş, `src/city/life.ts` şehir nüfusu ve yollar, `citizens.js` 3D karakterler, `pigeons.ts` güvercinler, `src/air.ts` ortak efektler |
@@ -52,7 +53,7 @@ Rakibin hamlesi onaydan önce açıklanmaz. Menü, ipuçları ve hasar tahmini r
 - Vite, TypeScript, Three.js, Canvas 2D, DOM ve CSS. Ana kaynak `src/`. Eski `dist/` dosyalarını düzenleme veya kaynak sayma. Web çıktısı `build/`, çevrimdışı çıktı `portable/Ludus.html`. Yayından önce hedef dizini doğrula.
 - Emre 3D hareketleri onayladı. Şehir, dükkân ve dövüşte WebGL 2 varsa Three.js kullan, yoksa 2D yolu koru. Arka planlar katmanlı illüstrasyon. Kılıç izi ve kıvılcım konumunu saldırı pozundan hesapla. Şehirde vatandaşların işi, kıyafeti ve davranışı ayırt edilebilsin. Şöhret ve saat kalabalığı değiştirsin.
 - Yeni oyun kuralını mümkünse DOM'dan bağımsız ve test edilebilir yaz. Durum değişimini tek yerde yap. Tur sonucunu `resolveTurn` belirler. Animasyon sonucu oynatır. Yenileme, hızlı tıklama ve az hareket aynı oyun sonucunu vermeli.
-- LocalStorage anahtarı `ludus-1`, ilk incelemede kayıt sürümü `edition: 3`. Eski kayıtları taşı, alan ve dizi sıralarını göç olmadan değiştirme. Bozuk veriyi sessizce ezme. Gerçek profilde yeni oyun başlatma, kayıt veya tarayıcı verisi silme. Denemelerde ayrı profil kullan. Port, alan adı, protokol ve çevrimdışı dosya değişince kayıt alanı değişebilir.
+- LocalStorage anahtarı `ludus-1`, ilk incelemede kayıt sürümü `edition: 3`. Eski kayıtları taşı, alan ve dizi sıralarını göç olmadan değiştirme. Bozuk veriyi sessizce ezme. `ludus-1-corrupt` kopyasını doğrulamadan ve oyuncu onaylamadan ana kaydı değiştirme. Yeni kalıcı alanları doğrulama ve eski sürüm testleriyle birlikte güncelle. Gerçek profilde yeni oyun başlatma, kayıt veya tarayıcı verisi silme. Denemelerde ayrı profil kullan. Port, alan adı, protokol ve çevrimdışı dosya değişince kayıt alanı değişebilir.
 - IndexedDB `ludus-sahneler` sürüm 1, depo `intro`. Mekân başına özgün Blob ve başlangıç zamanı saklanır. MP4/WebM, en fazla 60 MiB, sessiz oynatma, en çok 3 saniye. Kişisel klip varsayılan sahneden önce gelir. Depolama hatasında oturumluk kullanım ve uyarı korunmalı.
 - Ücretsiz, açık kaynak çözümleri öncele. PixiJS, GSAP ve Spine entegre değil. Yeni bağımlılık için ölçülebilir fayda, lisans, paket boyutu, çevrimdışı uyum ve bakım yükünü değerlendir.
 

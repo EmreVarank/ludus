@@ -1,64 +1,7 @@
-import { normalizeFeatures } from './appearance.ts';
-import type { GameSave, Move } from './model';
+import { newGame } from './save-format.ts';
+import { openSave } from './save-store.ts';
+import type { Move } from './model';
 
-const saveKey = 'ludus-1';
-function newGame(): GameSave {
-  return {
-    created: false,
-    features: normalizeFeatures(),
-    origin: null,
-    look: 0,
-    jobs: [0, 0, 0, 0],
-    shift: null,
-    name: 'Cassius',
-    day: 1,
-    hp: 100,
-    energy: 6,
-    gold: 120,
-    fame: 0,
-    rank: 0,
-    loss: 0,
-    level: 1,
-    xp: 0,
-    points: 6,
-    edition: 3,
-    late: false,
-    love: 0,
-    stat: [0, 0, 0, 0, 0, 0, 0, 0],
-    hair: 0,
-    owned: [[0], [0], [0], [0], [0], [0]],
-    gear: [0, 0, 0, 0, 0, 0],
-    bonds: [0, 0, 0],
-    chats: [0, 0, 0],
-    favor: [0, 0, 0],
-    salve: 1,
-    meal: false,
-    style: false,
-    log: ['Kente geldin. İlk rakibin arenada seni bekliyor.'],
-    fight: null,
-    result: null,
-    calm: false,
-  };
-}
-let s = newGame(),
-  offline = false;
-try {
-  const data = localStorage.getItem(saveKey);
-  if (data) {
-    const old = JSON.parse(data);
-    s = { ...newGame(), edition: 0, points: 0, created: true, ...old };
-    s.features = normalizeFeatures(old.features, s.look, s.hair);
-  }
-} catch {
-  offline = true;
-}
-function save() {
-  try {
-    localStorage.setItem(saveKey, JSON.stringify(s));
-  } catch {
-    offline = true;
-  }
-}
 const gear: [string, number, number][][] = [
   [
     ['Acemi kılıcı', 0, 0],
@@ -242,7 +185,7 @@ function options(plan = ''): Move[] {
     ...(s.stat[7] ? [['Ay Işığı', 2, 15 + 5 * s.stat[7], 0, attack, 13] as Move] : []),
   ];
 }
-function resolveTurn(index: number) {
+function resolveTurn(index: number, random = Math.random) {
   const f = s.fight,
     r = rival(),
     choice = options()[index];
@@ -255,9 +198,9 @@ function resolveTurn(index: number) {
     return;
   const pool = f.previous === 'g' ? r.pattern.replaceAll('g', '') : r.pattern;
   // Honour moves already committed in older mid-fight saves.
-  const plan = f.plan ?? pool[Math.floor(Math.random() * pool.length)];
+  const plan = f.plan ?? pool[Math.floor(random() * pool.length)];
   const m = options(plan)[index];
-  const critical = m[2] > 0 && Math.random() * 100 < crit();
+  const critical = m[2] > 0 && random() * 100 < crit();
   const hit = Math.min(f.hp, Math.floor(m[2] * (critical ? 1.5 : 1)));
   let healed = 0;
   if (index === 3) {
@@ -319,7 +262,6 @@ function resolveTurn(index: number) {
   return { hit, damage, healed, critical, plan };
 }
 
-// Older characters get the same six starting points as new ones.
 gear.push(
   [
     ['Boş', 0, 0],
@@ -344,16 +286,18 @@ gear.push(
 );
 const categories = ['Silah', 'Gövde', 'Miğfer', 'Bilek', 'Çizme', 'Kalkan'];
 const effects = ['saldırı', 'savunma', 'can', 'saldırı', 'kritik', 'savunma'];
-function upgrade() {
-  if (!s.edition) {
-    s.points += 6;
-    s.edition = 3;
-  }
-  while (s.stat.length < 8) s.stat.push(0);
-  while (s.gear.length < 6) s.gear.push(0);
-  while (s.owned.length < 6) s.owned.push([0]);
+export const saves = openSave(gear.map((slot) => slot.length));
+let s = saves.initial;
+let notifyFailure: (() => void) | undefined;
+export function onSaveFailure(handler: () => void) {
+  notifyFailure = handler;
 }
-upgrade();
+function save() {
+  const previous = saves.issue;
+  const written = saves.save(s);
+  if (!written && previous !== saves.issue) queueMicrotask(() => notifyFailure?.());
+  return written;
+}
 const val = (t: number) => gear[t][s.gear[t]][1];
 const maxEnergy = () => 6 + s.stat[6];
 const isNight = () => s.late || s.energy <= 2;
@@ -402,7 +346,6 @@ export {
   league,
   foes,
   discount,
-  offline,
   options,
   resolveTurn,
   begin,

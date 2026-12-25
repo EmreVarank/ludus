@@ -15,7 +15,8 @@ import {
   power,
   armor,
   levelNeed,
-  offline,
+  saves,
+  onSaveFailure,
   audience,
   options,
   resolveTurn,
@@ -36,6 +37,7 @@ import { bindMusic, musicRow, musicScene, startMusic, toggleMusic } from './musi
 import { playerOutfit, rivalOutfit } from './appearance';
 import { preview } from './arena/preview.js';
 import './game.css';
+import { savePanelOpen, transfer, warnSave } from './save-panel';
 import './identity.css';
 
 const $ = <K extends string>(id: K) =>
@@ -596,10 +598,13 @@ function openPanel(id: string, keep = false) {
       lead = 'Ludus · Arenanın Yükseleni';
       html =
         '<p>' +
-        (offline
-          ? 'Kayıt alanı kapalı. Sayfayı kapatırsan ilerlemen silinebilir.'
+        (saves.issue
+          ? 'Otomatik kayıt durdu. Ayrılmadan önce ilerlemeni dışa aktar.'
           : 'Oyun bu tarayıcıya her hamleden sonra kaydedilir.') +
-        '</p>' +
+        '</p><div class="save-actions">' +
+        btn('Dışa aktar', 'export-save') +
+        btn('İçe aktar', 'import-save', false, 'quiet') +
+        '</div>' +
         row(icon(0), 'Nasıl oynanır?', 'Dövüş, ekonomi ve dostluklar', btn('Rehber', 'help')) +
         musicRow() +
         row(
@@ -801,7 +806,7 @@ function render() {
   else town();
 }
 function act(input: string) {
-  if (locked) return;
+  if (locked || transfer(input)) return;
   const [a, v, w] = input.split(':'),
     i = Number(v),
     j = Number(w);
@@ -970,7 +975,7 @@ panel.addEventListener('submit', (e) => {
   act('name');
 });
 document.addEventListener('keydown', (e) => {
-  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  if (savePanelOpen() || e.ctrlKey || e.metaKey || e.altKey) return;
   if (
     e.key.toLowerCase() === 'm' &&
     !(e.target as Element).matches('input:not([type=range]),textarea,[contenteditable]')
@@ -990,7 +995,9 @@ document.addEventListener('keydown', (e) => {
     openPanel('settings');
   }
 });
+onSaveFailure(warnSave);
 render();
+warnSave();
 
 export {
   message,

@@ -3,7 +3,7 @@
 **25 Aralık 2026 · v5.0.0 · İlk inceleme**  
 İlk incelemenin ardından Emre'nin onayıyla Three.js hareketleri ana oyuna eklendi. [Şehir ve arena kaydı](arena/ludus.mp4) 13,1 saniyelik sessiz oynanış örneği. İlk inceleme ölçümleri 2. bölümde, değişiklikler ve yeni ölçümler 3. bölümde.
 
-**Önerilen sıra** — Kayıt korumasını güçlendir. Düelloda farklı duruşları ve kalkan temaslarını geliştir. Dükkânların hareketlerini düşük güçlü cihazlarda ölç. Şehirde kayıp kese üzerinden tanıkları ve gecikmiş sonuçları dene.
+**Önerilen sıra** — Aşama 1 onayından sonra dövüş dengesini ölç. Düelloda farklı duruşları ve kalkan temaslarını geliştir. Dükkânların hareketlerini düşük güçlü cihazlarda ölç. Şehirde kayıp kese üzerinden tanıkları ve gecikmiş sonuçları dene.
 
 ## 1. Bugün çalışan oyun
 
@@ -17,7 +17,7 @@
 | Meydan | 12 ana olay, 4 devam olayı. Günlükte 3 ödüllü görev ve son 40 kayıt | Ana sıra sabit. Tek `follow` alanı yalnızca tam ertesi gün eşleşiyor |
 | Meslekler | Demircide zamanlama, hancıda sipariş, şifacıda ölçü. Üç vardiyada bir terfi, 4 rütbe. Okçuluk ayrı talim | Az hareket açıkken iki zamanlama oyunu merkezde sabitleniyor |
 | Şehir | Sabah, ikindi, gece. Enerji ve elle geceye geçme etkili. Şöhrete göre gündüz 7–11, gece 3–5 yaya, ayrıca nöbetçiler, sohbet edenler ve olay kişisi | Rotalar belirli. Vatandaşların kalıcı kişisel hafızası yok |
-| Kayıt ve video | Otomatik oyun kaydı, eski kayıt dönüşümü, süren dövüş ve vardiya. Altı mekâna ayrı klip atanabiliyor | Kişisel videolar yerel. Altı sahne Three.js ile çalışıyor. WebGL 2 kapalıysa sabit kare gösteriliyor. Oyun içi ses efektleri yok |
+| Kayıt ve video | Doğrulamalı otomatik kayıt, bozuk verinin ayrı kopyası, JSON içe ve dışa aktarma, eski kayıt dönüşümü, süren dövüş ve vardiya. Altı mekâna ayrı klip atanabiliyor | Kişisel videolar yerel. Altı sahne Three.js ile çalışıyor. WebGL 2 kapalıysa sabit kare gösteriliyor. Oyun içi ses efektleri yok |
 
 ### Sekiz özelliğin gerçek etkisi
 
@@ -83,8 +83,9 @@ Kaynak kapsamı `README.md`, giriş ve yapılandırma, `src/` altındaki 12 Type
 ### P0 · Geri dönüş ve kayıt koruması
 
 - [x] 3D geçişinden önce yerel kaynak kopyası alındı. Geçici klasör kalıcı sürüm geçmişi sağlamıyor.
-- [ ] İlk Git sürümünü oluştur ve eski dağıtımı silmeden yayın hedefini doğrula.
-- [ ] Kayıt okuma, doğrulama ve sürüm geçişini ayır. Bozuk ham veriyi koru. Kullanıcıya kurtarma ve yedekleme sun. Eski sürüm, yanlış tür, geçersiz indeks, depolama engeli, eksik alan, açık dövüş ve yarım vardiya testleri ekle.
+- [ ] Git geçmişi mevcut. Eski dağıtımı silmeden yayın hedefini doğrula.
+- [x] **Aşama 1 · Kayıt koruması.** Kayıt okuma, doğrulama, göç ve yazma ayrıldı. Bozuk ham veri ayrı anahtarda saklanıyor. Yedek doğrulanana ve oyuncu işlemi onaylayana kadar ana kayıt korunuyor. Ayarlar ekranında JSON aktarımı, ilk ekranda yedek yükleme var.
+- [x] **34/34 test**, tip kontrolü ve tam derleme geçti. İzole Chrome profillerinde çevrimdışı sürümde 1366×768, 360×640 ve 844×390 boyutlarında kurtarma, dosya aktarımı, iptal, kota ve engellenmiş depolama sınandı. Tarayıcı verileri silinirse yerel kopya da silinir.
 - [ ] İzole tarayıcı senaryolarını tekrarlanabilir hâle getir. Kayıt yükleme aynı ödülü iki kez vermemeli. Puan, altın, görünüm, envanter, olaylar ve özel sahne korunmalı.
 
 ### P1 · Dükkânlar

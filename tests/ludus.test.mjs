@@ -15,7 +15,13 @@ test('Sahne aralığı video dışına taşmaz', () => {
   assert.deepEqual(bounds(8, -1), { from: 0, to: 3 });
   assert.deepEqual(bounds(8, 1.5), { from: 1.5, to: 4.5 });
 });
-test('Eski kayıt görünümü, altını ve puanları kaybetmeden yüklenir', async () => {
+test('Eski kayıt görünümü, altını ve puanları kaybetmeden yüklenir', async (t) => {
+  // The migration uses its own browser state. Restore the first session's snapshot afterwards.
+  const original = new Map(data);
+  t.after(() => {
+    data.clear();
+    for (const [key, value] of original) data.set(key, value);
+  });
   const old = {
     ...game.newGame(),
     name: 'Emre',
@@ -38,6 +44,21 @@ test('Eski kayıt görünümü, altını ve puanları kaybetmeden yüklenir', as
   a.save();
   const b = await import('../src/rules.ts?reload');
   assert.deepEqual([b.s.name, b.s.look, b.s.hair, b.s.points, b.s.gold], ['Emre', 3, 2, 8, 432]);
+});
+test('Bozuk ludus-1 ile açılışta save ve resetSave kaydın üstüne yazmaz', async (t) => {
+  const original = new Map(data);
+  t.after(() => {
+    data.clear();
+    for (const [k, v] of original) data.set(k, v);
+  });
+  const raw = '{"gear":';
+  data.set('ludus-1', raw);
+  const session = await import('../src/rules.ts?broken');
+  assert.equal(session.saves.issue, 'damaged');
+  assert.equal(session.save(), false);
+  session.resetSave();
+  assert.equal(data.get('ludus-1'), raw);
+  assert.equal(data.get(session.saves.backup), raw);
 });
 test('Zırh ve şöhret etkileri korunur', () => {
   game.resetSave();

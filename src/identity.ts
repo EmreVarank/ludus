@@ -149,7 +149,9 @@ function creator() {
     '<footer>' +
     (old ? btn('Vazgeç', 'discard', false, 'quiet') : '') +
     btn((old ? 'Kaydet' : 'Şehre gir') + ' ' + icon(7), 'create', false, 'gilt') +
-    '</footer></section></div>';
+    '</footer>' +
+    (old ? '' : '<button type="button" class="import-save" data-do="import-save">Yedekten yükle</button>') +
+    '</section></div>';
   const view = playerOutfit(s, draft);
   view.gear[2] = 0;
   preview(

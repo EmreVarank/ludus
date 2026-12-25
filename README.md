@@ -48,6 +48,13 @@ npm run preview
 - `portable/Ludus.html` görselleri ve 3D sahneleri içinde taşıyan tek dosyalık çevrimdışı sürümdür. Güncel Chrome veya Edge ile açın.
 - Oyun tarayıcının yerel kayıt alanında `ludus-1` anahtarını korur. Önceki oyunu sürdürmek için aynı tarayıcı profilini ve aynı dosya konumunu kullanın. Tarayıcı verilerini temizlemek kayıtları siler.
 
+## Kayıtları taşıma ve kurtarma
+
+- **Ayarlar → Dışa aktar** ile mevcut gladyatörü JSON dosyasına kaydedin. Müzik ayarları ve kişisel dükkân videoları ayrı tutulur.
+- **Ayarlar → İçe aktar** veya ilk ekrandaki **Yedekten yükle** ile dosyayı seçin. En fazla 1 MB kabul edilir. İsim, gün, seviye ve altını kontrol edin. **Yedeği yükle** mevcut kaydın yerini alır. İptal ve geçersiz dosya kaydı değiştirmez.
+- Oyun kaydı okuyamazsa otomatik yazmayı durdurur. Bozuk metnin ayrı kopyasını aynı tarayıcıda `ludus-1-corrupt` anahtarında tutar. Farklı bir kopya varsa sayılı bir anahtar kullanır. **Ham kaydı indir** bozuk veriyi olduğu gibi saklar. Onarım yapmaz.
+- Tarayıcı depolamayı engellerse veya alan dolarsa uyarıyı dikkate alın. Ayrılmadan önce ilerlemenizi dışa aktarın. Tarayıcı verilerini temizlemek yerel yedekleri de siler.
+
 ## Dükkânlar
 
 [Altı sahneyi birlikte izle](arena/dukkanlar.mp4). Taverna, berber, hamam, talim alanı, demirci ve zırhçıda üç saniyelik girişler gerçek zamanlı oynar. Karakterler ve araçlar üç boyutlu, mekânların arka planları çizimdir. Dairesel okla hareketi tekrarlayabilirsiniz. Az hareket modunda tek poz çizilir. WebGL 2 kapalıysa oyun aynı sahnelerin kayıtlı karelerini gösterir.
@@ -67,7 +74,8 @@ Klipler sessiz oynatılır. Oyun video dosyasını bir sunucuya göndermez. Tara
 ## Kaynak haritası
 
 - `src/model.ts` kayıt, dövüş, poz ve etkinlik türleri
-- `src/rules.ts` oyun dengesi, ekonomi, kayıt dönüşümü ve tur çözümleme
+- `src/rules.ts` oyun dengesi, ekonomi ve tur çözümleme
+- `src/save-format.ts`, `src/save-store.ts`, `src/save-panel.ts` kayıt doğrulama, eski sürüm geçişi, saklama ve dosya aktarımı
 - `src/game.ts` ekranlar, kontroller ve gezinme
 - `src/identity.ts`, `src/growth.ts` karakter oluşturma ve gelişim
 - `src/appearance.ts`, `src/arena/preview.js` gladyatörlerin vücut oranları, giyilebilir ekipman ve hareketli önizleme
