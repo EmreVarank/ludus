@@ -25,15 +25,27 @@ Oyun temayı Web Audio ile çevrimdışı çalar. Gece vurmalılar hafifler. Are
 
 Gündüz meydandan geçerken güvercinlere yaklaşın. Gece sokaklar tenhalaşır. Şöhret arttıkça çarşıya daha çok yaya gelir ve tribün dolar. Rakibin hamlesi seçimden sonra belli olur. Tuşlarda temel hasar gösterilir. **Savuştur** ağır saldırıya denk gelirse karşılık verirsiniz. Titus ile dostluk +1 başlangıç odağı verir.
 
-**Gladyatör → Görünümü düzenle** ile mevcut karakterin yüzünü, saçını, sakalını, tenini, boyunu ve vücut yapısını değiştirin. Sınıf ve puanlar korunur. **Çanta** ve **Gladyatör** ekranında karakteri sürükleyin veya oklarla döndürün. Yüz düzenleme sırasında miğfer önizlemede gizlenir. WebGL 2 kapalıyken eski çizimler kullanılır ve ayrıntılı görünüm seçenekleri bu çizimlere yansımaz.
+3B karakter ve dükkân modellerinde ACES Filmic ton eşleme, ince prosedürel yüzey kabartısı ve pürüzlülük değişimi kullanılır. Arena ve dükkânlardaki yönlü gölgeler yumuşaktır. Modeller UV dokusu yerine kodla üretildiğinden yüzey ayrıntısı da shader ile hesaplanır. Zırhsız ve hafif zırhlı gladyatörler göğüs kayışlarının altında keten tunik giyer; kayışlar kumaşın üzerinde kalır. Oyuncu ve rakipler aynı modeli kullanır.
+
+Başlangıçta Cassius, Valeria, Marcus ve Aelia görünümlerinden birini seçebilirsiniz. **Gladyatör → Görünümü düzenle** ile mevcut karakterin yüzünü, saçını, sakalını, tenini, boyunu ve vücut yapısını değiştirin. Sınıf ve puanlar korunur. **Çanta** ve **Gladyatör** ekranında karakteri sürükleyin veya oklarla döndürün. Yüz düzenleme sırasında miğfer önizlemede gizlenir. WebGL 2 kapalıyken eski çizimler kullanılır ve ayrıntılı görünüm seçenekleri bu çizimlere yansımaz.
+
+## Dövüş dengesi
+
+Hızlı ve delici darbelere **Hızlı vur** ile karşılık verirsen gelen hasarın yaklaşık %22’sini alırsın. Bu darbeler ağır vuruşunun temel hasarını düşürür. **Savuştur** yalnızca ağır darbeyi durdurur ve karşı saldırı sağlar. Rakip gard aldığında **Ağır vur** daha çok hasar verir. Rakiplerin sözleri ve son hamleleri alışkanlıklarını anlamana yardımcı olur. Yeni hamle, geçerli bir seçimden sonra belirlenir.
+
+İlk ligdeki altı rakibi beş farklı puan dağılımıyla karşılaştırmak için `node scripts/balance.mjs 1000 42` çalıştır. İlk sayı her eşleşmenin tekrar sayısı, ikincisi rastgelelik tohumudur. `--details` her yapıyı ayrı gösterir. `--cycles` son üç rakipte 1–4 hamlelik döngüleri tarar ve her yapının en yüksek galibiyet oranını verir. Kodda 0 hızlı vuruş, 1 ağır vuruş, 2 savuşturmadır. Tireden sonraki rakam odak yetersizken kullanılacak hamleyi, + ise merhem ve büyü desteğini gösterir.
+
+Simülasyon gerçek `resolveTurn` fonksiyonunu kullanır. Her dövüş öncesinde ücretsiz uyku, bir yemek ve ilk merhemden sonra yenileme bütçesi varsayılır. Ekipmanlar başlangıç altını ve önceki galibiyetlerin geliriyle sırayla satın alınır. Ek iş, tekrarlı talim ve dostluk bonusları hesaba katılmaz.
 
 ## 3D talim arenası
 
-`npm run arena` geliştirme sunucusunu açar ve tarayıcıyı `/arena/` adresine yönlendirir. Sunucu açıksa mevcut yerel adresin sonuna `/arena/` ekleyin. WebGL 2 gerekir. Kısa sessiz kayıt [talim.mp4](arena/talim.mp4) dosyasında.
+`npm run arena` geliştirme sunucusunu açar ve tarayıcıyı `/arena/` adresine yönlendirir. Sunucu açıksa mevcut yerel adresin sonuna `/arena/` ekleyin. WebGL 2 gerekir. [talim.mp4](arena/talim.mp4) önceki modelin kaydıdır.
 
-Cassius ve Niko ile üç hareketi inceleyebilirsiniz. **1** hızlı vuruş, **2** ağır darbe, **3** savuşturma ve karşılık. Oynat düğmesiyle duraklatın, sürgüyle istediğiniz ana gidin. Hız düğmesi 1×, 0,5× ve 0,25× arasında geçiş yapar. Kamera düğmesiyle açı seçin veya sahneyi yatay sürükleyin.
+Cassius ve Niko aynı iskeletli prototipin iki renk çeşidini kullanır. **1** hızlı vuruş, **2** ağır darbe, **3** savuşturma ve karşılık, **4** düşme. Oynat düğmesiyle duraklatın, sürgüyle istediğiniz ana gidin. Hız düğmesi 1×, 0,5× ve 0,25× arasında geçiş yapar. Kamera düğmesiyle ön, yan, üç çeyrek ve dövüş görünümü arasında geçin veya sahneyi yatay sürükleyin.
 
-Talim ekranı ana oyunla aynı modelleri ve hareketleri kullanır. Kayıt, hasar, ödül veya karakter gelişimi içermez. Talim kontrolleri normal web derlemesine ve taşınabilir sürüme girmez.
+Talimde `arena/cassius.glb` hazır gelir. Kayıt, can hesabı, ödül veya karakter gelişimi içermez. Model ve talim kontrolleri normal web derlemesine ve taşınabilir sürüme girmez.
+
+Modeli yeniden üretmek için Python ve Blender 5.3 gerekir. Proje kökünde `python tools/build_gladiator.py --blender "C:\Program Files (x86)\Steam\steamapps\common\Blender\blender.exe"` çalıştırın. Blender PATH içindeyse `--blender` seçeneğini atlayın. Betik [iki kaynak paketi](ASSETS.md) indirir, doğrular ve geçici Blender profiliyle GLB'yi yeniden yazar. Tekrar indirmemek için `--cache` ile ayrı bir dizin belirtin. Bu dizinde `exact.zip` ve `ual.zip` önceden varsa çevrimdışı çalışır. Ardından `node --test tests/prototype.test.mjs` ile bütçeyi, bağlantıları, ayakları ve kılıç temasını doğrulayın.
 
 ## Test ve dağıtım
 

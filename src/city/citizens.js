@@ -325,6 +325,8 @@ export function population() {
   canvas.className = 'residents';
   canvas.setAttribute('aria-hidden', 'true');
   renderer = new T.WebGLRenderer({ canvas, alpha: true, antialias: true });
+  renderer.toneMapping = T.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.07;
   const cache = new Map();
   // Keep identical outfits on shared geometry even when the plaza fills up.
   function get(kind, index) {

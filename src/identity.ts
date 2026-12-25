@@ -128,7 +128,7 @@ function creator() {
               field(
                 '<span class="face">' +
                   fig(Math.min(hair, 2), i) +
-                  '</span><span class="sr">' +
+                  '</span><span class="face-name">' +
                   n +
                   '</span>',
                 'look:' + i,

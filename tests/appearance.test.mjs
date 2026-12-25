@@ -1,9 +1,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { Scene, Vector3 } from 'three';
+import { Color, Raycaster, Scene, Vector3 } from 'three';
 import { s, begin, options, resetSave, resolveTurn, gear, foes, newGame } from '../src/rules.ts';
 import { playerOutfit, rivalOutfit, normalizeFeatures } from '../src/appearance.ts';
 import { fighter } from '../src/arena/fighter.js';
+import { projectToShell } from '../src/arena/forge.js';
 import { sample, blade, gripHeight } from '../src/arena/motion.ts';
 
 test('Titus odak verir, yeni dövüşte önceden görülebilen hamle yoktur', () => {
@@ -46,6 +47,71 @@ test('Görünüm seçimi ve gelişim puanları modelde birleşir', () => {
   assert.deepEqual([after.cut, after.face, after.beard], [3, 2, 2]);
   after.gear[2] = 1;
   assert.equal(hero.gear[2], 0);
+});
+test('Giysi kayışları gövdenin ön ve arka yüzeyine dışarıdan oturur', () => {
+  const rows = [
+    [0.1, 0.1, 0.2],
+    [0.5, 0.2, 0.4],
+  ];
+  const surface = 0.15 * Math.sqrt(1 - (0.2 / 0.3) ** 2);
+  const front = projectToShell([0.01, 0.3, 0.2], rows, 0.036);
+  const back = projectToShell([-0.01, 0.3, 0.2], rows, 0.036);
+  assert.ok(front[0] >= surface + 0.035);
+  assert.ok(back[0] <= -surface - 0.035);
+});
+test('Zırhsız ve hafif zırhlı gladyatörler kayışların altında tunik giyer', () => {
+  const styles = [playerOutfit(newGame()), ...foes.map((_, i) => rivalOutfit(i))].filter(
+    (style) => style.gear[1] < 2,
+  );
+  assert.ok(styles.length >= 3);
+  for (const style of styles) {
+    const chest = fighter(new Scene(), 0, 0, style).kit.chest,
+      cloth = new Color(style.dye),
+      colors = chest.geometry.attributes.color;
+    let vertices = 0;
+    for (let i = 0; i < colors.count; i++)
+      if (
+        Math.abs(colors.getX(i) - cloth.r) < 1e-4 &&
+        Math.abs(colors.getY(i) - cloth.g) < 1e-4 &&
+        Math.abs(colors.getZ(i) - cloth.b) < 1e-4
+      )
+        vertices++;
+    assert.ok(vertices > 100, 'göğüs tuniği model geometrisinde görünür olmalı');
+  }
+});
+test('Kayıtlı Cassius, Valeria, Marcus, Aelia ve Selene görünümleri korunur', () => {
+  for (const [look, woman] of [false, true, false, true].entries()) {
+    const hero = newGame();
+    hero.look = look;
+    hero.features = normalizeFeatures(undefined, look);
+    assert.equal(playerOutfit(hero).woman, woman, `look ${look}`);
+  }
+  assert.equal(rivalOutfit(3).woman, true);
+});
+test('Önden bakıldığında tokalar ve aslanın yüzü giysinin arkasında kalmaz', () => {
+  // Check the first visible triangle in chest-local space, independent of the idle pose.
+  for (const build of [0, 3]) {
+    const hero = newGame();
+    hero.features.build = build;
+    for (const armor of [0, 1, 4]) {
+      hero.gear[1] = armor;
+      const chest = fighter(new Scene(), 0, 0, playerOutfit(hero)).kit.chest;
+      chest.matrixWorld.identity();
+      const visible = (y, z) => {
+        const ray = new Raycaster(new Vector3(1, y, z), new Vector3(-1, 0, 0));
+        const [hit] = ray.intersectObject(chest, false);
+        assert.ok(hit, `Gövde ${build}, zırh ${armor}, y=${y}, z=${z}`);
+        return new Color().fromBufferAttribute(chest.geometry.attributes.color, hit.face.a).getHexString();
+      };
+      if (armor === 4) {
+        for (const side of [-1, 1]) assert.equal(visible(0.407, side * 0.03), '331410', 'göz');
+        assert.equal(visible(0.378, 0), '342e31', 'burun');
+      } else {
+        for (const side of [-1, 1]) assert.equal(visible(0.385, side * 0.087), 'd3a052', 'perçin');
+        assert.equal(visible(0.315, 0), 'f4c870', 'toka');
+      }
+    }
+  }
 });
 test('Altı yuvada her eşyanın kendi model geometrisi var', () => {
   for (const [index, items] of gear.entries()) {

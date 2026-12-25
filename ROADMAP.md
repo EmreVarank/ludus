@@ -3,7 +3,19 @@
 **25 Aralık 2026 · v5.0.0 · İlk inceleme**  
 İlk incelemenin ardından Emre'nin onayıyla Three.js hareketleri ana oyuna eklendi. [Şehir ve arena kaydı](arena/ludus.mp4) 13,1 saniyelik sessiz oynanış örneği. İlk inceleme ölçümleri 2. bölümde, değişiklikler ve yeni ölçümler 3. bölümde.
 
-**Önerilen sıra** — Aşama 1 onayından sonra dövüş dengesini ölç. Düelloda farklı duruşları ve kalkan temaslarını geliştir. Dükkânların hareketlerini düşük güçlü cihazlarda ölç. Şehirde kayıp kese üzerinden tanıkları ve gecikmiş sonuçları dene.
+**26 Aralık 2026 · Aşama 2** — Rakibin son tamamlanmış hamlesi devam ihtimallerini etkiliyor. Geçerli bir seçimden önce hamle açıklanmıyor. Duruşla ipucu verme fikri onay bekliyor.
+
+İlk lig, beş yapı, taktik ve yapı başına 1.000 dövüş. Ana karşılaştırmanın tohumu 42. Son sütun, 2026 tohumuyla taranan 376 kısa döngüde tüm yapılar arasındaki en yüksek tekil oranı gösteriyor. Diğer sütunlar beş yapının ortalaması.
+
+| Rakip | Ağır / savuştur önce | Ağır / savuştur sonra | Durumsal bot | En iyi kısa döngü |
+|---|---:|---:|---:|---:|
+| Selene | %100 | %22,1 | %83,5 | %41,3 |
+| Umbra | %100 | %23,4 | %83,5 | %44,4 |
+| Aurelius | %99,7 | %1,9 | %79,4 | %26,8 |
+
+Bu sonuçlar sınırsız ek gelir, yüksek ligler veya daha uzun döngüler için garanti vermez.
+
+**26 Aralık 2026 · Aşama 3** — Tek gövdeli MPFB2 prototipi ve altı hareket yalnızca `/arena/` içinde incelenebilir. Ana oyun, kayıtlar ve taşınabilir sürüm mevcut modeli kullanıyor. Aşama 4 için görsel onay bekleniyor. Gerçek can değişimiyle temas eşleşmesi ana oyunda doğrulanacak.
 
 ## 1. Bugün çalışan oyun
 
@@ -95,6 +107,12 @@ Kaynak kapsamı `README.md`, giriş ve yapılandırma, `src/` altındaki 12 Type
 - [x] Özel video yükleme, 0,15–3,15 sn aralığını sayfa yenilendikten sonra geri alma, varsayılan sahneye dönme, mobil az hareket ve WebGL kapalıyken sabit kare Chrome'da sınandı.
 - [ ] Gerçek cihazda kararlı kare hızını ölç. Kısa başsız Chrome denemelerinde Taverna açıkken kare çağrılarının medyan aralığı eski sürümde 14–28 ms, 3D sahnede 28–48 ms çıktı. Ölçümler değişken ve ekran kartı performansını tek başına göstermiyor. Öncelik düşük güçlü cihazlarda gölgelerin maliyeti ve ilk giriş gecikmesi.
 
+### P1 · 3B malzeme ve ışık
+
+- [x] **25 Aralık 2026.** Kumaş ve ten dokusunun kumlu görünümü azaltıldı. Toka ve perçinler kayışlara bağlandı, aslan kabartmasının derinliği korundu. Önden görünürlük ve dükkân kenar ışığı için otomatik test eklendi. Dört başlangıç görünümünün adları seçim ekranında gösteriliyor.
+- [x] **25 Aralık 2026.** Arena ve dükkânlarda yumuşak VSM yönlü gölgeler; karakter, şehir ve dükkân modellerinde ACES Filmic ton eşleme. UV'siz el yapımı modellere düşük genlikli prosedürel yüzey kabartısı, pürüzlülük değişimi ve Fresnel kenar ışığı eklendi.
+- [ ] Ekran-uzayı AO ve gerçek zamanlı düzlemsel yansıma/kaustik eklenmedi: ana sahneler boyalı arka plan kullanıyor, büyük su yüzeyi yok ve ek post-process maliyeti mevcut performans hedefiyle uyuşmuyor. Hamamda geniş su yüzeyi oluşursa kaustikleri yeniden değerlendir.
+
 ### P1 · Tek düello ve ekipman
 
 - [x] **25 Aralık 2026 · Bağımsız Three.js denemesi.** `npm run arena` ile Cassius ve Niko için hızlı vuruş, ağır vuruş, kalkanla savuşturma ve karşılık oynatılabiliyor. İki karakter aynı temel anatomiyi kullanıyor. Özgün parçalı 3D modeller, eklem hesapları, gölgeler, temas ışığı, kıvılcımlar, kamera ve hız kontrolleri var. Arka plan mevcut arena illüstrasyonu. [Kısa önizleme](arena/talim.mp4).
@@ -105,6 +123,7 @@ Kaynak kapsamı `README.md`, giriş ve yapılandırma, `src/` altındaki 12 Type
 - [x] **16/16 test.** Altı rakibin vücut genişliği ve miğfer sorgucu değişiyor. Uzanırken omuz ve topuk hareketi, dalgalanan pelerin, geniş ekranda taş sütunlar ve zeminde 3D detaylar eklendi. Ek testler uzuvların hamledeki uzunluğunu, dükkân modellerini ve çekiç temasını denetliyor.
 - [ ] Rakiplerde temel iskelet ortak. Farklı dövüş duruşlarını, kalkan geçişlerini ve özgün darbe seslerini geliştir.
 - [x] **25 Aralık 2026.** Altı yuvanın modelleri ve gladyatörün görünümü çantada, profilde, şehirde ve arenada aynı kaynaktan okunuyor. Çanta ve profilde sürükleyerek döndürme, nefes, bakış, kılıç inceleme ve ağırlık aktarımı var. Güç, canlılık ve çeviklik vücut oranlarını veya duruşu değiştiriyor.
+- [x] **25 Aralık 2026.** Göğüs kayışları gövde kesitine göre dış yüzeye yerleştiriliyor. Zırhsız ve hafif zırhlı oyuncu/rakip modellerinde kayışların altına keten tunik ekleniyor; ağır göğüs zırhları korunuyor.
 - [x] Altı rakibe ayrı donanım ve vücut oranları verildi. Hamle bilgisi ve karşı hamle ipucu kaldırıldı. Eylem tuşları temel değerleri gösteriyor. Eski devam kayıtlarındaki hamleler gizli kalıyor.
 - [ ] WebGL 2 olmayan cihazlardaki eski çizimler için ayrıntılı görünüm desteğini genişlet.
 

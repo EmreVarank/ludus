@@ -3,6 +3,19 @@ import * as T from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
 export const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z);
+export function projectToShell(point, rows, clearance = 0) {
+  const [x, y, z] = point;
+  let i = 0;
+  while (i + 2 < rows.length && y > rows[i + 1][0]) i++;
+  const a = rows[i],
+    b = rows[i + 1],
+    t = T.MathUtils.clamp((y - a[0]) / (b[0] - a[0]), 0, 1),
+    rx = T.MathUtils.lerp(a[1], b[1], t),
+    rz = T.MathUtils.lerp(a[2], b[2], t),
+    side = Math.sign(x) || 1;
+  if (!rz || Math.abs(z) >= rz) return [x + side * clearance, y, z];
+  return [side * (rx * Math.sqrt(1 - (z / rz) ** 2) + clearance), y, z];
+}
 const sunsteel = '#ffae28';
 const alloy = new Set([
   '#b16a2c',
@@ -22,16 +35,17 @@ export const ink = new T.ShaderMaterial({
   side: T.DoubleSide,
   vertexShader: `
     attribute float polish;
-    varying vec3 pigment, n, local, worldPoint;
+    varying vec3 pigment, n, local, worldPoint, viewPoint;
     varying float metal;
     void main(){
       pigment=color; metal=polish; local=position;
       worldPoint=(modelMatrix*vec4(position,1.)).xyz;
+      viewPoint=(modelViewMatrix*vec4(position,1.)).xyz;
       n=normalMatrix*normal;
       gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
     }`,
   fragmentShader: `
-    varying vec3 pigment, n, local, worldPoint;
+    varying vec3 pigment, n, local, worldPoint, viewPoint;
     uniform vec3 hotPoint,fireColor;
     uniform float heat;
     varying float metal;
@@ -39,21 +53,40 @@ export const ink = new T.ShaderMaterial({
       p=fract(p*.1031);p+=dot(p,p.yzx+33.33);
       return fract((p.x+p.y)*p.z);
     }
+    float smoothNoise(vec3 p) {
+      vec3 cell=floor(p), f=fract(p);
+      f=f*f*(3.-2.*f);
+      return mix(
+        mix(mix(noise(cell),noise(cell+vec3(1.,0.,0.)),f.x),
+            mix(noise(cell+vec3(0.,1.,0.)),noise(cell+vec3(1.,1.,0.)),f.x),f.y),
+        mix(mix(noise(cell+vec3(0.,0.,1.)),noise(cell+vec3(1.,0.,1.)),f.x),
+            mix(noise(cell+vec3(0.,1.,1.)),noise(cell+vec3(1.,1.,1.)),f.x),f.y),f.z);
+    }
     void main(){
       vec3 N=normalize(n);
       if (N.z<0.) N=-N;
+      vec3 grain=local*vec3(68.,94.,78.);
+      float detail=1.-smoothstep(.45,1.2,length(fwidth(grain)));
+      float wear=smoothNoise(grain);
+      float bump=(wear-.5)*.00045*detail;
+      vec3 dx=dFdx(viewPoint),dy=dFdy(viewPoint);
+      vec3 r1=cross(dy,N),r2=cross(N,dx);
+      float det=dot(dx,r1);
+      N=normalize(abs(det)*N-sign(det)*(dFdx(bump)*r1+dFdy(bump)*r2));
       vec3 key=normalize(vec3(-.56,.84,.44));
       float l=dot(N,key);
       float band=.14+.24*smoothstep(-.18,-.115,l)+.38*smoothstep(.26,.33,l)+.36*smoothstep(.73,.83,l);
       band=mix(band,.21+.96*smoothstep(-.43,.98,l),.56*(1.-min(1.,metal)));
       vec3 light=mix(vec3(.64,.67,.91),vec3(1.14,1.,.86),smoothstep(-.35,.55,l));
-      float wear=noise(floor(local*vec3(190.,530.,270.)));
+      float roughness=.48+.38*smoothNoise(local*31.);
       float rim=pow(1.-max(N.z,0.),2.);
-      vec3 outColor=pigment*light*band*(.95+.085*wear);
+      vec3 outColor=pigment*light*band*(.99+.026*(wear-.5)*detail);
       float spec=max(dot(N,normalize(key+vec3(0.,0.,1.))),0.);
-      outColor+=vec3(1.,.86,.59)*(.055+metal*.87)*(.24*pow(spec,12.)+.85*pow(spec,68.));
+      outColor+=vec3(1.,.86,.59)*(.055+metal*.87)*(.24*pow(spec,mix(8.,18.,roughness))+.85*pow(spec,mix(92.,38.,roughness)));
       outColor+=vec3(1.,.54,.19)*rim*max(.0,N.y+.34-N.x*.65)*(.35+.53*metal);
       outColor+=vec3(.38,.56,.71)*pow(max(dot(N,normalize(vec3(1.,.35,.05))),0.),8.)*metal*.53;
+      float fresnel=pow(1.-max(dot(N,normalize(-viewPoint)),0.),3.);
+      outColor+=vec3(.23,.34,.47)*fresnel*(.045+.085*metal);
       outColor*=.095+.905*smoothstep(.07,.24,N.z);
       vec3 delta=hotPoint-worldPoint;
       outColor+=fireColor*heat*(.26+.61*metal)/(1.+dot(delta,delta)*15.);
@@ -62,6 +95,7 @@ export const ink = new T.ShaderMaterial({
         outColor=.26*outColor+vec3(1.,.154,.008)+vein*vec3(1.,.72,.22);
       }
       gl_FragColor=vec4(outColor,1.);
+      #include <tonemapping_fragment>
       #include <colorspace_fragment>
     }`,
 });
@@ -341,6 +375,69 @@ export function regalia(root, rival, style = {}) {
       [0.559, 0.073, 0.084],
       [0.56, 0, 0],
     ];
+    const shellRows =
+      armor === 2
+        ? [
+            [0.096, 0.174 * belly, 0.206 * belly],
+            [0.24, 0.178 * belly, 0.217 * belly],
+            [0.393, 0.2, 0.26],
+            [0.5, 0.166, 0.222],
+            [0.531, 0.113, 0.126],
+          ]
+        : armor >= 3
+          ? [
+              [0.276, 0.16, 0.211],
+              [0.337, 0.197, 0.241],
+              [0.415, 0.193, 0.258],
+              [0.486, 0.158, 0.24],
+              [0.52, 0.117, 0.189],
+              [0.54, 0.096, 0.129],
+            ]
+          : torso;
+    const muscle = 1 + (style.muscle ?? 0) * 0.36;
+    const curve = (x, w) => Math.exp(-((x / w) ** 2));
+    const bodyProfile = (y, z, f) => {
+      const d = Math.abs(z);
+      if (f < 0) return f * 0.015 * curve(d - 0.11, 0.086) * curve(y - 0.39, 0.149);
+      const pec = curve(d - 0.102, 0.093) * curve(y - 0.376 - 0.1 * d, 0.062);
+      const abs =
+        curve(d - 0.055, 0.043) *
+        (0.8 * curve(y - 0.172, 0.029) + curve(y - 0.232, 0.03) + curve(y - 0.292, 0.027));
+      const seam = curve(z, 0.014) * curve(y - 0.336, 0.135);
+      return f * muscle * (0.033 * pec - 0.012 * seam + (style.woman ? 0.006 : 0.018) * abs);
+    };
+    // Seat rounded leather partly in the cloth to avoid a gap in profile.
+    const strapOffset = (radius) => armor < 2 ? 0.018 + radius * 0.55 : radius + 0.003;
+    const onShell = (point, clearance) => {
+      const projected = projectToShell(point, shellRows, clearance);
+      if (armor >= 2) return projected;
+      const [, y, z] = point;
+      let i = 0;
+      while (i + 2 < torso.length && y > torso[i + 1][0]) i++;
+      const a = torso[i],
+        b = torso[i + 1],
+        t = T.MathUtils.clamp((y - a[0]) / (b[0] - a[0]), 0, 1),
+        rz = T.MathUtils.lerp(a[2], b[2], t),
+        f =
+          Math.abs(z) < rz
+            ? (Math.sign(point[0]) || 1) * Math.sqrt(Math.max(0, 1 - (z / rz) ** 2))
+            : 0;
+      projected[0] += bodyProfile(y, z, f);
+      return projected;
+    };
+    const shellTrim = (color, points, radius) =>
+      trim(
+        color,
+        points.map((point) => onShell(point, strapOffset(radius))),
+        radius,
+      );
+    const shellRelief = (color, points) =>
+      relief(
+        color,
+        points.map((point) => onShell(point, 0.006)),
+      );
+    const shellBead = (color, point, radii, rot) =>
+      bead(color, onShell(point, radii[0] + 0.002), radii, rot);
     if (armor < 2) {
       const rows = [];
       for (let i = 1; i < torso.length; i++) {
@@ -349,18 +446,18 @@ export function regalia(root, rival, style = {}) {
         for (let j = 0; j < 7; j++) rows.push(a.map((v, k) => v + ((b[k] - v) * j) / 7));
       }
       rows.push(torso.at(-1));
-      const muscle = 1 + (style.muscle ?? 0) * 0.36;
-      const curve = (x, w) => Math.exp(-((x / w) ** 2));
-      shape(style.woman ? dye : skin, rows, [], [], 48, (y, z, f) => {
-        const d = Math.abs(z);
-        if (f < 0) return f * 0.015 * curve(d - 0.11, 0.086) * curve(y - 0.39, 0.149);
-        const pec = curve(d - 0.102, 0.093) * curve(y - 0.376 - 0.1 * d, 0.062);
-        const abs =
-          curve(d - 0.055, 0.043) *
-          (0.8 * curve(y - 0.172, 0.029) + curve(y - 0.232, 0.03) + curve(y - 0.292, 0.027));
-        const seam = curve(z, 0.014) * curve(y - 0.336, 0.135);
-        return f * muscle * (0.033 * pec - 0.012 * seam + (style.woman ? 0.006 : 0.018) * abs);
-      });
+      shape(style.woman ? dye : skin, rows, [], [], 48, bodyProfile);
+      const clothRows = rows
+        .filter(([y]) => y <= 0.526)
+        .map(([y, rx, rz, dx = 0, dz = 0]) => [y, rx + 0.01, rz + 0.01, dx, dz]);
+      shape(
+        dye,
+        clothRows,
+        [],
+        [],
+        48,
+        (y, z, f) => bodyProfile(y, z, f) + Math.sign(f) * 0.008,
+      );
     } else shape(dark, torso);
     shape(skin, [
       [0.463, 0.097, 0.109],
@@ -369,20 +466,25 @@ export function regalia(root, rival, style = {}) {
     ]);
     if (armor < 2) {
       const r = 0.174 * belly;
+      const radius = 0.033;
+      // Attach fittings to the outer edge of the same strap path, even on broader builds.
+      const fitting = (y, z) => onShell([1, y, z], strapOffset(radius) + radius);
+      const buckleY = 0.315;
       for (const s of [-1, 1]) {
-        trim(
+        shellTrim(
           hide,
           [
             [0.018, 0.498, 0.156 * s],
             [0.134, 0.462, 0.153 * s],
-            [0.205, 0.362, 0.067 * s],
+            [0.205, 0.385, 0.087 * s],
+            [0.2, buckleY, 0],
             [r + 0.008, 0.238, -0.061 * s],
             [r * 0.82, 0.11, -0.128 * s],
           ],
-          0.033,
+          radius,
         );
-        bead(brass, [0.224, 0.385, 0.087 * s], [0.016, 0.028, 0.028]);
-        trim(
+        bead(brass, fitting(0.385, 0.087 * s), [0.016, 0.028, 0.028]);
+        shellTrim(
           hide,
           [
             [-0.005, 0.494, 0.154 * s],
@@ -393,17 +495,12 @@ export function regalia(root, rival, style = {}) {
           0.032,
         );
       }
-      bead(gold, [0.224, 0.326, 0], [0.018, 0.044, 0.044]);
-      bead(hide, [0.238, 0.326, 0], [0.009, 0.032, 0.032]);
-      bead(light, [0.246, 0.326, 0], [0.008, 0.019, 0.019]);
+      const [x] = fitting(buckleY, 0);
+      bead(gold, [x, buckleY, 0], [0.018, 0.044, 0.044]);
+      bead(hide, [x + 0.014, buckleY, 0], [0.009, 0.032, 0.032]);
+      bead(light, [x + 0.022, buckleY, 0], [0.008, 0.019, 0.019]);
     } else if (armor === 2) {
-      shape('#536471', [
-        [0.096, 0.174 * belly, 0.206 * belly],
-        [0.24, 0.178 * belly, 0.217 * belly],
-        [0.393, 0.2, 0.26],
-        [0.5, 0.166, 0.222],
-        [0.531, 0.113, 0.126],
-      ]);
+      shape('#536471', shellRows);
       for (let j = 0; j < 12; j++) {
         const f = Math.max(0, (j / 11 - 0.62) / 0.38);
         band(
@@ -426,16 +523,9 @@ export function regalia(root, rival, style = {}) {
         ]);
         band(gold, y + 0.011, r + 0.014, w + 0.003, 0.01);
       }
-      shape(metal, [
-        [0.276, 0.16, 0.211],
-        [0.337, 0.197, 0.241],
-        [0.415, 0.193, 0.258],
-        [0.486, 0.158, 0.24],
-        [0.52, 0.117, 0.189],
-        [0.54, 0.096, 0.129],
-      ]);
+      shape(metal, shellRows);
       for (const s of [-1, 1]) {
-        trim(
+        shellTrim(
           gold,
           [
             [0.17, 0.301, 0],
@@ -445,7 +535,7 @@ export function regalia(root, rival, style = {}) {
           ],
           0.012,
         );
-        trim(
+        shellTrim(
           hide,
           [
             [0.177, 0.388, s * 0.124],
@@ -455,10 +545,10 @@ export function regalia(root, rival, style = {}) {
           ],
           0.03,
         );
-        bead(light, [0.174, 0.423, s * 0.134], [0.016, 0.034, 0.034]);
+        shellBead(light, [0.174, 0.423, s * 0.134], [0.016, 0.034, 0.034]);
         for (let j = 0; j < 4; j++) {
           const y = 0.349 + j * 0.021;
-          relief(gold, [
+          shellRelief(gold, [
             [0.202, y, 0],
             [0.193, y + 0.012, s * 0.065],
             [0.171, y + 0.056, s * 0.124],
@@ -466,7 +556,11 @@ export function regalia(root, rival, style = {}) {
           ]);
         }
       }
-      if (armor === 4) lion(0.216, 0.387, 0.105, bead, relief);
+      if (armor === 4) {
+        // Anchor the whole relief once so eyes and muzzle retain their sculpted depth.
+        const [x, y] = onShell([1, 0.387, 0], 0.016);
+        lion(x, y, 0.105, bead, relief);
+      }
     }
     const belt = Math.max(1, belly);
     band(hide, 0.09, 0.177 * belt, 0.207 * belt, 0.095);

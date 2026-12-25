@@ -132,14 +132,73 @@ export function carve(parent, build) {
   batches.forEach((list, i) => {
     if (!list.length) return;
     const geometry = mergeGeometries(list);
+    const material = new T.MeshStandardMaterial({
+      side: T.DoubleSide,
+      vertexColors: true,
+      roughness: i ? 0.39 : 0.79,
+      metalness: i ? 0.57 : 0,
+    });
+    material.onBeforeCompile = (shader) => {
+      shader.vertexShader = shader.vertexShader
+        .replace('#include <common>', '#include <common>\nvarying vec3 ludusPosition;')
+        .replace(
+          '#include <begin_vertex>',
+          '#include <begin_vertex>\nludusPosition = transformed;',
+        );
+      shader.fragmentShader = shader.fragmentShader
+        .replace(
+          '#include <common>',
+          `#include <common>
+          varying vec3 ludusPosition;
+          float ludusHash(vec3 p) {
+            p = fract(p * 0.1031);
+            p += dot(p, p.yzx + 33.33);
+            return fract((p.x + p.y) * p.z);
+          }
+          float ludusNoise(vec3 p) {
+            vec3 cell = floor(p);
+            vec3 f = fract(p);
+            f = f * f * (3.0 - 2.0 * f);
+            return mix(
+              mix(mix(ludusHash(cell), ludusHash(cell + vec3(1,0,0)), f.x),
+                  mix(ludusHash(cell + vec3(0,1,0)), ludusHash(cell + vec3(1,1,0)), f.x), f.y),
+              mix(mix(ludusHash(cell + vec3(0,0,1)), ludusHash(cell + vec3(1,0,1)), f.x),
+                  mix(ludusHash(cell + vec3(0,1,1)), ludusHash(cell + vec3(1,1,1)), f.x), f.y), f.z);
+          }`,
+        )
+        .replace(
+          '#include <color_fragment>',
+          `#include <color_fragment>
+          float ludusGrain = ludusNoise(ludusPosition * 55.0);
+          diffuseColor.rgb *= 0.988 + 0.024 * ludusGrain;`,
+        )
+        .replace(
+          '#include <normal_fragment_maps>',
+          `#include <normal_fragment_maps>
+          float ludusHeight = (ludusGrain - 0.5) * 0.00055;
+          vec3 ludusDx = dFdx(-vViewPosition);
+          vec3 ludusDy = dFdy(-vViewPosition);
+          vec3 ludusR1 = cross(ludusDy, normal);
+          vec3 ludusR2 = cross(normal, ludusDx);
+          float ludusDet = dot(ludusDx, ludusR1);
+          normal = normalize(abs(ludusDet) * normal - sign(ludusDet) *
+            (dFdx(ludusHeight) * ludusR1 + dFdy(ludusHeight) * ludusR2));`,
+        )
+        .replace(
+          '#include <roughnessmap_fragment>',
+          `#include <roughnessmap_fragment>
+          roughnessFactor = clamp(roughnessFactor + (ludusNoise(ludusPosition * 30.0) - 0.5) * 0.16, 0.08, 1.0);`,
+        )
+        .replace(
+          '#include <opaque_fragment>',
+          `float ludusFresnel = pow(1.0 - clamp(abs(dot(normalize(normal), normalize(vViewPosition))), 0.0, 1.0), 3.0);
+          outgoingLight += vec3(0.16, 0.075, 0.028) * ludusFresnel * 0.12;
+          #include <opaque_fragment>`,
+        );
+    };
     const mesh = new T.Mesh(
       geometry,
-      new T.MeshStandardMaterial({
-        side: T.DoubleSide,
-        vertexColors: true,
-        roughness: i ? 0.39 : 0.79,
-        metalness: i ? 0.57 : 0,
-      }),
+      material,
     );
     mesh.castShadow = true;
     mesh.receiveShadow = true;

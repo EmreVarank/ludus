@@ -1,11 +1,21 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { Scene } from 'three';
+import { Scene, ShaderLib } from 'three';
+import { carve } from '../src/shops/form.js';
 import { keeper } from '../src/shops/keeper.js';
 import { bench } from '../src/shops/bench.js';
 import { action, contact, rooms } from '../src/shops/action.js';
 import { fighter } from '../src/arena/fighter.js';
 import { drills, sample, spacing } from '../src/arena/motion.ts';
+
+test('Dükkân malzemesi Three.js yüzeyine doku ve kenar ışığını uygular', () => {
+  const part = carve(new Scene(), ({ oval }) => oval('#aaaaaa', [0, 0, 0], [1, 1, 1]));
+  const shader = { ...ShaderLib.standard };
+  part.children[0].material.onBeforeCompile(shader);
+  assert.match(shader.vertexShader, /ludusPosition = transformed;/);
+  assert.match(shader.fragmentShader, /float ludusGrain =/);
+  assert.match(shader.fragmentShader, /outgoingLight \+= .*ludusFresnel.*;\s*#include <opaque_fragment>/);
+});
 
 test('Altı dükkânda model, alet ve el pozları geçerli', () => {
   assert.equal(new Set(rooms).size, 6);

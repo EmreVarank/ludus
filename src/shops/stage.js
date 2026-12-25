@@ -47,7 +47,7 @@ export function theater(id, host, quiet) {
     if (!renderer) {
       renderer = new T.WebGLRenderer({ antialias: true, alpha: true });
       renderer.shadowMap.enabled = true;
-      renderer.shadowMap.type = T.PCFShadowMap;
+      renderer.shadowMap.type = T.VSMShadowMap;
       renderer.toneMapping = T.ACESFilmicToneMapping;
       renderer.toneMappingExposure = 1.07;
       renderer.domElement.setAttribute('aria-hidden', 'true');

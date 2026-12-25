@@ -13,7 +13,9 @@ export function mount(canvas, styles = []) {
     powerPreference: 'high-performance',
   });
   renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = T.PCFShadowMap;
+  renderer.shadowMap.type = T.VSMShadowMap;
+  renderer.toneMapping = T.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.07;
   const scene = new T.Scene();
   const camera = new T.OrthographicCamera(-3, 3, 2, -1, 0.1, 25);
   const actors = [fighter(scene, 0, spacing, styles[0]), fighter(scene, 1, spacing, styles[1])];

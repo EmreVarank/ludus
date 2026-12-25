@@ -37,7 +37,7 @@ Zırhçı → Sahneyi düzenle → Görseli indir → Komutu kopyala → dış a
 | Karakter | `src/identity.ts` görünüm, başlangıç tarzı ve eşya listesi, `src/growth.ts` puanlar, itibar, ekipman yuvaları, tribün ve dükkân metinleri |
 | Dünya | `src/plaza.ts` harita ve yürüyüş, `src/city/life.ts` şehir nüfusu ve yollar, `citizens.js` 3D karakterler, `pigeons.ts` güvercinler, `src/air.ts` ortak efektler |
 | Arena | `src/battle.ts` sahne girişi ve 2D yedek, `src/arena/live.ts` ana oyun, `exchange.ts` turu animasyonlara ayırır. `motion.ts` pozlar, `scene.js`, `fighter.js` ve `forge.js` çizim ve modeller, `steel.js` kılıç, `terraces.ts` tribün |
-| Hareket denemeleri | `arena/index.html` ve `src/arena/main.ts` ayrı talim ekranı. Ana oyunla aynı 3D modelleri ve hareketleri kullanır. `tests/arena.test.mjs` ve `tests/presentation.test.mjs` temas, sıralama ve yürüyüş testleri |
+| Hareket denemeleri | Yalnız `/arena/` için `src/arena/main.ts`, `prototype.js`, `athlete.js` ve `arena/cassius.glb`. Üretim `tools/build_gladiator.py`, kaynaklar `ASSETS.md`, test `tests/prototype.test.mjs`. Ana oyuna geçiş Emre'nin prototip onayını bekler. Ana oyunun poz testlerini o zamana dek koru. |
 | Şehir hayatı | `src/stories.ts` meydan seçimleri, `src/guild.ts` vardiya, ücret, mini oyun ve talim |
 | Müzik | `src/music/score.ts` şehir ve gece teması, `arena.ts` özgün savaş müziği, `ensemble.ts` Web Audio enstrümanları, `player.ts` tek ses bağlamı ve zamanlama. Ses düzeyi ve sessiz tercihleri ayrı `ludus-music` anahtarında tutulur. |
 | Sanat | `src/art.ts`, `src/art/`, `src/game.css`, `src/cinema.css` |

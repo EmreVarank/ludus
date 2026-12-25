@@ -90,7 +90,11 @@ export function preview(host, style, mode = 'body', angle = 0, animated = false)
     scene.traverse((o) => o.geometry?.dispose());
   }
   try {
-    renderer ??= new T.WebGLRenderer({ antialias: true, alpha: true });
+    if (!renderer) {
+      renderer = new T.WebGLRenderer({ antialias: true, alpha: true });
+      renderer.toneMapping = T.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.07;
+    }
     const actor = fighter(scene, 0, 0, style);
     const h = style.height;
     let aim = angle + (close ? 0.23 : 0.46);

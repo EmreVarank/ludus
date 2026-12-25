@@ -89,12 +89,19 @@ const friends = [
 ];
 const foes: [string, string, number, number, string, string][] = [
   ['Niko', 'Liman faresi', 62, 12, 'lhglh', 'Küçük bir çizik bile bırakmadan döneceğim.'],
-  ['Boran', 'Dağ kıran', 96, 17, 'hhllg', 'Çekiç gibi vururum. Kalkanını hazırla.'],
-  ['Darius', 'Mavi duvar', 127, 20, 'glghl', 'Sabırsızsan kaybettin bile.'],
-  ['Selene', 'Yel mızrağı', 162, 23, 'llhgl', 'Kalabalığın sesini duyuyor musun?'],
-  ['Umbra', 'Gece gölgesi', 197, 27, 'phglp', 'Gölgeden gelen darbeyi zırh durdurmaz.'],
-  ['Aurelius', 'Altın aslan', 248, 31, 'hplgh', 'Tacımı istiyorsan önce diz çöktür beni.'],
+  ['Boran', 'Dağ kıran', 135, 21, 'hhllg', 'Çekiç gibi vururum. Kalkanını hazırla.'],
+  ['Darius', 'Mavi duvar', 212, 31, 'glghl', 'Kılıcımı çeker çekmez kalkanımın arkasına dönerim.'],
+  ['Selene', 'Yel mızrağı', 296, 44, 'llhgl', 'Hızlı bir kesik, ağır bir darbe… Sonra kalkanımı aş da görelim.'],
+  ['Umbra', 'Gece gölgesi', 340, 50, 'phglp', 'Zırhını deler, gölgeye çekilirim. Kalkanım inince ağır vururum.'],
+  ['Aurelius', 'Altın aslan', 388, 56, 'hplgh', 'Ağır vuruştan sonra gardımı alırım. Hızlı kesiği delici darbe izler.'],
 ];
+// Weighted follow-ups, indexed only by the last *resolved* move. No current input or queued tell.
+const followUps: Record<number, Record<string, string>> = {
+  2: { g: 'llh', l: 'gggh', h: 'ggl' },
+  3: { l: 'hhhlg', h: 'gggl', g: 'lllh' },
+  4: { p: 'gggph', l: 'gggph', g: 'hhhp', h: 'ppplg' },
+  5: { h: 'ggglp', g: 'llllh', l: 'ppppg', p: 'hhhhl' },
+};
 const plans: Record<string, string> = {
   l: 'hızlı vurdu',
   h: 'ağır vurdu',
@@ -169,16 +176,18 @@ function options(plan = ''): Move[] {
   const a = power(),
     attack = plan ? incoming(plan) : 0;
   const heavy = plan === 'h',
-    guard = plan === 'g';
+    guard = plan === 'g',
+    fast = plan === 'l' || plan === 'p';
+  const heavyHit = Math.ceil(a * (guard ? 2.25 : fast ? 0.6 : 1.85)) + s.stat[3] * 4;
   return [
-    ['Hızlı vur', 0, guard ? Math.ceil(a * 0.22) : a, 1, attack, 0],
-    ['Ağır vur', 3, Math.ceil(a * (guard ? 2.25 : 1.85)) + s.stat[3] * 4, 0, attack, 3],
+    ['Hızlı vur', 0, guard ? Math.ceil(a * 0.22) : a, 1, fast ? Math.ceil(attack * 0.22) : attack, 0],
+    ['Ağır vur', 3, heavyHit, 0, attack, 3],
     [
       'Savuştur',
       0,
       heavy ? Math.ceil(a * 1.2) + 2 * s.stat[3] : 0,
       2,
-      heavy ? 0 : Math.floor(attack * 0.28),
+      heavy ? 0 : attack,
       4,
     ],
     ['Merhem', 0, 0, 1, attack, 1],
@@ -196,7 +205,9 @@ function resolveTurn(index: number, random = Math.random) {
     (index === 3 && (!s.salve || s.hp >= maxHp() || f.used))
   )
     return;
-  const pool = f.previous === 'g' ? r.pattern.replaceAll('g', '') : r.pattern;
+  const pool =
+    followUps[r.i]?.[f.previous ?? ''] ??
+    (f.previous === 'g' ? r.pattern.replaceAll('g', '') : r.pattern);
   // Honour moves already committed in older mid-fight saves.
   const plan = f.plan ?? pool[Math.floor(random() * pool.length)];
   const m = options(plan)[index];

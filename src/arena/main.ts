@@ -1,5 +1,4 @@
-import { mount } from './scene.js';
-import { drills, type Drill } from './motion';
+import { mount, sequences as drills, type Sequence as Drill } from './prototype.js';
 import './arena.css';
 
 const canvas = document.querySelector('canvas')!;
@@ -10,8 +9,9 @@ const camera = document.querySelector<HTMLButtonElement>('#camera')!;
 const buttons = document.querySelectorAll<HTMLButtonElement>('[data-move]');
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 
-function start() {
-  const stage = mount(canvas);
+async function start() {
+  const stage = await mount(canvas);
+  let inspect = 0;
   let move: Drill = 'quick',
     time = 0,
     clock = 0,
@@ -41,6 +41,10 @@ function start() {
     dirty = true;
   }
   function launch(choice: Drill) {
+    if (choice === 'fall') {
+      inspect = 0;
+      camera.textContent = 'Kamera';
+    }
     move = choice;
     time = 0;
     previous = performance.now();
@@ -68,7 +72,7 @@ function start() {
     const idle = time === 0 || time === duration;
     if (!calm.matches && (idle || playing)) clock += dt * (playing ? rate : 1);
     if (dirty || playing || (idle && !calm.matches && now - lastPaint >= 30)) {
-      stage.paint(move, time, clock, angle, calm.matches);
+      stage.paint(move, time, clock, angle, calm.matches, inspect);
       lastPaint = now;
       dirty = false;
     }
@@ -88,7 +92,9 @@ function start() {
     speed.textContent = rate.toLocaleString('tr-TR') + '×';
   };
   camera.onclick = () => {
-    target = target > 0.2 ? -0.45 : target < -0.2 ? 0 : 0.45;
+    inspect = (inspect + 1) % 4;
+    camera.textContent = ['Kamera', 'Önden', 'Yandan', '3/4'][inspect];
+    angle = target = 0;
     dirty = true;
   };
   canvas.onpointerdown = (e) => {
@@ -108,7 +114,7 @@ function start() {
   };
   document.addEventListener('keydown', (e) => {
     if (e.repeat || e.ctrlKey || e.altKey || e.metaKey) return;
-    if (/^[123]$/.test(e.key)) buttons[Number(e.key) - 1].click();
+    if (/^[1234]$/.test(e.key)) buttons[Number(e.key) - 1].click();
     if (e.code === 'Space' && !(e.target instanceof HTMLButtonElement)) {
       e.preventDefault();
       toggle.click();
@@ -133,10 +139,8 @@ function start() {
   stage.paint(move, 0, 0, 0, calm.matches);
   handle = requestAnimationFrame(step);
 }
-try {
-  start();
-} catch (error) {
+start().catch(error => {
   console.error(error);
   document.querySelector<HTMLElement>('#error')!.hidden = false;
   document.querySelector('footer')!.hidden = true;
-}
+});

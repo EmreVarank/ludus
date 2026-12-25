@@ -628,7 +628,7 @@ function openPanel(id: string, keep = false) {
       head = 'Oyun rehberi';
       logo = 11;
       html =
-        '<h3>Şampiyon ol</h3><p>Her ligde altı rakibi sırayla yen. Mesleklerde altın kazan. Talim alanında ok atarak tecrübe (TP) kazan. Seviye atladığında Gladyatör ekranında puanlarını dağıt.</p><h3>Rakibini oku</h3><p>Hızlı vuruş odak kazandırır. Ağır vuruş 3 odak harcar ve savunmayı kırar. Rakibin seçimi tur bitince açıklanır. Savuşturma ağır darbeyi kesip karşılık verir, diğer saldırılarda hasarı azaltır. Delici darbe zırhı yok sayar. Her kritik vuruş %50 fazla hasar verir. Büyüye puan verirsen Ay Işığı açılır. Dövüşte bir kez 2 odakla hem hasar verir hem iyileşirsin.</p><h3>Kentte yaşa</h3><p>Tavernada dost edin, berberde tarz değiştir. Günlükte görev ödüllerini al. Enerjin azalınca güneşe dokunup ücretsiz uyu. Yenilirsen ekipmanlarını kaybetmezsin.</p>' +
+        '<h3>Şampiyon ol</h3><p>Her ligde altı rakibi sırayla yen. Mesleklerde altın kazan. Talim alanında ok atarak tecrübe (TP) kazan. Seviye atladığında Gladyatör ekranında puanlarını dağıt.</p><h3>Rakibini oku</h3><p>Rakibin hamlesini tur bitince görürsün. Son hamlesini hatırla, her dövüşçünün alışkanlıkları farklıdır. Hızlı ve delici darbelere hızlı vuruşla karşılık vererek daha az hasar alırsın. Bu darbeler ağır vuruşunu zayıflatır. Delici darbe zırhı yok sayar. Savuşturma yalnızca ağır darbeyi durdurur ve karşı saldırı sağlar. Rakip gard alırsa 3 odakla ağır vurup savunmasını kırabilirsin. Her kritik vuruş %50 fazla hasar verir. Büyüye puan verirsen Ay Işığı açılır. Dövüşte bir kez 2 odakla hem hasar verir hem iyileşirsin.</p><h3>Kentte yaşa</h3><p>Tavernada dost edin, berberde tarz değiştir. Günlükte görev ödüllerini al. Enerjin azalınca güneşe dokunup ücretsiz uyu. Yenilirsen ekipmanlarını kaybetmezsin.</p>' +
         btn('Şehre dön', 'city');
       break;
   }
@@ -746,7 +746,7 @@ function arena() {
                 ? f.used
                   ? 'Kullanıldı'
                   : '+45 can'
-                : (idx === 2 ? 'Karşılık şansı' : 'Temel hasar ' + hit) +
+                : (idx === 2 ? 'Ağır darbeye karşı' : 'Temel hasar ' + hit) +
                   ' · ' +
                   (c ? '−' + c : '+' + plus) +
                   ' odak') +
