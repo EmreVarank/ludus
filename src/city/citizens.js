@@ -358,31 +358,13 @@ export function population() {
   let champion,
     identity = '';
   function roadHero(hero, t) {
-    const id = [hero.look, hero.hair, hero.helmet].join(':');
+    const id = hero.key;
     if (id !== identity) {
       if (champion) {
         scene.remove(champion.root);
         champion.root.traverse((o) => o.geometry?.dispose());
       }
-      const skin = hero.look === 2 ? '#955033' : '#cc7748';
-      champion = fighter(scene, 0, 0, {
-        dye: ['#b52220', '#18837f', '#214d94', '#7b3590'][hero.look],
-        skin,
-        gold: hero.helmet === 2 ? '#f4c870' : '#d3a052',
-      });
-      if (!hero.helmet) {
-        const helmet = champion.helm;
-        helmet.geometry.dispose();
-        const hair = ['#3b2117', '#2b1816', '#ad3917'][hero.hair];
-        const head = portrait(
-          champion.root,
-          skin,
-          hair,
-          hero.look === 1 || hero.look === 3 || hero.hair === 1 ? 1 : 0,
-        );
-        helmet.geometry = head.geometry;
-        champion.root.remove(head);
-      }
+      champion = fighter(scene, 0, 0, hero.outfit);
       identity = id;
     }
     const node = champion.root;
@@ -400,7 +382,11 @@ export function population() {
     node.position.set(hero.x - 793, 496 - hero.y, 2 * (hero.y - 550) + 8);
     const scale = (hero.y + 245) * 0.063;
     const ratio = (1.6 * height) / width;
-    node.scale.set(hero.dir * scale * Math.min(1.68, ratio), scale * Math.min(1, 1.68 / ratio), scale);
+    node.scale.set(
+      hero.dir * scale * Math.min(1.68, ratio),
+      scale * hero.outfit.height * Math.min(1, 1.68 / ratio),
+      scale,
+    );
     node.rotation.set(0.235, -0.17 * hero.dir, 0);
   }
   return function paint(layer, walkers, clock, hero) {

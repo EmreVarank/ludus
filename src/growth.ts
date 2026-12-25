@@ -70,7 +70,7 @@ function paperDoll() {
     '<div class="paper"><div>' +
     [2, 1, 4].map(slot).join('') +
     '</div><div class="doll">' +
-    fig(s.hair) +
+    fig(Math.min(2, s.hair)) +
     '</div><div>' +
     [0, 3, 5].map(slot).join('') +
     '</div></div>'

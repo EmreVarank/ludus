@@ -18,7 +18,7 @@ export function mount(canvas, styles = []) {
   const camera = new T.OrthographicCamera(-3, 3, 2, -1, 0.1, 25);
   const actors = [fighter(scene, 0, spacing, styles[0]), fighter(scene, 1, spacing, styles[1])];
   const frame = portico(scene);
-  const illuminate = bladeLight(scene);
+  const illuminate = bladeLight(scene, actors);
   const arena = terraces(canvas);
   function dress(next) {
     actors.forEach((actor, i) => {

@@ -1,9 +1,11 @@
+import { normalizeFeatures } from './appearance.ts';
 import type { GameSave, Move } from './model';
 
 const saveKey = 'ludus-1';
 function newGame(): GameSave {
   return {
     created: false,
+    features: normalizeFeatures(),
     origin: null,
     look: 0,
     jobs: [0, 0, 0, 0],
@@ -42,7 +44,11 @@ let s = newGame(),
   offline = false;
 try {
   const data = localStorage.getItem(saveKey);
-  if (data) s = { ...newGame(), edition: 0, points: 0, created: true, ...JSON.parse(data) };
+  if (data) {
+    const old = JSON.parse(data);
+    s = { ...newGame(), edition: 0, points: 0, created: true, ...old };
+    s.features = normalizeFeatures(old.features, s.look, s.hair);
+  }
 } catch {
   offline = true;
 }
@@ -118,7 +124,7 @@ const friends = [
   {
     name: 'Titus',
     job: 'Eski şampiyon',
-    bonus: 'Rakibin iki turunu görür, +1 odakla başlarsın.',
+    bonus: 'Her dövüşe +1 odakla başlarsın.',
     story: [
       [
         'İlk yenilgimi hâlâ hatırlarım. Sebebini biliyor musun?',
@@ -133,7 +139,7 @@ const friends = [
       [
         'Bugün eski bir dostum arenaya döndü. Benim yerime izler misin?',
         'Her hamlesini deftere geçir.',
-        'Artık tribünden sana işaret vereceğim. Gözün bende olsun.',
+        'Artık nefesini kontrol ediyorsun. İlk hamlede farkı hissedeceksin.',
       ],
     ],
   },
@@ -146,7 +152,12 @@ const foes: [string, string, number, number, string, string][] = [
   ['Umbra', 'Gece gölgesi', 197, 27, 'phglp', 'Gölgeden gelen darbeyi zırh durdurmaz.'],
   ['Aurelius', 'Altın aslan', 248, 31, 'hplgh', 'Tacımı istiyorsan önce diz çöktür beni.'],
 ];
-const plans: Record<string, string> = { l: 'Hızlı vuruş', h: 'Ağır darbe', g: 'Savunma', p: 'Delici darbe' };
+const plans: Record<string, string> = {
+  l: 'hızlı vurdu',
+  h: 'ağır vurdu',
+  g: 'savunma yaptı',
+  p: 'delici darbe indirdi',
+};
 const levelNeed = () => 60 + 10 * (s.level - 1);
 const league = () => Math.floor(s.rank / 6) + 1;
 const maxHp = () => 100 + val(2) + s.stat[1] * 15 + (s.level - 1) * 5;
@@ -198,10 +209,8 @@ function begin() {
     turn: 1,
     cast: false,
     focus: 3 + Number(s.bonds[2] === 3) + support(),
-    words: 'Sıra sende. Rakibinin hamlesine dikkat et.',
+    words: 'Sıra sende. Hamleni seç.',
     used: false,
-    plan: r.pattern[0],
-    next: r.pattern[1],
   };
 }
 function incoming(p: string) {
@@ -212,12 +221,12 @@ function incoming(p: string) {
       ? Math.ceil(atk * 0.8)
       : Math.max(1, Math.ceil(atk * (p === 'h' ? 1.85 : 1)) - armor());
 }
-function options(): Move[] {
-  const f = s.fight,
-    a = power(),
-    attack = incoming(f.plan);
-  const heavy = f.plan === 'h',
-    guard = f.plan === 'g';
+// The menu only gets base values. Resolve the opponent's move after validation.
+function options(plan = ''): Move[] {
+  const a = power(),
+    attack = plan ? incoming(plan) : 0;
+  const heavy = plan === 'h',
+    guard = plan === 'g';
   return [
     ['Hızlı vur', 0, guard ? Math.ceil(a * 0.22) : a, 1, attack, 0],
     ['Ağır vur', 3, Math.ceil(a * (guard ? 2.25 : 1.85)) + s.stat[3] * 4, 0, attack, 3],
@@ -236,14 +245,18 @@ function options(): Move[] {
 function resolveTurn(index: number) {
   const f = s.fight,
     r = rival(),
-    m = options()[index];
+    choice = options()[index];
   if (
-    !m ||
+    !choice ||
     (index === 4 && f.cast) ||
-    f.focus < m[1] ||
+    f.focus < choice[1] ||
     (index === 3 && (!s.salve || s.hp >= maxHp() || f.used))
   )
     return;
+  const pool = f.previous === 'g' ? r.pattern.replaceAll('g', '') : r.pattern;
+  // Honour moves already committed in older mid-fight saves.
+  const plan = f.plan ?? pool[Math.floor(Math.random() * pool.length)];
+  const m = options(plan)[index];
   const critical = m[2] > 0 && Math.random() * 100 < crit();
   const hit = Math.min(f.hp, Math.floor(m[2] * (critical ? 1.5 : 1)));
   let healed = 0;
@@ -263,17 +276,12 @@ function resolveTurn(index: number) {
   const damage = f.hp > 0 ? Math.min(s.hp, m[4]) : 0;
   s.hp -= damage;
   const msg = [
+    f.hp ? r.name + ' ' + plans[plan] + '.' : '',
     critical ? 'Kritik!' : '',
     index === 2 && hit ? 'Karşı saldırı!' : '',
     healed ? '+' + healed + ' can.' : '',
     hit ? hit + ' hasar verdin.' : '',
-    f.hp
-      ? damage
-        ? damage + ' hasar aldın.'
-        : f.plan === 'g'
-          ? 'Rakip savunmada.'
-          : 'Darbeyi engelledin.'
-      : '',
+    f.hp ? (damage ? damage + ' hasar aldın.' : plan === 'g' ? '' : 'Darbeyi engelledin.') : '',
   ]
     .filter(Boolean)
     .join(' ');
@@ -302,15 +310,13 @@ function resolveTurn(index: number) {
     s.style = false;
   } else {
     f.turn++;
-    f.plan = f.next;
-    f.next =
-      Math.random() < 0.25
-        ? r.pattern[Math.floor(Math.random() * r.pattern.length)]
-        : r.pattern[f.turn % r.pattern.length];
-    if (f.plan === 'g' && f.next === 'g') f.next = 'l';
+    f.previous = plan;
+    if (f.next) f.plan = f.next;
+    else delete f.plan;
+    delete f.next;
   }
   save();
-  return { hit, damage, healed, critical };
+  return { hit, damage, healed, critical, plan };
 }
 
 // Older characters get the same six starting points as new ones.
@@ -397,8 +403,6 @@ export {
   foes,
   discount,
   offline,
-  incoming,
-  plans,
   options,
   resolveTurn,
   begin,

@@ -16,8 +16,6 @@ import {
   armor,
   levelNeed,
   offline,
-  incoming,
-  plans,
   audience,
   options,
   resolveTurn,
@@ -34,7 +32,11 @@ import { venues, pending, reputation, sheet, tabs, paperDoll, storefront, crowdA
 import { offer, desk, guild, grade, displayDesk, pay, wages, playShift, jobAct } from './guild';
 import { presentScene } from './cinema';
 import { startBattle, playTurn } from './battle';
+import { bindMusic, musicRow, musicScene, startMusic, toggleMusic } from './music/player';
+import { playerOutfit, rivalOutfit } from './appearance';
+import { preview } from './arena/preview.js';
 import './game.css';
+import './identity.css';
 
 const $ = <K extends string>(id: K) =>
     document.getElementById(id) as K extends 'life' | 'battlefx'
@@ -178,6 +180,7 @@ const badge = (i: number | 'moon', text: string | number, act: string, t: string
   text +
   '</button>';
 function town() {
+  musicScene(isNight() ? 'night' : 'city');
   world.className = 'town' + (isNight() ? ' night' : '') + (s.calm ? ' calm' : '');
   world.innerHTML =
     '<div class="map"><canvas aria-hidden="true" id="life"></canvas>' +
@@ -200,7 +203,7 @@ function town() {
       .join('') +
     '</div>' +
     '<header><button aria-label="Gladyatör bilgileri" data-do="hero" class="profile"><span class="portrait">' +
-    fig(s.hair) +
+    fig(Math.min(s.hair, 2)) +
     '</span><span class="lvl">' +
     s.level +
     '</span><span class="name">' +
@@ -238,6 +241,7 @@ function town() {
     spot.setAttribute?.('aria-label', 'Meydan · ' + encounter()[0]);
     spot.title = encounter()[0];
   }
+  preview(world.querySelector('.portrait'), playerOutfit(s), 'icon');
   livingTown();
 }
 function message(m: string) {
@@ -344,8 +348,9 @@ function openPanel(id: string, keep = false) {
               '<div class="' +
               (i === r.i ? 'chosen' : i < r.i ? 'done' : '') +
               '">' +
+              '<span class="rival-view">' +
               fig(i + 3) +
-              '<small>' +
+              '</span><small>' +
               (i < r.i ? '✓ ' : '') +
               q[0] +
               '</small></div>',
@@ -423,7 +428,7 @@ function openPanel(id: string, keep = false) {
       lead = power() + ' saldırı · ' + armor() + ' savunma';
       html =
         paperDoll() +
-        gear.map((g, k) => (k < 2 || s.gear[k] ? stock(k, true) : '')).join('') +
+        gear.map((g, k) => (k < 2 || s.owned[k].length > 1 ? stock(k, true) : '')).join('') +
         row(
           item(10),
           'Merhem × ' + s.salve,
@@ -452,7 +457,9 @@ function openPanel(id: string, keep = false) {
               '" class="' +
               (selectedHair === i ? 'chosen' : '') +
               '">' +
-              fig(i) +
+              '<span class="hair-view">' +
+              fig(Math.min(i, 2)) +
+              '</span>' +
               n +
               '</button>',
           )
@@ -594,6 +601,7 @@ function openPanel(id: string, keep = false) {
           : 'Oyun bu tarayıcıya her hamleden sonra kaydedilir.') +
         '</p>' +
         row(icon(0), 'Nasıl oynanır?', 'Dövüş, ekonomi ve dostluklar', btn('Rehber', 'help')) +
+        musicRow() +
         row(
           icon(15),
           'Az hareket',
@@ -615,7 +623,7 @@ function openPanel(id: string, keep = false) {
       head = 'Oyun rehberi';
       logo = 11;
       html =
-        '<h3>Şampiyon ol</h3><p>Her ligde altı rakibi sırayla yen. Mesleklerde altın kazan. Talim alanında ok atarak tecrübe (TP) kazan. Seviye atladığında Gladyatör ekranında puanlarını dağıt.</p><h3>Rakibini oku</h3><p>Hızlı vuruş odak kazandırır. Ağır vuruş 3 odak harcar ve savunmayı kırar. Rakip ağır vuracaksa savuştur, hiç hasar almadan karşılık ver. Delici darbe zırhı yok sayar. Her kritik vuruş %50 fazla hasar verir. Büyüye puan verirsen Ay Işığı açılır. Dövüşte bir kez 2 odakla hem hasar verir hem iyileşirsin.</p><h3>Kentte yaşa</h3><p>Tavernada dost edin, berberde tarz değiştir. Günlükte görev ödüllerini al. Enerjin azalınca güneşe dokunup ücretsiz uyu. Yenilirsen ekipmanlarını kaybetmezsin.</p>' +
+        '<h3>Şampiyon ol</h3><p>Her ligde altı rakibi sırayla yen. Mesleklerde altın kazan. Talim alanında ok atarak tecrübe (TP) kazan. Seviye atladığında Gladyatör ekranında puanlarını dağıt.</p><h3>Rakibini oku</h3><p>Hızlı vuruş odak kazandırır. Ağır vuruş 3 odak harcar ve savunmayı kırar. Rakibin seçimi tur bitince açıklanır. Savuşturma ağır darbeyi kesip karşılık verir, diğer saldırılarda hasarı azaltır. Delici darbe zırhı yok sayar. Her kritik vuruş %50 fazla hasar verir. Büyüye puan verirsen Ay Işığı açılır. Dövüşte bir kez 2 odakla hem hasar verir hem iyileşirsin.</p><h3>Kentte yaşa</h3><p>Tavernada dost edin, berberde tarz değiştir. Günlükte görev ödüllerini al. Enerjin azalınca güneşe dokunup ücretsiz uyu. Yenilirsen ekipmanlarını kaybetmezsin.</p>' +
         btn('Şehre dön', 'city');
       break;
   }
@@ -636,6 +644,31 @@ function openPanel(id: string, keep = false) {
     html +
     '</article>';
   if (!panel.open) panel.showModal();
+  if (id === 'settings') bindMusic();
+  if (id === 'hero' || id === 'bag') {
+    const angle = keep ? Number(panel.dataset.angle || 0) : 0;
+    panel.dataset.angle = String(angle);
+    const hero = id === 'hero' ? { ...s, stat: s.stat.map((value, i) => value + pending[i]) } : s;
+    preview(
+      panel.querySelector('.doll'),
+      playerOutfit(hero),
+      'wardrobe',
+      angle,
+      !s.calm && !matchMedia('(prefers-reduced-motion:reduce)').matches,
+    );
+  }
+  if (id === 'arena') {
+    preview(panel.querySelector('.duelintro .reverse'), rivalOutfit(r.i), 'mini');
+    panel.querySelectorAll('.ladder .rival-view').forEach((host, i) => {
+      preview(host, rivalOutfit(i), 'mini');
+    });
+  }
+  if (id === 'barber')
+    panel.querySelectorAll('.hair-view').forEach((el, hair) => {
+      const view = playerOutfit(s, { ...s, hair });
+      view.gear[2] = 0;
+      preview(el, view, 'icon');
+    });
   if (venues[id]) presentScene(id, panel, lastFilm, playing, s.calm, message);
   panel.querySelector('article').scrollTop = scroll;
   panel.append($('notice') || notice);
@@ -661,9 +694,9 @@ function close() {
   town();
 }
 function arena() {
+  musicScene('arena');
   const f = s.fight,
-    r = rival(),
-    enemy = incoming(f.plan);
+    r = rival();
   world.className = 'fight' + (s.stat[7] ? ' withSpell' : '') + (s.calm ? ' calm' : '');
   world.innerHTML =
     crowdArt() +
@@ -678,27 +711,22 @@ function arena() {
     r.name +
     meter(f.hp, r.hp) +
     '<div class="plan">' +
-    plans[f.plan] +
-    (enemy ? ' · ' + enemy : '') +
+    r.title +
     '</div></section></div>' +
     '<div class="tip"><strong>' +
     audience().toLocaleString('tr-TR') +
     ' seyirci</strong><span>' +
-    (f.plan === 'h'
-      ? 'Savuştur ve karşılık ver!'
-      : f.plan === 'g'
-        ? 'Ağır vuruş savunmayı kırar.'
-        : f.plan === 'p'
-          ? 'Bu darbe zırhını deler.'
-          : 'Rakibin saldıracak.') +
-    (s.bonds[2] === 3 ? '<br>Sonraki tur · ' + plans[f.next] : '') +
+    league() +
+    '. Lig · ' +
+    (r.i + 1) +
+    '. karşılaşma' +
     '</span></div>' +
     '<canvas id="battlefx" aria-hidden="true"></canvas>' +
     '<footer class="actions"><div class="report" aria-live="polite">' +
     f.words +
     '</div><div class="moves">' +
     options()
-      .map(([n, c, hit, plus, take, i], idx) =>
+      .map(([n, c, hit, plus, , i], idx) =>
         btn(
           (idx === 3 ? item(10) : idx === 0 ? item(s.gear[0]) : icon(i)) +
             '<span>' +
@@ -713,7 +741,7 @@ function arena() {
                 ? f.used
                   ? 'Kullanıldı'
                   : '+45 can'
-                : (idx === 2 ? (hit ? 'Karşılık ' + hit : '−' + take + ' can') : hit + ' hasar') +
+                : (idx === 2 ? 'Karşılık şansı' : 'Temel hasar ' + hit) +
                   ' · ' +
                   (c ? '−' + c : '+' + plus) +
                   ' odak') +
@@ -728,6 +756,7 @@ function arena() {
   startBattle();
 }
 function result() {
+  musicScene(isNight() ? 'night' : 'city');
   const { win, xp, gold, fame, levels, boss, r, turn, msg } = s.result;
   world.className = 'fight end';
   world.innerHTML =
@@ -760,11 +789,10 @@ function result() {
     '</footer></section>';
 }
 function move(i: number) {
-  const plan = s.fight.plan,
-    fx = resolveTurn(i);
+  const fx = resolveTurn(i);
   if (!fx) return;
   locked = true;
-  playTurn(i, plan, fx);
+  playTurn(i, fx.plan, fx);
 }
 function render() {
   if (!s.created) return customize();
@@ -859,7 +887,7 @@ function act(input: string) {
       }
       s.gear[i] = j;
       s.hp = Math.min(maxHp(), s.hp);
-      msg = gear[i][j][0] + ' kuşanıldı.';
+      msg = !j && i >= 2 ? categories[i] + ' yuvası boşaltıldı.' : gear[i][j][0] + ' kuşanıldı.';
       break;
     }
     case 'barber':
@@ -917,6 +945,7 @@ function act(input: string) {
   if (msg) message(msg);
 }
 document.addEventListener('click', (event) => {
+  startMusic();
   const b = (event.target as Element).closest<HTMLButtonElement>('[data-do]');
   if (b && !b.disabled) {
     event.preventDefault();
@@ -941,6 +970,15 @@ panel.addEventListener('submit', (e) => {
   act('name');
 });
 document.addEventListener('keydown', (e) => {
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  if (
+    e.key.toLowerCase() === 'm' &&
+    !(e.target as Element).matches('input:not([type=range]),textarea,[contenteditable]')
+  ) {
+    if (!e.repeat) message(toggleMusic());
+    return;
+  }
+  if (!e.repeat) startMusic();
   if (draft) {
     if (e.key === 'Enter' && (e.target as Element).id === 'charName') act('create');
     if (e.key === 'Escape' && draft.old) act('discard');

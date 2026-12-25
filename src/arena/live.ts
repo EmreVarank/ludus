@@ -1,6 +1,7 @@
 import type { Scene, TurnEffect } from '../model';
 import { s, seats } from '../rules';
-import { mount, type Outfit } from './scene.js';
+import { playerOutfit, rivalOutfit } from '../appearance';
+import { mount } from './scene.js';
 import { drills } from './motion';
 import { exchange, type Beat } from './exchange';
 
@@ -9,27 +10,6 @@ let screen: HTMLCanvasElement;
 let styleKey = '';
 let unavailable = false;
 let active: { scene: Scene; play: (i: number, plan: string, fx: TurnEffect) => void } | undefined;
-function uniforms(id: number): Outfit[] {
-  const palettes = ['#a9221c', '#167d81', '#305595', '#693c92'];
-  const teams = ['#19594f', '#97421f', '#183b87', '#a81832', '#422863', '#852318'];
-  const alloys = ['#7795a1', '#a86a34', '#536471', '#d3a052', '#342e31', '#d3a052'];
-  return [
-    {
-      dye: palettes[s.look],
-      metal: ['#a86a34', '#a86a34', '#7795a1', '#536471', '#d3a052'][s.gear[1]],
-      gold: s.gear[2] === 2 ? '#f4c870' : '#d3a052',
-      skin: s.look === 2 ? '#955033' : '#cc7748',
-    },
-    {
-      dye: teams[id],
-      build: [0.9, 1.14, 1.01, 0.96, 1.08, 1.16][id],
-      crest: [0.242, 0.325, 0.266, 0.35, 0.295, 0.384][id],
-      metal: alloys[id],
-      gold: id === 5 || id === 1 ? '#f4c870' : '#b0c8d2',
-      skin: id === 2 ? '#874a33' : '#b26a42',
-    },
-  ];
-}
 function updateBars(state: Scene, b: Beat) {
   const target = b.target;
   const hp = (state.hp[target] += b.type === 'heal' ? b.amount : -b.amount);
@@ -95,7 +75,7 @@ export function startLive(state: Scene, finish: () => void) {
   active = undefined;
   if (unavailable) return false;
   const { el, c, calm } = state;
-  const look = uniforms(state.enemy - 3),
+  const look = [playerOutfit(s), rivalOutfit(state.enemy - 3)],
     key = JSON.stringify(look);
   try {
     if (!stage) {

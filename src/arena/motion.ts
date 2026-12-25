@@ -109,3 +109,8 @@ export function sample(drill: Drill, time: number, side: number, clock: number, 
   };
 }
 export type Pose = ReturnType<typeof sample>;
+
+// The grip follows the fighter's stature until the blade approaches the common contact plane.
+export function gripHeight(p: Pose, height: number) {
+  return p.handY * (height + (1 - height) * Math.max(p.reach, p.block));
+}

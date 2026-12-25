@@ -19,8 +19,9 @@ interface Fight {
   focus: number;
   words: string;
   used: boolean;
-  plan: string;
-  next: string;
+  plan?: string;
+  next?: string;
+  previous?: string;
 }
 interface Result {
   win: boolean;
@@ -33,7 +34,16 @@ interface Result {
   turn: number;
   msg: string;
 }
+export interface Features {
+  face: number;
+  tone: number;
+  tint: number;
+  height: number;
+  build: number;
+  beard: number;
+}
 export interface GameSave {
+  features: Features;
   created: boolean;
   origin: number | null;
   look: number;

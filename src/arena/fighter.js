@@ -1,4 +1,5 @@
 import * as T from 'three';
+import { gripHeight } from './motion.ts';
 import { regalia, sculpt, V } from './forge.js';
 
 const leather = '#502720',
@@ -14,8 +15,9 @@ function limb(root, kit, near, leg) {
         [0.107, 0.134, 0.124],
         [0.222, 0.12, 0.114, 0.013],
         [0.321, 0.086, 0.088, 0.009],
-        [0.405, 0.075, 0.077],
-        [0.437, 0.042, 0.044],
+        [0.405, 0.079, 0.08],
+        [0.432, 0.071, 0.074, 0.012],
+        [0.467, 0.042, 0.044],
       ]);
       band(leather, 0.174, 0.139, 0.129, 0.048, 0.006);
       band(gold, 0.198, 0.137, 0.127, 0.009, 0.009);
@@ -24,14 +26,24 @@ function limb(root, kit, near, leg) {
         [-0.105, 0.026, 0.032],
         [-0.069, 0.091, 0.094],
         [0.012, 0.105, 0.114],
+        [0.069, 0.105, 0.107],
         [0.121, 0.091, 0.093],
-        [0.186, 0.088, 0.091, 0.009],
+        [0.186, 0.096, 0.092, 0.009],
+        [0.218, 0.086, 0.08, 0.012],
         [0.25, 0.063, 0.066],
         [0.316, 0.059, 0.057],
         [0.344, 0.032, 0.038],
       ]);
       band(leather, 0.159, 0.102, 0.102, 0.047);
       band(gold, 0.182, 0.1, 0.102, 0.012);
+      if (!kit.armor || (kit.armor === 1 && !near)) return;
+      if (kit.armor === 4)
+        for (const sign of [-1, 1])
+          shape(gold, [
+            [-0.067, 0.057, 0.048, 0, sign * 0.057],
+            [-0.12, 0.04, 0.03, 0, sign * 0.093],
+            [-0.198, 0, 0, -0.03, sign * 0.159],
+          ]);
       for (let i = 0; i < 3; i++) {
         const y = -0.119 + i * 0.066,
           w = 0.092 + i * 0.022;
@@ -49,14 +61,33 @@ function limb(root, kit, near, leg) {
     if (leg) {
       shape(skin, [
         [-0.077, 0.024],
-        [-0.033, 0.079, 0.079],
-        [0.031, 0.08, 0.083],
+        [-0.046, 0.059, 0.063],
+        [-0.018, 0.074, 0.076],
+        [0.009, 0.085, 0.081, 0.008],
+        [0.05, 0.076, 0.079],
         [0.136, 0.088, 0.081, -0.023],
-        [0.236, 0.078, 0.073, -0.013],
+        [0.191, 0.086, 0.081, -0.026],
+        [0.242, 0.072, 0.066, -0.015],
         [0.364, 0.046, 0.051],
         [0.422, 0.055, 0.061],
       ]);
-      shape(metal, [
+      if (!kit.boots) {
+        band(leather, 0.365, 0.058, 0.067, 0.044);
+        return;
+      }
+      if (kit.boots === 2)
+        for (const sign of [-1, 1])
+          for (let j = 0; j < 3; j++)
+            trim(
+              gold,
+              [
+                [-0.015, 0.33, sign * 0.057],
+                [-0.067, 0.31 + j * 0.023, sign * 0.075],
+                [-0.133 - j * 0.028, 0.213 + j * 0.039, sign * 0.09],
+              ],
+              0.013,
+            );
+      shape(kit.boots === 2 ? gold : steel, [
         [-0.06, 0.007, 0.008, 0.076],
         [-0.027, 0.05, 0.074, 0.049],
         [0.047, 0.078, 0.089, 0.024],
@@ -86,11 +117,19 @@ function limb(root, kit, near, leg) {
       shape(skin, [
         [-0.056, 0.022],
         [-0.023, 0.064],
-        [0.08, 0.081],
+        [0.036, 0.075, 0.071],
+        [0.08, 0.081, 0.079, -0.006],
         [0.151, 0.069],
         [0.285, 0.045],
         [0.316, 0.049],
       ]);
+      if (!kit.wrist) return;
+      if (kit.wrist === 1) {
+        band(leather, 0.21, 0.073, 0.073, 0.117);
+        band(gold, 0.247, 0.076, 0.076, 0.009);
+        return;
+      }
+      for (const s of [-1, 1]) bead('#bc1e1b', [0.01, 0.184, 0.079 * s], [0.032, 0.04, 0.018]);
       shape(leather, [
         [0.051, 0.084],
         [0.138, 0.079],
@@ -123,7 +162,7 @@ function limb(root, kit, near, leg) {
         ]);
         for (const x of [0.08, 0.136, 0.178])
           trim(
-            gold,
+            kit.boots ? gold : '#a77049',
             [
               [x, 0.031, -0.065],
               [x, 0.078, -0.052],
@@ -133,6 +172,7 @@ function limb(root, kit, near, leg) {
             ],
             0.008,
           );
+        if (!kit.boots) return;
         band(dye, 0.129, 0.073, 0.07, 0.041);
         band(gold, 0.15, 0.071, 0.07, 0.014);
       })
@@ -171,14 +211,16 @@ export function fighter(scene, side, distance, style = {}) {
   root.scale.x = side ? -1 : 1;
   scene.add(root);
   const kit = regalia(root, side, style);
-  const build = style.build ?? 1;
+  const build = style.build ?? 1,
+    height = style.height ?? 1;
+  root.scale.y = height;
   kit.chest.scale.set(1 + (build - 1) * 0.67, 1, build);
   kit.skirt.scale.set(1 + (build - 1) * 0.48, 1, 1 + (build - 1) * 0.68);
   const { chest, helm, skirt, shield, sword } = kit;
   const legs = [limb(root, kit, true, true), limb(root, kit, false, true)];
   const arms = [limb(root, kit, true, false), limb(root, kit, false, false)];
   for (const { upper, lower } of [...arms, ...legs]) {
-    upper.scale.x = upper.scale.z = build;
+    upper.scale.x = upper.scale.z = build * (1 + (style.muscle ?? 0) * 0.11);
     lower.scale.x = lower.scale.z = 1 + (build - 1) * 0.54;
   }
   const cape = sculpt(root, ({ relief, trim }) => {
@@ -201,10 +243,25 @@ export function fighter(scene, side, distance, style = {}) {
       trim(kit.gold, [pt(0.956, j), pt(0.956, j + 1)], 0.005);
     }
   });
+  cape.visible = kit.armor >= 3 || style.rival === 1;
   const fabric = cape.geometry.attributes.position;
   fabric.setUsage(T.DynamicDrawUsage);
   const rest = fabric.array.slice();
   const pose = (p, clock, fall = 0) => {
+    // Scale the skeleton about its feet. Keep weapon and shield contact in world space.
+    p = { ...p };
+    if (p.block && !kit.guard) {
+      const blend = p.block;
+      const angle = 1.22;
+      p.handX += (p.shieldX + 0.102 - 0.39 * Math.cos(angle) - p.handX) * blend;
+      p.handY += (p.shieldY - 0.39 * Math.sin(angle) - p.handY) * blend;
+      p.handZ *= 1 - blend;
+      p.pitch += (angle - p.pitch) * blend;
+      p.shieldX -= 0.23 * blend;
+    }
+    p.handY = gripHeight(p, height) / height;
+    p.shieldY *= 1 + (1 / height - 1) * p.block;
+    p.lean -= (style.agility ?? 0) * 0.066 * (1 - p.reach);
     if (fall) {
       p.hipY -= 0.43 * fall;
       p.hipX -= 0.11 * fall;
@@ -216,7 +273,8 @@ export function fighter(scene, side, distance, style = {}) {
     chest.position.set(p.hipX, p.hipY, 0);
     chest.rotation.set(0, p.twist, p.lean, 'ZYX');
     const at = (x, y, z) => V(x, y, z).applyQuaternion(chest.quaternion).add(chest.position);
-    helm.position.copy(at(0.04, 0.655, 0));
+    helm.userData.blink?.(Math.exp(-(((((clock + side * 1.26) % 4.17) - 0.3) / 0.06) ** 2)));
+    helm.position.copy(at(0.04, 0.675, 0));
     helm.rotation.set(
       0,
       -0.17 + p.twist * 0.19,
@@ -229,21 +287,23 @@ export function fighter(scene, side, distance, style = {}) {
     cape.rotation.set(0.07, p.twist * 0.42, -0.092 - 0.42 * p.drive + 0.06 * Math.sin(clock * 3.7 + side));
     // A travelling fold lags the shoulder. Keep the fastening fixed.
     const wind = clock * 4.8 + side;
-    for (let i = 0; i < fabric.count; i++) {
-      const x = rest[3 * i],
-        y = rest[3 * i + 1],
-        z = rest[3 * i + 2],
-        drop = Math.max(0, -y / 0.75);
-      const wave = Math.sin(wind - 6 * drop + z * 9) * drop * drop;
-      fabric.setXYZ(
-        i,
-        x - 0.045 * wave,
-        y + 0.032 * wave + 0.086 * p.drive * drop * drop,
-        z * build + 0.028 * wave,
-      );
+    if (cape.visible) {
+      for (let i = 0; i < fabric.count; i++) {
+        const x = rest[3 * i],
+          y = rest[3 * i + 1],
+          z = rest[3 * i + 2],
+          drop = Math.max(0, -y / 0.75);
+        const wave = Math.sin(wind - 6 * drop + z * 9) * drop * drop;
+        fabric.setXYZ(
+          i,
+          x - 0.045 * wave,
+          y + 0.032 * wave + 0.086 * p.drive * drop * drop,
+          z * build + 0.028 * wave,
+        );
+      }
+      fabric.needsUpdate = true;
+      cape.geometry.computeVertexNormals();
     }
-    fabric.needsUpdate = true;
-    cape.geometry.computeVertexNormals();
     for (const [i, leg] of legs.entries()) {
       const near = i === 0;
       const ankle = near
@@ -285,8 +345,10 @@ export function fighter(scene, side, distance, style = {}) {
     }
     shield.position.set(p.shieldX, p.shieldY, p.shieldZ);
     shield.rotation.set(0, p.yaw, 0.08 * (1 - p.block) + p.recoil * 0.14, 'ZYX');
+    sword.scale.y = Math.hypot(Math.cos(p.pitch), Math.sin(p.pitch) / height);
+    const localPitch = Math.atan2(Math.sin(p.pitch) / height, Math.cos(p.pitch));
     sword.position.set(p.handX, p.handY, p.handZ);
-    sword.rotation.set(0, 0, p.pitch - Math.PI / 2);
+    sword.rotation.set(0, 0, localPitch - Math.PI / 2);
     const grip = V(-0.093, 0, 0).applyQuaternion(shield.quaternion).add(shield.position);
     // Move the clavicle toward a high or fully extended grip before solving the elbow.
     const shoulder = at(0, 0.428, 0.221 * build);
@@ -298,5 +360,5 @@ export function fighter(scene, side, distance, style = {}) {
     bend(arms[0], shoulder, wrist, V(-0.68, -1, 0.41 + 0.47 * p.high), 0.314, 0.305);
     bend(arms[1], at(0, 0.428, -0.221 * build), grip, V(-0.53, -1, -0.36), 0.314, 0.305);
   };
-  return Object.assign(pose, { root, helm, arms, legs });
+  return Object.assign(pose, { root, helm, arms, legs, kit });
 }

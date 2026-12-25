@@ -1,5 +1,5 @@
 import type { Scene, Strike, Pose, TurnEffect } from './model';
-import {startLive,liveTurn} from './arena/live';
+import { startLive, liveTurn } from './arena/live';
 import { art } from './art';
 import { s, rival, maxHp } from './rules';
 import { spriteBox, $, world, finishBattle } from './game';
@@ -38,7 +38,7 @@ const headBoxes = [
   [532, 815, 697, 933],
   [975, 814, 1115, 934],
 ];
-const heroIndex = () => (s.look === 0 ? s.hair : 6 + s.look * 3 + s.hair);
+const heroIndex = () => (s.look === 0 ? 0 : 6 + s.look * 3) + Math.min(s.hair, 2);
 const robes = [
   '#c3291c',
   '#c3291c',
@@ -98,7 +98,7 @@ function heroOnRoad(
   const id = heroIndex(),
     a = artCache[id < 9 ? 'fighters' : 'skins'];
   if (!a?.width) return;
-  const [l, top, r, base] = spriteBox(s.hair, s.look),
+  const [l, top, r, base] = spriteBox(Math.min(s.hair, 2), s.look),
     h = (y + 245) * 0.121,
     w = (h * (r - l)) / (base - top);
   c.save();
@@ -546,7 +546,7 @@ function startBattle() {
     ob.observe(el);
     ob.observe(scene.actions);
   }
-  if(startLive(scene,finishBattle))return;
+  if (startLive(scene, finishBattle)) return;
   function loop(now: number) {
     if (fightScene !== scene || !el.isConnected) {
       scene.ob?.disconnect();
@@ -572,7 +572,7 @@ function startBattle() {
 }
 function playTurn(i: number, plan: string, fx: TurnEffect) {
   const scene = fightScene;
-  if(liveTurn(scene,i,plan,fx))return;
+  if (liveTurn(scene, i, plan, fx)) return;
   if (!scene?.el.isConnected || scene.calm) {
     scene?.ob?.disconnect();
     fightScene = null;

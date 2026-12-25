@@ -5,8 +5,7 @@ export interface Walker {
   dir: number;
   stride: number;
   walking: boolean;
-  look: number;
-  hair: number;
-  helmet: number;
+  key: string;
+  outfit: import('../arena/scene.js').Outfit;
 }
 export function population(): (map: HTMLElement, walkers: Citizen[], clock: number, hero: Walker) => void;

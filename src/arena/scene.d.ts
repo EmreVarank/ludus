@@ -6,6 +6,17 @@ export interface Outfit {
   skin: string;
   build?: number;
   crest?: number;
+  gear?: number[];
+  height?: number;
+  waist?: number;
+  muscle?: number;
+  agility?: number;
+  rival?: number;
+  face?: number;
+  woman?: boolean;
+  beard?: number;
+  hair?: string;
+  cut?: number;
 }
 export interface Direction {
   flip?: boolean;

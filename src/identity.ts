@@ -14,6 +14,9 @@ import {
   coins,
 } from './game';
 import { art } from './art';
+import { featureOptions, normalizeFeatures, playerOutfit, tones, tints } from './appearance';
+import { preview } from './arena/preview.js';
+import type { Features } from './model';
 import { equipment } from './growth';
 
 const archetypes: [string, string, number][] = [
@@ -22,15 +25,27 @@ const archetypes: [string, string, number][] = [
   ['Avcı', '+%5 kritik', 2],
 ];
 const names = ['Cassius', 'Valeria', 'Marcus', 'Aelia'];
-const hairNames = [
-  ['Kısa dalga', 'Topuz', 'Kızıl yele'],
-  ['Kısa dalga', 'At kuyruğu', 'Kızıl örgü'],
-  ['Kısa bukle', 'Topuz', 'Kızıl yele'],
-  ['Kısa dalga', 'Topuz', 'Kızıl yele'],
-];
-let draft: { look: number; hair: number; origin: number; name: string; old: boolean } | null = null;
+const hairNames = names.map(() => ['Kısa', 'Topuz', 'Örgü', 'Kazıtılmış']);
+let page = 0,
+  rotation = 0;
+let draft: {
+  features: Features;
+  look: number;
+  hair: number;
+  origin: number;
+  name: string;
+  old: boolean;
+} | null = null;
 function customize(old = false) {
-  draft = { look: s.look, hair: s.hair, origin: s.origin ?? 0, name: s.name, old };
+  page = rotation = 0;
+  draft = {
+    features: { ...s.features },
+    look: s.look,
+    hair: s.hair,
+    origin: s.origin ?? 0,
+    name: s.name,
+    old,
+  };
   if (panel.open) {
     panel.close();
     document.body.append(notice);
@@ -39,7 +54,32 @@ function customize(old = false) {
   creator();
 }
 function creator() {
-  const { look, hair, origin, name, old } = draft;
+  const { look, hair, origin, name, old, features } = draft;
+  const scroll = world.querySelector('.forgeHero')?.scrollTop || 0;
+  const focus = (document.activeElement as HTMLElement)?.dataset.do;
+  const row = (key: keyof Features, label: string, colors?: string[]) => {
+    const choices = featureOptions[key];
+    return (
+      '<h3>' +
+      label +
+      (colors ? ' · ' + choices[features[key]] : '') +
+      '</h3><div class="tiles ' +
+      (colors ? 'swatches' : '') +
+      '">' +
+      choices
+        .map((v, i) =>
+          field(
+            colors
+              ? '<span style="background:' + colors[i] + '"><span class="sr">' + v + '</span></span>'
+              : v,
+            key + ':' + i,
+            i === features[key],
+          ),
+        )
+        .join('') +
+      '</div>'
+    );
+  };
   world.className = 'creation';
   const field = (text: string, data: string, on: boolean) =>
     '<button class="tile ' +
@@ -55,9 +95,10 @@ function creator() {
     '<div class="crest">' +
     icon(8) +
     '<div>LUDUS<small>ARENANIN YÜKSELENİ</small></div></div>' +
-    '<section class="displayHero"><div>' +
-    fig(hair, look) +
-    '</div></section>' +
+    '<section class="displayHero"><div class="modelFrame">' +
+    fig(Math.min(hair, 2), look) +
+    '</div>' +
+    '<footer class="turn-model"><button data-do="turn:-1" aria-label="Sola döndür">‹</button><button data-do="turn:0">Önden</button><button data-do="turn:1" aria-label="Sağa döndür">›</button></footer></section>' +
     '<div class="createBox"><section class="forgeHero"><div class="flourish"><span>◆</span></div>' +
     '<h1>' +
     (old ? 'Gladyatörü düzenle' : 'Gladyatörünü yarat') +
@@ -66,39 +107,84 @@ function creator() {
     name +
     '" autocomplete="off" spellcheck="false" placeholder="İsim gir">' +
     '<button class="dice" data-do="random" title="Rastgele karakter" aria-label="Rastgele karakter"><svg width="28" height="28" viewBox="0 0 32 32" fill="currentColor"><g transform="rotate(15 16 16)"><rect x="4" y="4" width="24" height="24" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="10" cy="10" r="2"/><circle cx="22" cy="10" r="2"/><circle cx="16" cy="16" r="2"/><circle cx="10" cy="22" r="2"/><circle cx="22" cy="22" r="2"/></g></svg></button></div>' +
-    '<h3>Görünüm</h3><div class="faces">' +
-    names
-      .map((n, i) =>
-        field(
-          '<span class="face">' + fig(hair, i) + '</span><span class="sr">' + n + '</span>',
-          'look:' + i,
-          i === look,
-        ),
-      )
-      .join('') +
+    '<div class="creator-tabs">' +
+    ['Kimlik', 'Yüz ve saç', 'Beden'].map((tab, i) => field(tab, 'page:' + i, i === page)).join('') +
     '</div>' +
-    '<h3>Saç modeli</h3><div class="tiles">' +
-    hairNames[look].map((n, i) => field(n, 'style:' + i, i === hair)).join('') +
-    '</div>' +
-    (old && s.origin != null
-      ? '<p class="oldclass">' + archetypes[origin][0] + ' · ' + archetypes[origin][1] + '</p>'
-      : '<h3>Dövüş tarzı</h3><div class="classes">' +
-        archetypes
-          .map(([n, b, p], i) =>
-            field(icon(p) + '<b>' + n + '</b><small>' + b + '</small>', 'role:' + i, i === origin),
-          )
-          .join('') +
-        '</div>') +
+    (page === 1
+      ? row('face', 'Yüz hattı') +
+        '<h3>Saç modeli</h3><div class="tiles cuts">' +
+        hairNames[look].map((n, i) => field(n, 'style:' + i, i === hair)).join('') +
+        '</div>' +
+        row('tint', 'Saç rengi', tints) +
+        row('beard', 'Sakal')
+      : page === 2
+        ? row('height', 'Boy') +
+          row('build', 'Vücut yapısı') +
+          row('tone', 'Ten rengi', tones) +
+          '<small class="body-note">Güç ve canlılık arttıkça kasların ve gövden gelişir. Buradaki seçimler savaş puanlarını değiştirmez.</small>'
+        : '<h3>Başlangıç görünümü</h3><div class="faces">' +
+          names
+            .map((n, i) =>
+              field(
+                '<span class="face">' +
+                  fig(Math.min(hair, 2), i) +
+                  '</span><span class="sr">' +
+                  n +
+                  '</span>',
+                'look:' + i,
+                i === look,
+              ),
+            )
+            .join('') +
+          '</div>' +
+          (old && s.origin != null
+            ? '<p class="oldclass">' + archetypes[origin][0] + ' · ' + archetypes[origin][1] + '</p>'
+            : '<h3>Dövüş tarzı</h3><div class="classes">' +
+              archetypes
+                .map(([n, b, p], i) =>
+                  field(icon(p) + '<b>' + n + '</b><small>' + b + '</small>', 'role:' + i, i === origin),
+                )
+                .join('') +
+              '</div>')) +
     '<footer>' +
     (old ? btn('Vazgeç', 'discard', false, 'quiet') : '') +
     btn((old ? 'Kaydet' : 'Şehre gir') + ' ' + icon(7), 'create', false, 'gilt') +
     '</footer></section></div>';
+  const view = playerOutfit(s, draft);
+  view.gear[2] = 0;
+  preview(
+    world.querySelector('.modelFrame'),
+    view,
+    page === 1 ? 'face' : 'body',
+    rotation,
+    !s.calm && !matchMedia('(prefers-reduced-motion:reduce)').matches,
+  );
+  world.querySelectorAll('.faces .face').forEach((el, i) => {
+    const variant = playerOutfit(s, { look: i, hair: 0, features: normalizeFeatures(undefined, i) });
+    variant.gear[2] = 0;
+    preview(el, variant, 'icon');
+  });
+  world.querySelector('.forgeHero').scrollTop = scroll;
+  if (focus) world.querySelector<HTMLElement>('[data-do="' + focus + '"]')?.focus({ preventScroll: true });
 }
 function choose(a: string, i: number) {
   const input = $('charName');
   draft.name = input.value.replace(/[^\p{L} ]/gu, '').slice(0, 14);
+  if (Object.hasOwn(featureOptions, a)) {
+    draft.features[a as keyof Features] = i;
+    return creator();
+  }
   switch (a) {
+    case 'page':
+      page = i;
+      rotation = 0;
+      break;
+    case 'turn':
+      rotation = i ? rotation + (i * Math.PI) / 5 : -(page === 1 ? 0.23 : 0.46);
+      break;
     case 'look':
+      draft.features = normalizeFeatures({ height: draft.features.height, build: draft.features.build }, i);
+      draft.hair = 0;
       if (names.includes(draft.name)) draft.name = names[i];
       draft.look = i;
       break;
@@ -110,7 +196,9 @@ function choose(a: string, i: number) {
       break;
     case 'random':
       draft.look = rand(4);
-      draft.hair = rand(3);
+      draft.hair = rand(4);
+      for (const k of Object.keys(featureOptions) as (keyof Features)[])
+        draft.features[k] = rand(featureOptions[k].length);
       if (s.origin == null) draft.origin = rand(3);
       draft.name = [
         ['Cassius', 'Ares', 'Demir'],
@@ -134,6 +222,7 @@ function choose(a: string, i: number) {
       }
       s.look = draft.look;
       s.hair = draft.hair;
+      s.features = { ...draft.features };
       s.name = draft.name.trim();
       s.created = true;
       if (!draft.old)

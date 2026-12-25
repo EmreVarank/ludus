@@ -32,14 +32,18 @@ Zırhçı → Sahneyi düzenle → Görseli indir → Komutu kopyala → dış a
 | --- | --- |
 | Başlangıç | `index.html`, `src/game.ts` ekranlar, diyaloglar, girdi, gezinme ve bazı durum değişiklikleri |
 | Oyun durumu | `src/model.ts` tipler, `src/rules.ts` kayıt, geçişler, ekonomi, rakipler, tur çözümü |
+| 3B gladyatör | `src/appearance.ts` yüz, vücut, ekipman ve rakip kimlikleri. Şehir, arena, profil, çanta ve oluşturucu aynı görünümü ve `src/arena/fighter.js` iskeletini kullanır. `src/arena/preview.js` önizlemeyi çizer. WebGL 2 kapalıysa eski çizimler kalır. |
 | Karakter | `src/identity.ts` görünüm, başlangıç tarzı ve eşya listesi, `src/growth.ts` puanlar, itibar, ekipman yuvaları, tribün ve dükkân metinleri |
 | Dünya | `src/plaza.ts` harita ve yürüyüş, `src/city/life.ts` şehir nüfusu ve yollar, `citizens.js` 3D karakterler, `pigeons.ts` güvercinler, `src/air.ts` ortak efektler |
 | Arena | `src/battle.ts` sahne girişi ve 2D yedek, `src/arena/live.ts` ana oyun, `exchange.ts` turu animasyonlara ayırır. `motion.ts` pozlar, `scene.js`, `fighter.js` ve `forge.js` çizim ve modeller, `steel.js` kılıç, `terraces.ts` tribün |
 | Hareket denemeleri | `arena/index.html` ve `src/arena/main.ts` ayrı talim ekranı. Ana oyunla aynı 3D modelleri ve hareketleri kullanır. `tests/arena.test.mjs` ve `tests/presentation.test.mjs` temas, sıralama ve yürüyüş testleri |
 | Şehir hayatı | `src/stories.ts` meydan seçimleri, `src/guild.ts` vardiya, ücret, mini oyun ve talim |
+| Müzik | `src/music/score.ts` şehir ve gece teması, `arena.ts` özgün savaş müziği, `ensemble.ts` Web Audio enstrümanları, `player.ts` tek ses bağlamı ve zamanlama. Ses düzeyi ve sessiz tercihleri ayrı `ludus-music` anahtarında tutulur. |
 | Sanat | `src/art.ts`, `src/art/`, `src/game.css`, `src/cinema.css` |
 | Sahneler | `src/shops/` yüzler, gövdeler, araçlar, pozlar, ışık ve gölge. `src/cinema.ts` oynatma, sahne komutları ve düzenleyici, `src/clips.ts` aralık ve IndexedDB |
 | Doğrulama | `tests/ludus.test.mjs`, `vite.config.ts`, `scripts/portable.mjs` |
+
+Rakibin hamlesi onaydan önce açıklanmaz. Menü, ipuçları ve hasar tahmini rakibin planına göre değişmemeli. Eski dövüş kayıtlarındaki iki hamleyi sırayla tüket. Titus +1 başlangıç odağı verir. Emre şehir müziğini beğendi, savaş müziği ayrı kalsın.
 
 Şehirde Arena ve Meydan ile altı işletme var. Sahne anahtarları `armor` Rufus, `weapon` Bruno, `tavern` Livia, `barber` Milo, `bath` Flora, `train` Titus. Dostluk hikâyeleri şimdilik Livia, Bruno ve Titus için var.
 

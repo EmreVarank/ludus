@@ -5,14 +5,19 @@ export function portrait(parent, id, style) {
   const { skin, hair, woman } = style;
   const head = group(parent),
     eyes = group(head);
+  const gladiator = id === 'gladiator';
+  const jaw = [0.084, 0.098, 0.076, 0.109][style.face] ?? 0.095;
+  const nose = gladiator ? [0.027, 0.039, 0.033, 0.036][style.face] : undefined;
+  const eyesApart = gladiator ? [0.046, 0.043, 0.042, 0.049][style.face] : 0.046;
+  const browHeight = gladiator ? [0.023, 0.012, 0.018, 0.015][style.face] : 0.025;
   const older = id === 'barber' || id === 'train',
-    bald = id === 'weapon',
+    bald = id === 'weapon' || style.cut === 3 || style.gear?.[2] === 1,
     red = id === 'armor';
   const contour = [
     [-0.151, 0.005, 0.024, 0.065],
     [-0.142, 0.037, 0.055, 0.043],
-    [-0.12, 0.067, 0.081, 0.021],
-    [-0.088, woman ? 0.085 : 0.102, 0.099, 0.006],
+    [-0.12, gladiator ? jaw * 0.72 : 0.067, 0.081, 0.021],
+    [-0.088, gladiator ? jaw : woman ? 0.085 : 0.102, 0.099, 0.006],
     [-0.046, 0.108, 0.113, -0.005],
     [-0.018, 0.114, 0.116, -0.006],
     [0.026, 0.112, 0.122, -0.012],
@@ -29,7 +34,9 @@ export function portrait(parent, id, style) {
       0.015 * gauss(d - 0.048, 0.034) * gauss(y, 0.018) +
       0.008 * gauss(d - 0.04, 0.039) * gauss(y - 0.025, 0.014) +
       0.023 * gauss(x, 0.014) * gauss(y + 0.017, 0.051) +
-      (woman ? 0.028 : 0.038) * gauss(x, 0.016) * gauss(y + 0.047, 0.014) +
+      (nose ?? (woman ? 0.028 : 0.038)) *
+        gauss(x, style.face === 3 ? 0.021 : 0.016) *
+        gauss(y + 0.047, 0.014) +
       0.012 * gauss(d - 0.015, 0.009) * gauss(y + 0.051, 0.01) +
       0.008 * gauss(x, 0.046) * gauss(y + 0.085, 0.028) +
       0.009 * gauss(x, 0.039) * gauss(y + 0.126, 0.019)
@@ -80,8 +87,8 @@ export function portrait(parent, id, style) {
       strand(
         brow,
         [
-          point(s * 0.016, 0.025, 0.003),
-          point(s * 0.041, 0.033, 0.004),
+          point(s * 0.016, browHeight, 0.003),
+          point(s * 0.041, 0.018 + 0.6 * browHeight, 0.004),
           point(s * 0.065, 0.036, 0.003),
           point(s * 0.088, 0.026, 0.002),
         ],
@@ -101,8 +108,8 @@ export function portrait(parent, id, style) {
         );
       }
     }
-    const smile = woman || bald ? 0.011 : 0.004;
-    const w = woman ? 0.043 : 0.038;
+    const smile = gladiator ? [0.008, -0.004, 0.004, -0.003][style.face] : woman || bald ? 0.011 : 0.004;
+    const w = gladiator ? [0.042, 0.044, 0.035, 0.047][style.face] : woman ? 0.043 : 0.038;
     function lip(u, side) {
       const x = 2 * u - 1,
         y = -0.088 + smile * x * x;
@@ -118,7 +125,7 @@ export function portrait(parent, id, style) {
         return [x, y, z + 0.001];
       });
     surface(tint(lips, 1.26), 32, 7, (u, t) => lip(u, -(woman ? 0.008 : 0.003) - t * 0.009));
-    if (id === 'train') {
+    if (id === 'train' || (gladiator && style.face === 1)) {
       strand(
         '#9d4c39',
         [point(-0.06, 0.06, 0.001), point(-0.054, 0.04, 0.004), point(-0.053, 0.014, 0.002)],
@@ -132,11 +139,11 @@ export function portrait(parent, id, style) {
     }
     if (!bald) {
       oval(hair, [0, 0.071, -0.044], [0.134, 0.116, 0.151]);
-      if (woman || red) {
+      if (gladiator ? style.cut === 1 : woman || red) {
         oval(hair, [0.066, 0.087, -0.166], [0.105, 0.1, 0.092]);
         ring(gold, [0.065, 0.102, -0.142], 0.082, 0.005, [0, 0, 0.1]);
       }
-      const cropped = id === 'train';
+      const cropped = id === 'train' || (gladiator && style.cut === 0);
       const count = woman ? 21 : cropped ? 25 : 16;
       for (let j = 0; j < count; j++) {
         const f = j / (count - 1),
@@ -195,7 +202,20 @@ export function portrait(parent, id, style) {
           );
         }
       }
-      if (woman) {
+      if (gladiator && style.cut === 2) {
+        for (const s of [-1, 1])
+          for (let j = 0; j < 12; j++) {
+            const t = j / 11;
+            oval(
+              tint(hair, 0.8 + 0.48 * (j % 2)),
+              [s * (0.106 + 0.011 * Math.sin(j * 2)), 0.054 - t * 0.293, -0.077 - t * 0.068],
+              [0.043 - 0.018 * t, 0.043 - 0.018 * t, 0.036],
+              [0.24, 0, s * 0.55 * Math.cos(j)],
+            );
+          }
+        ring(gold, [0, 0.093, 0], 0.135, 0.006, [0, 0, 0]);
+      }
+      if (woman && !gladiator) {
         const arc = Array.from({ length: 25 }, (_, i) => {
           const a = (i / 24 - 0.5) * 3.15;
           return [0.147 * Math.sin(a), 0.091 + 0.054 * Math.cos(a), 0.145 * Math.cos(a)];
@@ -207,8 +227,18 @@ export function portrait(parent, id, style) {
         }
       }
     }
-    if (!woman) {
-      const length = red ? 0.054 : id === 'barber' ? 0.028 : bald ? 0.047 : 0.016;
+    if (gladiator ? style.beard : !woman) {
+      const length = gladiator
+        ? style.beard === 2
+          ? 0.084
+          : -0.012
+        : red
+          ? 0.054
+          : id === 'barber'
+            ? 0.028
+            : bald
+              ? 0.047
+              : 0.016;
       for (let j = 0; j < 37; j++) {
         const a = (j / 36 - 0.5) * 2.9,
           k = Math.sin(a),
@@ -223,7 +253,7 @@ export function portrait(parent, id, style) {
             [x * 0.79, -0.139 + 0.051 * k * k, z + 0.008],
             [x * 0.63, -0.152 - length + 0.077 * k * k, z * 0.8],
           ],
-          0.014 + 0.004 * Math.cos(j * 14),
+          (style.beard === 1 ? 0.008 : 0.014) + 0.004 * Math.cos(j * 14),
         );
       }
       for (const s of [-1, 1])
@@ -240,7 +270,7 @@ export function portrait(parent, id, style) {
     }
   });
   for (const s of [-1, 1]) {
-    const x = 0.046 * s;
+    const x = eyesApart * s;
     const eye = group(eyes, x, 0, 0);
     carve(eye, ({ surface, oval, line, strand }) => {
       const rim = (u, k) => {

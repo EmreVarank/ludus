@@ -72,7 +72,10 @@ function startWalk(dest: number) {
     dist.push(dist[i - 1] + Math.hypot(...path[i].map((x, j) => x - path[i - 1][j])));
   trip = { path, dist, dest, start: performance.now(), duration: Math.min(1430, 260 + dist.at(-1) * 1.52) };
 }
+import { playerOutfit } from './appearance';
 function livingTown() {
+  const outfit = playerOutfit(s),
+    key = JSON.stringify(outfit);
   cancelAnimationFrame(frame);
   trip = null;
   const canvas = $('life');
@@ -257,11 +260,10 @@ function livingTown() {
         dir,
         stride,
         walking: !!trip,
-        look: s.look,
-        hair: s.hair,
-        helmet: s.gear[2],
+        outfit,
+        key,
       });
-      const textY = y - 2.04 * scale - 5;
+      const textY = y - 2.04 * outfit.height * scale - 5;
       c.font = 'bold 19px Georgia';
       c.textAlign = 'center';
       c.lineJoin = 'round';

@@ -3,17 +3,17 @@
 **25 Aralık 2026 · v5.0.0 · İlk inceleme**  
 İlk incelemenin ardından Emre'nin onayıyla Three.js hareketleri ana oyuna eklendi. [Şehir ve arena kaydı](arena/ludus.mp4) 13,1 saniyelik sessiz oynanış örneği. İlk inceleme ölçümleri 2. bölümde, değişiklikler ve yeni ölçümler 3. bölümde.
 
-**Önerilen sıra** — Kayıt korumasını güçlendir. Düelloda rakip silüetlerini ve kuşanılan eşyaları ayırt edilir kıl. Dükkânların hareketlerini düşük güçlü cihazlarda ölç. Şehirde kayıp kese üzerinden tanıkları ve gecikmiş sonuçları dene.
+**Önerilen sıra** — Kayıt korumasını güçlendir. Düelloda farklı duruşları ve kalkan temaslarını geliştir. Dükkânların hareketlerini düşük güçlü cihazlarda ölç. Şehirde kayıp kese üzerinden tanıkları ve gecikmiş sonuçları dene.
 
 ## 1. Bugün çalışan oyun
 
 | Sistem | Doğrulanan davranış | Sınır |
 | --- | --- | --- |
-| Karakter | 4 görünüm, her biri için 3 saç, 3 başlangıç tarzı, 6 serbest puan. Seviye başına 2 puan ve 5 can | Tarz başlangıç niteliği verir. Ayrı hamle dizileri yok |
-| Arena | 6 rakip, tekrarlanan ligler, 4 rakip planı, 4 temel hamle ve büyüyle 5. hamle. Odak, kritik, savuşturma ve karşılık çalışıyor | Lig yükseldikçe can ve saldırı artıyor. Aynı rakipler ve plan dizileri dönüyor |
+| Karakter | 4 başlangıç görünümü, 4 yüz, 4 saç, 5 saç rengi, 3 sakal, 5 ten, 3 boy ve 4 gövde, 3 başlangıç tarzı, 6 serbest puan. Seviye başına 2 puan ve 5 can | Tarz başlangıç niteliği verir. Ayrı hamle dizileri yok |
+| Arena | 6 rakip, tekrarlanan ligler, 4 rakip planı, 4 temel hamle ve büyüyle 5. hamle. Odak, kritik, savuşturma ve karşılık çalışıyor | Lig yükseldikçe can ve saldırı artıyor. Rakipler kendi hamle ağırlıklarını koruyor. Hamle seçimden önce gösterilmiyor |
 | İtibar | Şöhret puanı başına 40 seyirci, başlangıç 80, tavan 8.000. Her tam 200 seyirci zaferde 1 ek altın | Tribün doluluğu resim maskesiyle değişir. Yatay 3D görünümde doluluğa bağlı ön sıra grupları darbede hareket eder |
 | Halk sevgisi | −8 ve altında ekipmana %8 zam, 8'de %5, 20'de %10 indirim. 15'ten itibaren +1 başlangıç odağı. Bazı selamlar değişiyor | Genel eşikler var. Tek tek esnafın olay hafızası yok |
-| Sosyal hayat | Livia, Bruno ve Titus ile günde birer sohbet. Üç kalpte sabah merhemi, ekipmanda %20 indirim veya sonraki planı görme ve +1 odak | Diyalog ilerleyişi doğrusal. Karizma sohbetleri değiştirmiyor |
+| Sosyal hayat | Livia, Bruno ve Titus ile günde birer sohbet. Üç kalpte sabah merhemi, ekipmanda %20 indirim veya +1 başlangıç odağı | Diyalog ilerleyişi doğrusal. Karizma sohbetleri değiştirmiyor |
 | Meydan | 12 ana olay, 4 devam olayı. Günlükte 3 ödüllü görev ve son 40 kayıt | Ana sıra sabit. Tek `follow` alanı yalnızca tam ertesi gün eşleşiyor |
 | Meslekler | Demircide zamanlama, hancıda sipariş, şifacıda ölçü. Üç vardiyada bir terfi, 4 rütbe. Okçuluk ayrı talim | Az hareket açıkken iki zamanlama oyunu merkezde sabitleniyor |
 | Şehir | Sabah, ikindi, gece. Enerji ve elle geceye geçme etkili. Şöhrete göre gündüz 7–11, gece 3–5 yaya, ayrıca nöbetçiler, sohbet edenler ve olay kişisi | Rotalar belirli. Vatandaşların kalıcı kişisel hafızası yok |
@@ -74,6 +74,12 @@ Kaynak kapsamı `README.md`, giriş ve yapılandırma, `src/` altındaki 12 Type
 
 ## 3. Uygulama sırası ve bitiş ölçütleri
 
+### Müzik
+
+- [x] **25 Aralık 2026 · Kum ve Tunç.** 114 BPM, 32 ölçü, boru, davul, lavta ve lir. Arena müziği tur başında yeniden başlamaz. Sonuç ekranında şehir teması sonraki ölçüye döner.
+
+- [x] **25 Aralık 2026 · Avluda Akşam.** 32 ölçülük sözsüz tema Web Audio ile oyunda üretiliyor. Gece vurmalılar hafifliyor. Ayarlar menüsünde ses düzeyi, klavyede M kısayolu var. Çevrimdışı sürümde de çalışıyor. İki yeni test ölçüleri ve ses dengelerini denetliyor.
+
 ### P0 · Geri dönüş ve kayıt koruması
 
 - [x] 3D geçişinden önce yerel kaynak kopyası alındı. Geçici klasör kalıcı sürüm geçmişi sağlamıyor.
@@ -97,7 +103,9 @@ Kaynak kapsamı `README.md`, giriş ve yapılandırma, `src/` altındaki 12 Type
 - [x] Chrome'da Niko ile üç tur, Umbra ile merhem ve büyü, hızlı çift tıklama, tur ortasında yeniden yükleme, az hareket, WebGL kapalıyken 2D ve taşınabilir sürümde kayıttan devam denendi.
 - [x] **16/16 test.** Altı rakibin vücut genişliği ve miğfer sorgucu değişiyor. Uzanırken omuz ve topuk hareketi, dalgalanan pelerin, geniş ekranda taş sütunlar ve zeminde 3D detaylar eklendi. Ek testler uzuvların hamledeki uzunluğunu, dükkân modellerini ve çekiç temasını denetliyor.
 - [ ] Rakiplerde temel iskelet ortak. Farklı dövüş duruşlarını, kalkan geçişlerini ve özgün darbe seslerini geliştir.
-- [ ] Baş, gövde, bilek, ayak ve eller için poz başına ekipman konumu ve örtüşme sırası tanımla. Önce bronz miğfer ile boş/dolu kalkanı kanıtla. Sonra altı yuvayı çanta, profil, şehir ve arenada karşılaştır. Prototip kabul edilince diğer rakiplere geç.
+- [x] **25 Aralık 2026.** Altı yuvanın modelleri ve gladyatörün görünümü çantada, profilde, şehirde ve arenada aynı kaynaktan okunuyor. Çanta ve profilde sürükleyerek döndürme, nefes, bakış, kılıç inceleme ve ağırlık aktarımı var. Güç, canlılık ve çeviklik vücut oranlarını veya duruşu değiştiriyor.
+- [x] Altı rakibe ayrı donanım ve vücut oranları verildi. Hamle bilgisi ve karşı hamle ipucu kaldırıldı. Eylem tuşları temel değerleri gösteriyor. Eski devam kayıtlarındaki hamleler gizli kalıyor.
+- [ ] WebGL 2 olmayan cihazlardaki eski çizimler için ayrıntılı görünüm desteğini genişlet.
 
 ### P1 · Şehir, mobil ve performans
 

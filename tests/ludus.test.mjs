@@ -27,9 +27,11 @@ test('Eski kayıt görünümü, altını ve puanları kaybetmeden yüklenir', as
     owned: [[0, 1], [0]],
   };
   delete old.edition;
+  delete old.features;
   old.points = 2;
   data.set('ludus-1', JSON.stringify(old));
   const a = await import('../src/rules.ts?migration');
+  assert.deepEqual(a.s.features, { face: 2, tone: 1, tint: 2, height: 1, build: 1, beard: 0 });
   assert.equal(a.s.points, 8);
   assert.equal(a.s.stat.length, 8);
   assert.equal(a.s.gear.length, 6);
