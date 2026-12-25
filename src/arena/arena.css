@@ -1,0 +1,319 @@
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: #1b1111;
+  color: #ffe6b7;
+  font-family: Georgia, 'Times New Roman', serif;
+  user-select: none;
+}
+main {
+  isolation: isolate;
+  position: relative;
+  height: 100dvh;
+  overflow: hidden;
+}
+.stadium,
+canvas,
+main:after {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.stadium {
+  background: url('../art/arena.webp') center 57% / 100% 100% no-repeat;
+  filter: brightness(0.82) saturate(0.84) sepia(0.16);
+  z-index: -2;
+}
+main:before {
+  position: absolute;
+  content: '';
+  inset: 0;
+  background:
+    linear-gradient(180deg, #190d0bca, #44201c38 33%, #ffc67c22 65%, #320e0414),
+    radial-gradient(ellipse at 44% 70%, #ffc56f4a, transparent 66%);
+  z-index: -1;
+}
+main:after {
+  pointer-events: none;
+  content: '';
+  background:
+    radial-gradient(ellipse 71% 77% at 50% 49%, transparent 54%, #15080ac9),
+    linear-gradient(transparent 75%, #1a0a07e6 98%);
+  z-index: 1;
+}
+canvas {
+  cursor: grab;
+  touch-action: none;
+}
+canvas:active {
+  cursor: grabbing;
+}
+header,
+footer {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 2;
+}
+header {
+  top: 0;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  width: min(92%, 990px);
+  pointer-events: none;
+  text-align: center;
+  text-shadow: 0 2px 3px #140800;
+}
+.title {
+  width: clamp(155px, 18vw, 238px);
+  background: linear-gradient(#1c0e0d, #301712 84%, #c39147);
+  padding: clamp(9px, 2.4vh, 26px) 0 25px;
+  clip-path: polygon(0 0, 100% 0, 95% 81%, 50% 100%, 5% 81%);
+}
+.title b {
+  font-size: clamp(19px, 2.13vw, 34px);
+  letter-spacing: 0.14em;
+  padding-left: 0.14em;
+  color: #ffe2a0;
+}
+h1 {
+  letter-spacing: 0.17em;
+  text-transform: uppercase;
+  font:
+    600 clamp(9px, 0.8vw, 13px) 'Segoe UI',
+    sans-serif;
+  margin: 4px auto;
+  color: #e2bc79;
+}
+.name {
+  flex: 1;
+  margin-top: clamp(14px, 4vh, 50px);
+  padding: 0.38em;
+  font-size: clamp(19px, 2vw, 32px);
+  letter-spacing: 0.06em;
+  font-weight: bold;
+  border-block: 1px solid #cf9c51;
+  box-shadow: 0 3px 8px #15080555;
+}
+.left {
+  background: linear-gradient(90deg, transparent, #711b14df 30%, #491511);
+  mask-image: linear-gradient(90deg, transparent, black 18%);
+}
+.right {
+  background: linear-gradient(-90deg, transparent, #194944ea 30%, #112a2b);
+  mask-image: linear-gradient(-90deg, transparent, black 18%);
+}
+footer {
+  bottom: max(2vh, env(safe-area-inset-bottom));
+  width: min(94vw, 87vh, 880px);
+}
+.moves,
+.playback,
+button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.moves {
+  gap: clamp(5px, 1vw, 14px);
+}
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: none;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.moves button {
+  position: relative;
+  flex: 1;
+  gap: 0.49em;
+  background: linear-gradient(170deg, #522f20, #241410 64%);
+  min-height: clamp(50px, 8.5vh, 80px);
+  border: 1px solid #c08e53;
+  border-radius: 5px;
+  box-shadow:
+    0 2px 0 2px #170a06,
+    inset 0 0 0 3px #27130c,
+    inset 0 0 0 4px #885831;
+  font-size: clamp(15px, 1.45vw, 24px);
+  font-weight: 700;
+  text-shadow: 0 2px 3px #160906;
+}
+.moves [aria-pressed='true'] {
+  background: linear-gradient(150deg, #ac4529, #61110d);
+  border-color: #ffe29b;
+  box-shadow:
+    0 2px 0 2px #170a06,
+    inset 0 0 0 3px #4c190f,
+    inset 0 0 0 4px #dc9c4c;
+}
+button:hover {
+  filter: brightness(1.3);
+}
+button:active {
+  transform: translateY(2px);
+}
+button:focus-visible,
+input:focus-visible {
+  outline: 2px solid #fff3ac;
+  outline-offset: 2px;
+}
+kbd {
+  font: normal 0.71em Georgia;
+  color: #eabe79;
+  padding: 0.12em 0.32em;
+  border: 1px solid #c1945c8c;
+  border-radius: 3px;
+}
+i {
+  height: 2.05em;
+  width: 2.05em;
+  background: url('../art/icons.webp') 0 0 /400%;
+  filter: drop-shadow(0 3px 2px #130400);
+}
+[data-move='heavy'] i {
+  background-position: 100% 0;
+}
+[data-move='parry'] i {
+  background-position: 0 33.333%;
+}
+.playback {
+  margin: clamp(7px, 1.5vh, 19px) auto 0;
+  gap: 6px;
+  max-width: 580px;
+  background: #1b100eeb;
+  padding: 1px 9px;
+  border-block: 1px solid #915e2f;
+}
+.playback button {
+  height: 36px;
+  font-size: 15px;
+  font-weight: bold;
+}
+#play {
+  width: 33px;
+}
+#play svg {
+  width: 19px;
+  fill: currentColor;
+}
+#speed {
+  width: 59px;
+}
+#camera {
+  border-left: 1px solid #735233;
+  padding-inline: 14px 5px;
+}
+input {
+  flex: 1;
+  min-width: 0;
+  accent-color: #f8c56f;
+  cursor: pointer;
+}
+#error {
+  position: absolute;
+  top: 40%;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 20px;
+  background: #241410;
+  z-index: 3;
+}
+a {
+  color: inherit;
+}
+@media (max-aspect-ratio: 1/1) {
+  .stadium {
+    background-size: auto 120%;
+    background-position: center bottom;
+  }
+  header {
+    width: 100%;
+  }
+  .title {
+    width: 34%;
+    padding-bottom: 19px;
+  }
+  .name {
+    font-size: 17px;
+  }
+  footer {
+    bottom: max(3vh, env(safe-area-inset-bottom));
+    width: 96%;
+  }
+  .moves button {
+    flex-direction: column;
+    min-height: 74px;
+    font-size: clamp(12px, 3.6vw, 18px);
+    gap: 4px;
+  }
+}
+@media (max-width: 900px), (max-height: 630px) {
+  kbd {
+    display: none;
+  }
+}
+@media (max-height: 630px) and (orientation: landscape) {
+  footer {
+    width: 96%;
+    bottom: 2vh;
+    display: flex;
+    gap: 9px;
+    align-items: center;
+  }
+  .moves {
+    flex: 1;
+  }
+  .moves button {
+    min-height: 43px;
+    font-size: 13px;
+    gap: 0.15em;
+  }
+  i {
+    width: 1.75em;
+    height: 1.75em;
+  }
+  .playback {
+    margin: 0;
+    width: 37%;
+    gap: 0;
+    padding: 0 3px;
+  }
+  .playback button {
+    font-size: 13px;
+  }
+  #camera {
+    padding-inline: 4px;
+  }
+  #speed {
+    width: 43px;
+  }
+  .name {
+    margin-top: 1vh;
+    padding: 0.18em;
+    font-size: 16px;
+  }
+  .title {
+    padding: 5px 0 12px;
+  }
+  .title b {
+    font-size: 15px;
+  }
+  h1 {
+    font-size: 8px;
+  }
+}
+@media (max-height: 460px) and (max-width: 710px) {
+  .moves i {
+    display: none;
+  }
+  #camera {
+    display: none;
+  }
+}

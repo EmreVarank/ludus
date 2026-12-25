@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <meta name="theme-color" content="#1b1210" />
+    <link rel="icon" href="data:," />
+    <title>Ludus · Talim Arenası</title>
+  </head>
+  <body>
+    <main>
+      <div class="stadium"></div>
+      <canvas aria-label="Cassius ve Niko. Kamera açısını sürükleyerek değiştir."></canvas>
+      <header>
+        <div class="name left">Cassius</div>
+        <div class="title">
+          <b>LUDUS</b>
+          <h1>Talim Arenası</h1>
+        </div>
+        <div class="name right">Niko</div>
+      </header>
+      <p id="error" hidden>3D sahne açılamadı. WebGL 2 desteğini kontrol et. <a href="/">Oyuna dön</a></p>
+      <footer>
+        <div class="moves" aria-label="Talim hareketleri">
+          <button data-move="quick"><i></i>Hızlı vur<kbd>1</kbd></button>
+          <button data-move="heavy"><i></i>Ağır vur<kbd>2</kbd></button>
+          <button data-move="parry"><i></i>Savuştur<kbd>3</kbd></button>
+        </div>
+        <div class="playback">
+          <button id="play" aria-label="Oynat"></button>
+          <input id="progress" type="range" min="0" max="1000" value="0" aria-label="Hareketin zamanı" />
+          <button id="speed" aria-label="Oynatma hızı">1×</button>
+          <button id="camera" title="Açıyı değiştir veya sahneyi sürükle">Kamera</button>
+        </div>
+      </footer>
+    </main>
+    <script type="module" src="/src/arena/main.ts"></script>
+  </body>
+</html>

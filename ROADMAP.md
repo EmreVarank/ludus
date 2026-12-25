@@ -1,0 +1,120 @@
+# LUDUS · Geliştirme yol haritası
+
+**25 Aralık 2026 · v5.0.0 · İlk inceleme**  
+İlk incelemenin ardından Emre'nin onayıyla Three.js hareketleri ana oyuna eklendi. [Şehir ve arena kaydı](arena/ludus.mp4) 13,1 saniyelik sessiz oynanış örneği. İlk inceleme ölçümleri 2. bölümde, değişiklikler ve yeni ölçümler 3. bölümde.
+
+**Önerilen sıra** — Kayıt korumasını güçlendir. Düelloda rakip silüetlerini ve kuşanılan eşyaları ayırt edilir kıl. Dükkânların hareketlerini düşük güçlü cihazlarda ölç. Şehirde kayıp kese üzerinden tanıkları ve gecikmiş sonuçları dene.
+
+## 1. Bugün çalışan oyun
+
+| Sistem | Doğrulanan davranış | Sınır |
+| --- | --- | --- |
+| Karakter | 4 görünüm, her biri için 3 saç, 3 başlangıç tarzı, 6 serbest puan. Seviye başına 2 puan ve 5 can | Tarz başlangıç niteliği verir. Ayrı hamle dizileri yok |
+| Arena | 6 rakip, tekrarlanan ligler, 4 rakip planı, 4 temel hamle ve büyüyle 5. hamle. Odak, kritik, savuşturma ve karşılık çalışıyor | Lig yükseldikçe can ve saldırı artıyor. Aynı rakipler ve plan dizileri dönüyor |
+| İtibar | Şöhret puanı başına 40 seyirci, başlangıç 80, tavan 8.000. Her tam 200 seyirci zaferde 1 ek altın | Tribün doluluğu resim maskesiyle değişir. Yatay 3D görünümde doluluğa bağlı ön sıra grupları darbede hareket eder |
+| Halk sevgisi | −8 ve altında ekipmana %8 zam, 8'de %5, 20'de %10 indirim. 15'ten itibaren +1 başlangıç odağı. Bazı selamlar değişiyor | Genel eşikler var. Tek tek esnafın olay hafızası yok |
+| Sosyal hayat | Livia, Bruno ve Titus ile günde birer sohbet. Üç kalpte sabah merhemi, ekipmanda %20 indirim veya sonraki planı görme ve +1 odak | Diyalog ilerleyişi doğrusal. Karizma sohbetleri değiştirmiyor |
+| Meydan | 12 ana olay, 4 devam olayı. Günlükte 3 ödüllü görev ve son 40 kayıt | Ana sıra sabit. Tek `follow` alanı yalnızca tam ertesi gün eşleşiyor |
+| Meslekler | Demircide zamanlama, hancıda sipariş, şifacıda ölçü. Üç vardiyada bir terfi, 4 rütbe. Okçuluk ayrı talim | Az hareket açıkken iki zamanlama oyunu merkezde sabitleniyor |
+| Şehir | Sabah, ikindi, gece. Enerji ve elle geceye geçme etkili. Şöhrete göre gündüz 7–11, gece 3–5 yaya, ayrıca nöbetçiler, sohbet edenler ve olay kişisi | Rotalar belirli. Vatandaşların kalıcı kişisel hafızası yok |
+| Kayıt ve video | Otomatik oyun kaydı, eski kayıt dönüşümü, süren dövüş ve vardiya. Altı mekâna ayrı klip atanabiliyor | Kişisel videolar yerel. Altı sahne Three.js ile çalışıyor. WebGL 2 kapalıysa sabit kare gösteriliyor. Oyun içi ses efektleri yok |
+
+### Sekiz özelliğin gerçek etkisi
+
+| Özellik | Puan başına etki |
+| --- | --- |
+| Güç | Temel saldırı +2 |
+| Canlılık | Azami can +15 |
+| Çeviklik | Kritik olasılığı +5 yüzde puanı |
+| Saldırı | Ağır vuruş +4, ağır darbeyi savuşturunca karşı saldırı +2 |
+| Savunma | Normal ve ağır vuruşa karşı +1 zırh. Delici darbe bunu atlar |
+| Karizma | Ekipmana %3 indirim, meslek vardiyasına +2 altın |
+| Dayanıklılık | Azami enerji +1 |
+| Büyü | İlk puan Ay Işığı'nı açar. Hasar 15 + 5 × puan, iyileşme 8 + 4 × puan. Dövüş başına bir kez, 2 odak |
+
+## 2. İlk inceleme kanıtları (3D geçişi öncesi)
+
+Kaynak kapsamı `README.md`, giriş ve yapılandırma, `src/` altındaki 12 TypeScript ve 2 CSS dosyası, 13 resim, 5 videodan örnek kareler, testler ve taşınabilir sürüm betiği. Eski `dist/` yalnızca dağıtım hedefini karşılaştırmak için listelendi.
+
+- Node 24.14.0, Vite 7.3.6 ve TypeScript 5.9.3 ile `npm run typecheck` başarılı, `npm test` **6/6**. Testler kesit sınırları, eski kayıt, zırh ve şöhret, hamleler, zafer ve yenilgiyi kapsıyor. Vite üretim derlemesi ve `scripts/portable.mjs` geçici dizinde başarılı. Çevrimdışı sürüm Chrome'da açıldı.
+- Yerel Vite geliştirme ve önizleme sunucularında temiz profilli Chrome 159 kullanıldı. 1366×768 masaüstü, 390×844 dikey görünüm, 844×390 ve 320×568 arena kontrol edildi. Mobil kontroller tarayıcı pencere boyutlarıyla yapıldı. Fiziksel telefon, uzun oturum ve tüm rakipler henüz sınanmadı. Konsolda eksik `favicon.ico` için 404 görüldü.
+- **Arena** — Hızlı vuruş, savuşturma ve ağır vuruşla Niko üç turda yenildi. Sonraki karşılaşmada 80 yerine 480 seyirci ve artan tribün doluluğu görüldü. Yenileme Boran dövüşünü korudu. Ayrı denemede Ay Işığı kullanıldı.
+- **Ekipman** — 55 altınlık bronz miğfer alındı. Azami can 100'den 110'a çıktı. Yuva doldu, çantadaki karakter ve arenadaki baş aynı kaldı. Boş kalkan yuvasıyla da kalkan çiziliyor.
+- **Kayıp kese** — Keseyi saklamak +18 altın ve −5 sevgi verdi. Ertesi gün çırağa karşı sessiz kalınca sevgi −11 oldu. Rufus güvenmediğini söyledi, bronz omuzluk 55'ten 60 altına çıktı. Diğer dalda 2. gün görünen “Köprüdeki yük”, gün atlanınca 3. gün “Sakat rakip” ile değişti.
+- **Meslek ve ilişki** — Yarım kalan demirci vardiyası yenileme sonrası tamamlandı. Livia ile konuşunca ilk kalp ve günlük sınır görüldü. Az hareket seçilince demirci ve merkezden ok atışında zamanlama gerekmeksizin 5/5 alındı.
+- **Klip** — Zırhçıda mevcut malzemeden hazırlanan 5,4 sn'lik geçici test videosunda 1,25–4,25 sn seçildi. Önizleme ve yeniden yükleme sonrası sessiz oynatma aynı son karede durdu. İlk sahneye dönüş çalıştı. Bu deneme Rufus için yeni animasyon üretmedi.
+
+### Sanat ve kullanım sorunları
+
+1. **Arena stil kopukluğu.** Karakter yaratma ekranındaki illüstrasyon güçlü. `battle.ts / actorRig` yüz ve ekipman kırpımlarını çizgiler, elipsler ve çokgenlerle birleştiriyor. Aynı eklem, gövde ve el modeli farklı rakiplere uygulanıyor. Kılıç izi ve temas noktası ayrı hesaplanıyor. Öncelik silüet, anatomik pozlar ve yere basış.
+2. **Dükkânlar.** Rufus'un 1672×941 referansında deri, metal ve yüzdeki sıcak ışık okunuyor. Eski beş H.264 klip 768×432, 30 kare/sn, 2,7 sn. Basit eklemli figürler ayrıntılı arka plandan ve dost portrelerinden kopuyor. Mevcut üretim metni çekicin kalkışını ve yüze anlık yansımayı açıkça tarif etmiyor.
+3. **Şehir.** Ayrıntılı zemin üzerindeki geometrik yayalar ve yürürken kahramana eklenen çizgi bacaklar göze çarpıyor. 390×844 görünümde 1586×992 harita yaklaşık 390×641 alana geriliyor. Ay, çeşme ve karakterler inceliyor. Gece `.night .place span` koyu zemin verince meydanın koyu ünlemi kayboluyor.
+4. **Bilgi yoğunluğu.** 1366×768'de zırhçı alt düğmesi ve karakter sayfasının alt bölümü kaydırma gerektiriyor. Satın alma bildirimi hızlıca arenaya geçince tur metnini örtebiliyor. 320×568'de büyü açıkken dövüşçüler tribün duvarının önünde havada duruyor gibi görünüyor.
+
+### Teknik riskler ve ölçümler
+
+| Öncelik | Kanıt | Etki |
+| --- | --- | --- |
+| P0 | İlk incelemede `main` üzerinde commit yok. `.openai/hosting.json` hedefi `dist`, Vite çıktısı `build` | Git'ten geri dönüş yok. Bu yapılandırma kullanılırsa eski oyun yayınlanabilir. Canlı dağıtım kontrol edilmedi |
+| P0 | `rules.ts` yüklemede sığ birleştirme yapıyor. Bellek içi denemede `gear: null` ve geçersiz eşya indeksi hata verdi. Okunamayan JSON sonrasında yeni veri yazmak mümkün | Hasarlı kayıt yüklemeyi engelleyebilir veya üzerine yazılabilir |
+| P1 | `game.ts` hem arayüzü kuruyor hem ekonomi, görev ve sohbet durumunu değiştiriyor. Birden çok modül buradan tekrar işlev alıyor. `strictNullChecks` etkin değil | Döngüsel bağımlılıklar, eksik durum kontrolleri ve DOM gerektiren kural testleri |
+| P1 | `town()` birçok panel işleminde tüm dünyayı, `arena()` her tur sonunda tuvali yeniden kuruyor. Şehir sabit çözünürlükte. Dört atlas açılışta çözülüyor | Kullanılmayan çizim, yeniden yerleşim ve bellek yükü riski. Her birinin maliyetini ayrı ölç |
+| P1 | `plaza.ts` kare aralığı eşiği 14 ms, `battle.ts` boşta 12 ms. Tur sırasında farklı davranıyor | Yüksek yenilemede kare aralıkları değişebiliyor. Ağır sahneyi profillemeden motor değiştirme |
+| P2 | `game.css` 2.509 satır. Aynı seçiciler ve ekran kuralları farklı bölümlerde tekrar ediyor. Video özgün dosyayı saklıyor | Gece ünlemi gibi ezilmeler ve cihaz depolama kotası riski |
+
+**Ölçüm tabanı** — Vite önizleme, başsız Chrome, 1366×768. Boştaki ana Canvas'ın ardışık temizleme çağrıları 3,5 saniyelik örneklerde sayıldı. Bu değerler çizim sıklığıdır. Ekrana sunulan FPS veya fiziksel mobil performans ölçülmedi.
+
+| Sahne | Çizim/sn | Aralık medyanı | Aralık p95 |
+| --- | ---: | ---: | ---: |
+| Gündüz, iki tekrar | 51 / 51 | 21 ms | 21 ms |
+| Gece | 50 | 21 ms | 21 ms |
+| Arena, hamle beklerken | 69 | 14 ms | 19 ms |
+
+Üretim çıktısında ilk karakter ekranı 6 görsel için toplam **3,34 MB** aldı. Bunun 1,03 MB'ı eşya ve aksesuar atlasları. Tüm sanat dosyaları 12,76 MB, Rufus PNG tek başına 2,50 MB, taşınabilir HTML 17,13 MB. Tam paket boyutu ilk ekran yüküyle karıştırılmamalı.
+
+## 3. Uygulama sırası ve bitiş ölçütleri
+
+### P0 · Geri dönüş ve kayıt koruması
+
+- [x] 3D geçişinden önce yerel kaynak kopyası alındı. Geçici klasör kalıcı sürüm geçmişi sağlamıyor.
+- [ ] İlk Git sürümünü oluştur ve eski dağıtımı silmeden yayın hedefini doğrula.
+- [ ] Kayıt okuma, doğrulama ve sürüm geçişini ayır. Bozuk ham veriyi koru. Kullanıcıya kurtarma ve yedekleme sun. Eski sürüm, yanlış tür, geçersiz indeks, depolama engeli, eksik alan, açık dövüş ve yarım vardiya testleri ekle.
+- [ ] İzole tarayıcı senaryolarını tekrarlanabilir hâle getir. Kayıt yükleme aynı ödülü iki kez vermemeli. Puan, altın, görünüm, envanter, olaylar ve özel sahne korunmalı.
+
+### P1 · Dükkânlar
+
+- [x] **25 Aralık 2026.** Emre altı işletmenin sahnelerini beraber yenilemeyi istedi. [Üç saniyelik sahneler](arena/dukkanlar.mp4) aynı anda izlenebilir. Livia kupa, Milo makas, Flora su kabı, Titus kalkan, Bruno kılıç ve Rufus çekiç kullanıyor. Temas ışığı, gölgeler ve buhar sahnenin zamanına bağlı.
+- [x] Özgün modeller Three.js ile üretildi. Tezgâhın arkasındaki mimari çizim. Eski beş MP4 kaynakta duruyor, derleme bunları içermiyor. Çevrimdışı çıktı 17,73 MB'tan 14,30 MB'a düştü.
+- [x] Özel video yükleme, 0,15–3,15 sn aralığını sayfa yenilendikten sonra geri alma, varsayılan sahneye dönme, mobil az hareket ve WebGL kapalıyken sabit kare Chrome'da sınandı.
+- [ ] Gerçek cihazda kararlı kare hızını ölç. Kısa başsız Chrome denemelerinde Taverna açıkken kare çağrılarının medyan aralığı eski sürümde 14–28 ms, 3D sahnede 28–48 ms çıktı. Ölçümler değişken ve ekran kartı performansını tek başına göstermiyor. Öncelik düşük güçlü cihazlarda gölgelerin maliyeti ve ilk giriş gecikmesi.
+
+### P1 · Tek düello ve ekipman
+
+- [x] **25 Aralık 2026 · Bağımsız Three.js denemesi.** `npm run arena` ile Cassius ve Niko için hızlı vuruş, ağır vuruş, kalkanla savuşturma ve karşılık oynatılabiliyor. İki karakter aynı temel anatomiyi kullanıyor. Özgün parçalı 3D modeller, eklem hesapları, gölgeler, temas ışığı, kıvılcımlar, kamera ve hız kontrolleri var. Arka plan mevcut arena illüstrasyonu. [Kısa önizleme](arena/talim.mp4).
+- [x] Talim ekranı Chrome'da masaüstü, dikey ve yatay dar ekranda denendi. Emre hareketleri ana oyuna almak için onay verdi.
+- [x] **25 Aralık 2026 · Ana oyun.** Hızlı ve ağır saldırı, blok, karşı vuruş, merhem, Ay Işığı ve yenilgi mevcut tur sonuçlarını oynatıyor. Kılıç izi son pozları örnekliyor. Kılıçta ve zırhta ışık, temas noktasında kıvılcımlar, ayak altında kum, tribünde hareket, bayraklar ve ateş eklendi.
+- [x] **13/13 test.** TypeScript, web derlemesi ve çevrimdışı çıktı başarılı. Beş hamle ile dört rakip planı için gösterilen can değişimi kural sonucuyla karşılaştırılıyor. Ayrı bir test ağır darbede ilk vuruşun rakipten gelmesini ve karşılığın doğru tarafa ulaşmasını denetliyor.
+- [x] Chrome'da Niko ile üç tur, Umbra ile merhem ve büyü, hızlı çift tıklama, tur ortasında yeniden yükleme, az hareket, WebGL kapalıyken 2D ve taşınabilir sürümde kayıttan devam denendi.
+- [x] **16/16 test.** Altı rakibin vücut genişliği ve miğfer sorgucu değişiyor. Uzanırken omuz ve topuk hareketi, dalgalanan pelerin, geniş ekranda taş sütunlar ve zeminde 3D detaylar eklendi. Ek testler uzuvların hamledeki uzunluğunu, dükkân modellerini ve çekiç temasını denetliyor.
+- [ ] Rakiplerde temel iskelet ortak. Farklı dövüş duruşlarını, kalkan geçişlerini ve özgün darbe seslerini geliştir.
+- [ ] Baş, gövde, bilek, ayak ve eller için poz başına ekipman konumu ve örtüşme sırası tanımla. Önce bronz miğfer ile boş/dolu kalkanı kanıtla. Sonra altı yuvayı çanta, profil, şehir ve arenada karşılaştır. Prototip kabul edilince diğer rakiplere geç.
+
+### P1 · Şehir, mobil ve performans
+
+- [x] Meydan durağı başlangıçtan ayrıldı. 3D vatandaşlara kıyafetler, sepet, testi, konuşma hareketleri ve iki yönlü yürüyüş eklendi. Oyuncu yaklaşınca güvercinler havalanır. Gece nüfus azalır. Şöhret arttıkça daha çok yaya gelir.
+- [x] Dikey haritada çizim katmanları beraber genişletildi. Gece ünlemi aydınlatıldı. Kısa ekranda arena tabanı ayaklara göre ayarlandı. Chrome'da 320×568, 360×650, 390×844, 844×390, 1366×768 ve 1920×944 görünüm örnekleri ve sekiz şehir durağı denendi.
+- [x] Önizlemede aynı 3,5 saniyelik yöntemle 1366×768 çözünürlükte gündüz/gece yaklaşık 70 çizim/sn, p95 15/17,8 ms. Arena beklemede yaklaşık 29 çizim/sn, p95 35,2 ms. Bunlar Canvas temizleme sıklıkları. Hamleler sırasında bekleme sınırı kalkar. Fiziksel telefonda ölçüm yapılmadı.
+- [ ] Three.js ile ana JS 70 KB'dan 701 KB'a çıktı (gzip 201 KB). Vite 500 KB uyarısı veriyor. Web için parçalı yüklemeyi değerlendir. Çevrimdışı betik tek JS bekliyor. Taşınabilir HTML 17,73 MB. Dikey şehirde genişletilmiş kadrajın kalan oran bozulmasını da incele.
+- [ ] Önce sürekli kare kayıtları al. Görünmeyen sahneyi durdur, tuvali koru, atlasları ihtiyaç anına yaklaştır. Özgün Rufus PNG indirmesini koruyarak daha küçük ekran kopyasını karşılaştır. İlk ekran görsel yükü için önerilen hedef 2,5 MB altı.
+- [ ] Aynı cihazda 60 ve 144 Hz, en az 30 saniye ve üç tekrarla ölç. Hedef normal masaüstünde yaklaşık 60 çizim/sn, p95 aralığı 20 ms altında. 20 dükkân ve arena geçişinden sonra ayrılmış tuval, video ve bellek birikimini incele. Fiziksel telefonda ayrıca ölç.
+
+### P2 · Oyuncuyu hatırlayan şehir
+
+- [ ] Kayıp kesede tanık, seçim, borç ve çözüm durumunu sakla. Birden fazla bekleyen olay destekle. Kaçırılan karşılaşmayı ertele veya anlaşılır bir sonuçla kapat. İade, saklama, telafi, sessizlik, gün atlama ve yeniden yüklemeyi test et.
+- [ ] Çırak ile tüccar aynı davranışa farklı tepki versin. Karizma ek bir müzakere seçeneği açsın. Örneğin para harcandıysa çalışma karşılığı telafi yapılabilsin. Esnaf tepkisi, özgün diyalog, fiyat ve günlük sonucu tutarlı olmalı.
+- [ ] Tribünde 0, 10, 80 ve 198 şöhreti karşılaştır. Seyirci grupları darbeye tepki versin. Şehirde tanınma küçük karşılaşmalarla görülsün. Az harekette mesleklere zaman baskısı gerektirmeyen beceri alternatifi tasarla.
+- [ ] Her özelliği işlerken ilgili kuralı `game.ts` dışına taşı. Durum, sunum ve girdi arasındaki döngüleri azalt. Karar dallarını ve kaynak maliyetlerini DOM olmadan test et. CSS'i ekran bazında ayırırken görsel karşılaştırma kullan.
+
+### Daha sonra değerlendirilecek fikirler
+
+Rakip ilişkileri, turnuva ve özel rakipler, farklı dövüş stilleri, yetenek ağacı, yaralanma ve iyileşme, ev, ileri meslekler, dinamik ekonomi ve hava durumu. Bunlar henüz kapsam taahhüdü taşımıyor. Her aday için oyuncunun vereceği karar, görünür sonuç, kayıt etkisi ve üretim maliyeti netleşince öncelik ver.

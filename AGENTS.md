@@ -1,0 +1,68 @@
+# LUDUS · Proje hafızası
+
+## Çalışmaya başlarken
+
+- Emre ile Türkçe, kısa ve doğrudan konuş. Gerekçeli itiraz et, daha iyi çözüm öner. Rutin işleri kendin yap ve test et. Ücretli servis veya kredi kullanmadan önce sor.
+- Ana çalışma dizini `C:\Users\Emre\Desktop\Ludos`. Klasör adı **Ludos**, oyun adı **Ludus · Arenanın Yükseleni**. Doğrudan bu projeyi düzenle. Her teslimde ZIP ya da yeni HTML oluşturma.
+- Emre oyunu sohbetin yan panelinde oynamak istiyor. Aynı önizleme sekmesini ve adresi koru. Her güncellemede yeniden indirme isteme. Yerel alternatif, proje içindeki güncel `portable/Ludus.html` dosyasıdır. Açık sekme bu dosyayı gösteriyorsa yeni derlemeden sonra yenilemek yeterli.
+- Önce bu dosyayı, `README.md`, `ROADMAP.md` ve ilgili kaynakları oku. `git status --short --branch` ile güncel durumu kontrol et. Belgelerle kod ayrışırsa farkı bildir. Yeni görev açıkça istenmedikçe listedeki fikirleri uygulamaya başlama.
+- Emre'nin değişikliklerini koru. Büyük değişiklikten önce geri dönüş noktası oluştur ve doğrula. İlk incelemede Git geçmişi boştu. İlk commit hâlâ yoksa dal açmak tek başına yedek sağlamaz. Kaynak, varlık, test, araç, kilit ve yapılandırma dosyalarını kapsayan yerel bir kopya veya uygun bir Git anlık görüntüsü kullan. Kullanıcı verilerini depoya ekleme.
+
+## Oyun ve sanat yönü
+
+Antik Roma'da geçen özgün, Türkçe, sıra tabanlı gladyatör RPG'si ve yaşam simülasyonu. Oyuncu arenada yükselirken geçimini sağlar, ilişki kurar, kararlarının sonuçlarıyla yaşar. Swords and Sandals'ın gelişim ve mizahı, Darkest Dungeon'ın ışık ve gölgeleri, Hades'in hareket akıcılığı ilham kaynağı. Karakterler, çizimler, sesler ve dünya Ludus'a özgü olmalı.
+
+- Her özellik gözlenebilir bir sonuç üretmeli. Örneğin şöhret tribünü ve ödülü, halk sevgisi fiyatı ve karşılamayı, karizma sosyal seçenekleri etkilemeli. Bugün çalışan kısımlar ve eksikler için yol haritasına bak.
+- Ahlaki seçimlere öncelik ver. Kimin ne gördüğünü, anlık kazancı, ilerideki karşılaşmayı ve oyuncunun sonucu nasıl anlayacağını tasarla. Sonucu kayıt yüklenince de test et.
+- Ekipman hem hesaplara hem karakter görünümüne yansımalı. Mesleklerde beceri ve karar önemli olmalı. İşlevsiz buton, etkisiz özellik, gereksiz panel ve emoji kalabalığı ekleme.
+- Görsel referans `src/art/rufus.png`. Belirgin mürekkep çizgileri, dokulu malzemeler, sıcak ocak ışığı ve soğuk mavi gölgeler. Doğal anatomi, dengeli ağırlık aktarımı, sabit ayak teması, hazırlık, ivme, darbe ve toparlanma ara. Geometrik uzuvlar, kukla eklemleri, düz resim kaydırma ve yapay esnetme kullanma.
+- Masaüstü öncelikli çalış. Dar ve yatay ekranda oranları, dokunma alanlarını ve okunabilirliği doğrula. Az hareket tercihini koru. Ses efektlerini özgün tasarla.
+
+## Dükkânların güncel sanat yönü
+
+Rufus **zırhçı**, Bruno **demirci**. Emre altı dükkânda da gerçek zamanlı Three.js sahnesi istedi. Karakterler, tezgâhlar ve araçlar kodda modellenir. Arka plan `src/art/interiors.webp` çizimlerinden gelir. Özel klip varsa önceliği koru. WebGL yoksa `src/art/merchants.webp` içindeki ilgili sabit kareyi göster. Düzen değişirse her iki atlası da `src/shops/action.js` içindeki sırayla güncelle. Eski beş MP4 dosyasını yeniden pakete ekleme.
+
+Yaklaşık 3 saniye, 16:9, tek plan. Rufus çekici kaldırır, kızgın metale tek ağır darbe indirir. Maşa sabit kalır. Temasta kıvılcım, yüzde ışık ve hafif geri sekme görülür. Başını kaldırıp oyuncuyla göz teması kurar, kısa bir baş selamı verir. El, yüz, alet ve kadraj tutarlılığını kare kare kontrol et.
+
+Zırhçı → Sahneyi düzenle → Görseli indir → Komutu kopyala → dış araçta üret → Video seç → başlangıcı belirle → Önizle → Kaydet. Google Flow ücretsiz kullanım olanağı varsa aday. Higgsfield aboneliği varsayma. Oyundaki kişisel klip denemedir. Dağıtım için onaylı dosyanın ayrıca `src/art/` ve `cinema.ts` içindeki `builtins` eşlemesine alınması gerekir.
+
+## Kaynak haritası
+
+| Konu | Dosyalar ve sorumluluk |
+| --- | --- |
+| Başlangıç | `index.html`, `src/game.ts` ekranlar, diyaloglar, girdi, gezinme ve bazı durum değişiklikleri |
+| Oyun durumu | `src/model.ts` tipler, `src/rules.ts` kayıt, geçişler, ekonomi, rakipler, tur çözümü |
+| Karakter | `src/identity.ts` görünüm, başlangıç tarzı ve eşya listesi, `src/growth.ts` puanlar, itibar, ekipman yuvaları, tribün ve dükkân metinleri |
+| Dünya | `src/plaza.ts` harita ve yürüyüş, `src/city/life.ts` şehir nüfusu ve yollar, `citizens.js` 3D karakterler, `pigeons.ts` güvercinler, `src/air.ts` ortak efektler |
+| Arena | `src/battle.ts` sahne girişi ve 2D yedek, `src/arena/live.ts` ana oyun, `exchange.ts` turu animasyonlara ayırır. `motion.ts` pozlar, `scene.js`, `fighter.js` ve `forge.js` çizim ve modeller, `steel.js` kılıç, `terraces.ts` tribün |
+| Hareket denemeleri | `arena/index.html` ve `src/arena/main.ts` ayrı talim ekranı. Ana oyunla aynı 3D modelleri ve hareketleri kullanır. `tests/arena.test.mjs` ve `tests/presentation.test.mjs` temas, sıralama ve yürüyüş testleri |
+| Şehir hayatı | `src/stories.ts` meydan seçimleri, `src/guild.ts` vardiya, ücret, mini oyun ve talim |
+| Sanat | `src/art.ts`, `src/art/`, `src/game.css`, `src/cinema.css` |
+| Sahneler | `src/shops/` yüzler, gövdeler, araçlar, pozlar, ışık ve gölge. `src/cinema.ts` oynatma, sahne komutları ve düzenleyici, `src/clips.ts` aralık ve IndexedDB |
+| Doğrulama | `tests/ludus.test.mjs`, `vite.config.ts`, `scripts/portable.mjs` |
+
+Şehirde Arena ve Meydan ile altı işletme var. Sahne anahtarları `armor` Rufus, `weapon` Bruno, `tavern` Livia, `barber` Milo, `bath` Flora, `train` Titus. Dostluk hikâyeleri şimdilik Livia, Bruno ve Titus için var.
+
+## Teknik kurallar
+
+- Vite, TypeScript, Three.js, Canvas 2D, DOM ve CSS. Ana kaynak `src/`. Eski `dist/` dosyalarını düzenleme veya kaynak sayma. Web çıktısı `build/`, çevrimdışı çıktı `portable/Ludus.html`. Yayından önce hedef dizini doğrula.
+- Emre 3D hareketleri onayladı. Şehir, dükkân ve dövüşte WebGL 2 varsa Three.js kullan, yoksa 2D yolu koru. Arka planlar katmanlı illüstrasyon. Kılıç izi ve kıvılcım konumunu saldırı pozundan hesapla. Şehirde vatandaşların işi, kıyafeti ve davranışı ayırt edilebilsin. Şöhret ve saat kalabalığı değiştirsin.
+- Yeni oyun kuralını mümkünse DOM'dan bağımsız ve test edilebilir yaz. Durum değişimini tek yerde yap. Tur sonucunu `resolveTurn` belirler. Animasyon sonucu oynatır. Yenileme, hızlı tıklama ve az hareket aynı oyun sonucunu vermeli.
+- LocalStorage anahtarı `ludus-1`, ilk incelemede kayıt sürümü `edition: 3`. Eski kayıtları taşı, alan ve dizi sıralarını göç olmadan değiştirme. Bozuk veriyi sessizce ezme. Gerçek profilde yeni oyun başlatma, kayıt veya tarayıcı verisi silme. Denemelerde ayrı profil kullan. Port, alan adı, protokol ve çevrimdışı dosya değişince kayıt alanı değişebilir.
+- IndexedDB `ludus-sahneler` sürüm 1, depo `intro`. Mekân başına özgün Blob ve başlangıç zamanı saklanır. MP4/WebM, en fazla 60 MiB, sessiz oynatma, en çok 3 saniye. Kişisel klip varsayılan sahneden önce gelir. Depolama hatasında oturumluk kullanım ve uyarı korunmalı.
+- Ücretsiz, açık kaynak çözümleri öncele. PixiJS, GSAP ve Spine entegre değil. Yeni bağımlılık için ölçülebilir fayda, lisans, paket boyutu, çevrimdışı uyum ve bakım yükünü değerlendir.
+
+## Doğrulama ve teslim
+
+Node.js 22.18+ veya 24 LTS. Temiz kurulum gerektiğinde `npm ci`. Windows PowerShell'de gerekirse `npm.cmd` kullan.
+
+| İş | Komut |
+| --- | --- |
+| Yerel geliştirme | `npm run dev` |
+| Bağımsız talim | `npm run arena` ile `/arena/`. Yavaş oynatma ve kamera kontrollerini ana oyun kaydından ve normal dağıtım çıktısından ayrı tut |
+| Tipler ve testler | `npm run typecheck` ve `npm test` |
+| Yalnız web derlemesi | `npm exec -- vite build` |
+| Tam paket | `npm run build` tip kontrolü, web derlemesi ve çevrimdışı HTML üretir |
+| Web çıktısını açma | `npm run preview` |
+
+Görsel değişiklikten sonra oyunu tarayıcıda aç, ilgili akışı oyna ve masaüstü ile mobil görünümü kontrol et. İlgili kayıtları yeniden yükle. Yeni kurala veya hataya test ekle. Büyük medya değişikliğinde paket boyutunu ve kare sürelerini karşılaştır. Teslimde değişeni, test sonucunu, açık riski ve varsa bekleyen kararı kısaca bildir. Kalıcı kararları burada, gerçekleşen işleri ve yeni bulguları yol haritasında güncelle.
