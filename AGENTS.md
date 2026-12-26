@@ -14,6 +14,23 @@
 - Paralel geliştirmede aynı onaylı commit'ten ayrı Git worktree'leri aç. Atanmış worktree bu oturumun proje köküdür. Yukarıdaki ana dizine geçme. Başlangıçta `git worktree list` ve `git status -sb` ile konumu doğrula. Commit edilmemiş değişiklikler diğer worktree'ye otomatik geçmez.
 - Görevi devrederken dalı, commit'i, değişen dosyaları, test sonucunu ve açık riski bildir. Diğer oturumun sohbeti gördüğünü varsayma. İnceleyen ajan ilgili dalın farkını kontrol etsin. Emre istemeden birleştirme, push yapma veya sonraki aşamaya geçme.
 
+### Claude'dan Astra'ya doğrudan mesaj
+
+Emre "Astra'ya sor" veya "Astra'ya incelet" dediğinde Claude, Codex komut satırını Git Bash ile çağırır:
+
+```bash
+C="$(ls -t "$LOCALAPPDATA"/OpenAI/Codex/bin/*/codex.exe | head -1)"
+"$C" exec --ignore-user-config -m gpt-6.3-astra -c model_reasoning_effort=low -c 'windows.sandbox="elevated"' -s read-only -C "<proje dizini>" --json -o "<geçici dizin>/yanit.txt" - <<'MESAJ'
+Mesaj metni
+MESAJ
+```
+
+- Aynı konuyu sürdürmek için sondaki `-` yerine `resume <thread_id> -` yaz. Kimlik, ilk çağrının `thread.started` satırındadır. Yeni konuda yeni oturum aç.
+- Astra her zaman `read-only` çalışır. Kod yazması gerekiyorsa önce Emre'ye sor.
+- Konu başına en fazla 3 mesaj gönder. Sonuç çıkmazsa durumu Emre'ye bildir. Çağrılar ChatGPT kotasından harcar, soruları toplu gönder.
+- `--ignore-user-config` gerekli, çünkü kişisel ayar başka bir modele yönlenebilir. Korumalı alan ayarı çıkarılırsa dosya okuma engellenir.
+- Bu oturum uygulamadaki Astra sohbetini bilmez. Gerekli bağlamı mesajda ver, ortak kararları `HANDOFF.md` dosyasına yaz. Astra'nın yanıtı Emre'nin onayı yerine geçmez.
+
 ## Oyun ve sanat yönü
 
 Antik Roma'da geçen özgün, Türkçe, sıra tabanlı gladyatör RPG'si ve yaşam simülasyonu. Oyuncu arenada yükselirken geçimini sağlar, ilişki kurar, kararlarının sonuçlarıyla yaşar. Swords and Sandals'ın gelişim ve mizahı, Darkest Dungeon'ın ışık ve gölgeleri, Hades'in hareket akıcılığı ilham kaynağı. Karakterler, çizimler, sesler ve dünya Ludus'a özgü olmalı.
