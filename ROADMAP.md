@@ -36,7 +36,7 @@ Bu sonuçlar sınırsız ek gelir, yüksek ligler veya daha uzun döngüler içi
 | Meydan | 12 ana olay, 4 devam olayı. Günlükte 3 ödüllü görev ve son 40 kayıt | Ana sıra sabit. Tek `follow` alanı yalnızca tam ertesi gün eşleşiyor |
 | Meslekler | Demircide zamanlama, hancıda sipariş, şifacıda ölçü. Üç vardiyada bir terfi, 4 rütbe. Okçuluk ayrı talim | Az hareket açıkken iki zamanlama oyunu merkezde sabitleniyor |
 | Şehir | Sabah, ikindi, gece. Enerji ve elle geceye geçme etkili. Şöhrete göre gündüz 7–11, gece 3–5 yaya, ayrıca nöbetçiler, sohbet edenler ve olay kişisi | Rotalar belirli. Vatandaşların kalıcı kişisel hafızası yok |
-| Kayıt ve video | Doğrulamalı otomatik kayıt, bozuk verinin ayrı kopyası, JSON içe ve dışa aktarma, eski kayıt dönüşümü, süren dövüş ve vardiya. Altı mekâna ayrı klip atanabiliyor | Kişisel videolar yerel. Altı sahne Three.js ile çalışıyor. WebGL 2 kapalıysa sabit kare gösteriliyor. Oyun içi ses efektleri yok |
+| Kayıt ve video | Doğrulamalı otomatik kayıt, bozuk verinin ayrı kopyası, JSON içe ve dışa aktarma, eski kayıt dönüşümü, süren dövüş ve vardiya. Kişisel klip özelliği 26 Aralık 2026'da kaldırıldı | Altı sahne Three.js ile çalışıyor. WebGL 2 kapalıysa sabit kare gösteriliyor. Oyun içi ses efektleri yok |
 
 ### Sekiz özelliğin gerçek etkisi
 
@@ -109,6 +109,7 @@ Kaynak kapsamı `README.md`, giriş ve yapılandırma, `src/` altındaki 12 Type
 
 ### P1 · Dükkânlar
 
+- [x] **26 Aralık 2026.** Taverna içine girilen bir oda oldu. On müşteri rastgele oturaklarda oturur, iş ve seçim sunar, kararı hatırlar. Livia'nın sofra fiyatı bazı kararlara göre değişir. Diğer dükkânların odaları Emre'nin onayını bekliyor.
 - [x] **25 Aralık 2026.** Emre altı işletmenin sahnelerini beraber yenilemeyi istedi. [Üç saniyelik sahneler](arena/dukkanlar.mp4) aynı anda izlenebilir. Livia kupa, Milo makas, Flora su kabı, Titus kalkan, Bruno kılıç ve Rufus çekiç kullanıyor. Temas ışığı, gölgeler ve buhar sahnenin zamanına bağlı.
 - [x] Özgün modeller Three.js ile üretildi. Tezgâhın arkasındaki mimari çizim. Eski beş MP4 kaynakta duruyor, derleme bunları içermiyor. Çevrimdışı çıktı 17,73 MB'tan 14,30 MB'a düştü.
 - [x] Özel video yükleme, 0,15–3,15 sn aralığını sayfa yenilendikten sonra geri alma, varsayılan sahneye dönme, mobil az hareket ve WebGL kapalıyken sabit kare Chrome'da sınandı.
@@ -141,7 +142,7 @@ Kaynak kapsamı `README.md`, giriş ve yapılandırma, `src/` altındaki 12 Type
 - [x] Dikey haritada çizim katmanları beraber genişletildi. Gece ünlemi aydınlatıldı. Kısa ekranda arena tabanı ayaklara göre ayarlandı. Chrome'da 320×568, 360×650, 390×844, 844×390, 1366×768 ve 1920×944 görünüm örnekleri ve sekiz şehir durağı denendi.
 - [x] Önizlemede aynı 3,5 saniyelik yöntemle 1366×768 çözünürlükte gündüz/gece yaklaşık 70 çizim/sn, p95 15/17,8 ms. Arena beklemede yaklaşık 29 çizim/sn, p95 35,2 ms. Bunlar Canvas temizleme sıklıkları. Hamleler sırasında bekleme sınırı kalkar. Fiziksel telefonda ölçüm yapılmadı.
 - [ ] Three.js ile ana JS 70 KB'dan 701 KB'a çıktı (gzip 201 KB). Vite 500 KB uyarısı veriyor. Web için parçalı yüklemeyi değerlendir. Çevrimdışı betik tek JS bekliyor. Taşınabilir HTML 17,73 MB. Dikey şehirde genişletilmiş kadrajın kalan oran bozulmasını da incele.
-- [ ] Önce sürekli kare kayıtları al. Görünmeyen sahneyi durdur, tuvali koru, atlasları ihtiyaç anına yaklaştır. Özgün Rufus PNG indirmesini koruyarak daha küçük ekran kopyasını karşılaştır. İlk ekran görsel yükü için önerilen hedef 2,5 MB altı.
+- [ ] Önce sürekli kare kayıtları al. Görünmeyen sahneyi durdur, tuvali koru, atlasları ihtiyaç anına yaklaştır. İlk ekran görsel yükü için önerilen hedef 2,5 MB altı.
 - [ ] Aynı cihazda 60 ve 144 Hz, en az 30 saniye ve üç tekrarla ölç. Hedef normal masaüstünde yaklaşık 60 çizim/sn, p95 aralığı 20 ms altında. 20 dükkân ve arena geçişinden sonra ayrılmış tuval, video ve bellek birikimini incele. Fiziksel telefonda ayrıca ölç.
 
 ### P2 · Oyuncuyu hatırlayan şehir

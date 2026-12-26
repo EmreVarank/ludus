@@ -1,6 +1,6 @@
 import { newGame } from './save-format.ts';
 import { openSave } from './save-store.ts';
-import type { Move } from './model';
+import type { Move, Reward } from './model';
 
 const gear: [string, number, number][][] = [
   [
@@ -322,6 +322,47 @@ const gatePay = () => Math.floor(audience() / 200);
 const support = () => (s.love >= 15 ? 1 : 0);
 const seats = () => Math.ceil(((audience() - 80) * 100) / 7920);
 const signed = (x: number) => (x > 0 ? '+' : '') + x;
+const namesOf: Record<string, string> = {
+  fame: 'şöhret',
+  love: 'sevgi',
+  gold: 'altın',
+  energy: 'enerji',
+  salve: 'merhem',
+  xp: 'TP',
+};
+const payoff = (r: Reward) =>
+  Object.entries(r)
+    .map(([k, v]) => signed(v) + ' ' + namesOf[k])
+    .join(' · ');
+const possible = (r: Reward) =>
+  Object.entries(r).every(([k, v]) => v >= 0 || k === 'love' || s[k as keyof Reward] + v >= 0);
+/** Adds a choice's effect to the save. Returns true when it brings a new level. */
+function applyReward(r: Reward) {
+  let leveled = false;
+  for (const [k, v] of Object.entries(r)) {
+    if (k === 'xp') leveled = gain(v) > 0;
+    else s[k as keyof Reward] += v;
+  }
+  return leveled;
+}
+/** What a regular spectator knows about the next rival. It never reads the current plan. */
+function habit() {
+  const i = s.rank % 6;
+  const past: Record<string, string> = { l: 'Hızlı vurduktan', h: 'Ağır vurduktan', g: 'Gard aldıktan', p: 'Delici darbeden' };
+  const next: Record<string, string> = { l: 'hızlı vurur', h: 'ağır vurur', g: 'gard alır', p: 'delici darbeye geçer' };
+  if (!followUps[i])
+    return i
+      ? 'Ağır vurmayı sever, savuşturmaya hazır ol. Gard aldıktan sonra mutlaka saldırır.'
+      : 'Hızlı ve ağır darbeyi karıştırır. Gard aldıktan sonra mutlaka saldırır.';
+  return Object.entries(followUps[i])
+    .map(([last, pool]) => {
+      const count = (m: string) => pool.split(m).length;
+      const usual = [...pool].reduce((a, b) => (count(b) > count(a) ? b : a));
+      return past[last] + ' sonra çoğu kez ' + next[usual] + '.';
+    })
+    .slice(0, 2)
+    .join(' ');
+}
 
 function resetSave() {
   s = newGame();
@@ -332,6 +373,10 @@ export {
   audience,
   gatePay,
   signed,
+  payoff,
+  possible,
+  applyReward,
+  habit,
   publicMood,
   goodwill,
   support,

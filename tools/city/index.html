@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="tr">
+  <meta charset="utf-8" />
+  <title>Şehir ışığını hazırla</title>
+  <style>
+    body { margin: 24px; font: 18px Georgia, serif; background: #201310; color: #ffe7a0; }
+    img { display: block; width: 100%; margin: 8px 0 28px; }
+    a { color: inherit; }
+  </style>
+  <h1>Şehir ışığını hazırla</h1>
+  <p>Her görseli <code>src/art/</code> içinde aynı adla kaydet.</p>
+  <main></main>
+  <script type="module">
+    import { bake } from './bake.js';
+    import day from '../../src/art/town.webp';
+    import night from '../../src/art/night.webp';
+    // Only the night painting has street lamps. By day the same lamps stand unlit.
+    import lamps from './lamps.webp';
+    const pictures = [
+      ['city-morning.webp', [day, lamps], 'Sabah'],
+      ['city-afternoon.webp', [day, lamps], 'İkindi'],
+      ['city-night.webp', [night], 'Gece'],
+    ];
+    window.baked = (async () => {
+      const result = {};
+      for (const [name, urls, time] of pictures) {
+        const blob = (result[name] = await bake(urls, time));
+        const link = document.createElement('a'),
+          image = new Image();
+        image.src = link.href = URL.createObjectURL(blob);
+        link.download = name;
+        link.textContent = `${name} · ${Math.round(blob.size / 1024)} KB`;
+        document.querySelector('main').append(link, image);
+      }
+      return result;
+    })();
+  </script>
+</html>

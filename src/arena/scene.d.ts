@@ -49,4 +49,5 @@ export function mount(
   dress(styles: Outfit[]): void;
   backdrop: HTMLCanvasElement;
   dispose(): void;
+  warm(): Promise<unknown>;
 };

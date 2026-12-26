@@ -6,7 +6,8 @@ import { loaded } from './arena/bodies.js';
 import { population } from './city/citizens.js';
 import { street, type Citizen } from './city/life';
 import { pigeons } from './city/pigeons';
-import { flame, pennant, radiance } from './air';
+import { flame, pennant } from './air';
+import { flicker, lamps } from './city/grounds';
 let drawPeople: ReturnType<typeof population> | undefined,
   unavailable = false;
 const quiet = () => s.calm || matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -86,7 +87,7 @@ function livingTown() {
   canvas.width = 1586;
   canvas.height = 992;
   const dusk = isNight(),
-    sunset = period() === 'İkindi';
+    time = period();
   const color = (a: string, b: string) => (dusk ? b : a);
   function dot(x: number, y: number, r: number, fill: string | CanvasGradient, ry = r) {
     c.fillStyle = fill;
@@ -156,7 +157,11 @@ function livingTown() {
   const birds = pigeons();
   if (!unavailable && !drawPeople && loaded(outfit)) {
     try {
-      drawPeople = population();
+      drawPeople = population(() => {
+        drawPeople = undefined;
+        unavailable = true;
+        if (canvas.isConnected) livingTown();
+      });
     } catch (e) {
       unavailable = true;
       console.warn('Şehir 2D olarak açıldı.', e);
@@ -186,7 +191,7 @@ function livingTown() {
       const a = (i * 0.413 + t * (0.51 + i * 0.016)) % 1;
       dot(266 + Math.sin(12 * i + a * 3) * (10 + a * 25), 588 - 78 * a, 1.9 * (1 - a), '#ffdb56');
     }
-    glow(264, 575, 70 + 6 * Math.sin(t * 13), '#ff9b0080');
+    glow(264, 575, 60 + 6 * Math.sin(t * 13), '#ff9b0048');
     // Fountain jets, ripples and highlights
     for (let i = 0; i < 74; i++) {
       let f = (i * 0.618 + t * 1.3) % 1,
@@ -243,27 +248,17 @@ function livingTown() {
     flame(c, 263, 580, 24, t);
     if (!dusk) birds(c, t, loc, !!trip);
     if (drawPeople && loaded(outfit)) {
-      for (const { x, y, size } of crowd) {
-        dot(x + size * 0.077, y + 1, size * 0.273, dusk ? '#0c081a8f' : '#43182950', size * 0.07);
-        dot(x, y, size * 0.13, '#2e110f64', size * 0.035);
-      }
+      // Only the contact under the feet. The cast shadow is drawn with the figure.
+      for (const { x, y, size } of crowd) dot(x, y, size * 0.13, '#2e110f64', size * 0.035);
       const [x, y] = loc;
       const scale = (y + 245) * 0.063;
-      dot(x + 6, y + 2, scale * 0.88, '#1f0e1788', scale * 0.15);
+      dot(x, y, scale * 0.42, '#1f0e1770', scale * 0.09);
       c.strokeStyle = '#ffdd83';
       c.lineWidth = 2;
       c.beginPath();
       c.ellipse(x, y, scale * 0.86, scale * 0.19, 0, 0, Math.PI * 2);
       c.stroke();
-      drawPeople(canvas, crowd, t, {
-        x,
-        y,
-        dir,
-        stride,
-        walking: !!trip,
-        outfit,
-        key,
-      });
+      drawPeople(canvas, crowd, t, { x, y, dir, stride, walking: !!trip, outfit, key }, time);
       const textY = y - 2.04 * outfit.height * scale - 5;
       c.font = 'bold 19px Georgia';
       c.textAlign = 'center';
@@ -276,22 +271,6 @@ function livingTown() {
     } else {
       crowd.sort((a, b) => a.y - b.y).forEach(pedestrian);
       heroOnRoad(c, loc[0], loc[1], dir, stride, !!trip, t);
-    }
-    if (!dusk) {
-      for (let j = 0; j < 4; j++) {
-        const x = 300 + j * 73 + Math.sin(t * 0.31 + j) * 47;
-        const ray = c.createLinearGradient(x, 0, x + 206, 588);
-        ray.addColorStop(0, '#ffefa026');
-        ray.addColorStop(1, '#ffec8900');
-        c.fillStyle = ray;
-        c.beginPath();
-        c.moveTo(x, 0);
-        c.lineTo(x + 35, 0);
-        c.lineTo(x + 310, 616);
-        c.lineTo(x + 158, 616);
-        c.fill();
-      }
-      radiance(c, 413 + 74 * Math.sin(t * 0.21), 41, 325, '#ffd37838');
     }
     // Petals on the wind; only the gardens and the near edge of the square.
     for (let i = 0; i < (dusk ? 8 : 27); i++) {
@@ -311,36 +290,15 @@ function livingTown() {
       );
       c.restore();
     }
-    if (sunset) {
-      c.fillStyle = '#e253162b';
-      c.fillRect(0, 0, 1586, 992);
-      glow(435, 100, 390, '#ffb63755');
-    }
     if (dusk) {
       c.save();
       c.globalCompositeOperation = 'screen';
-      for (let [x, y, ground] of [
-        [493, 463, 554],
-        [617, 380, 472],
-        [986, 379, 473],
-        [1066, 446, 522],
-        [1044, 576, 651],
-        [679, 650, 698],
-        [881, 761, 905],
-        [540, 329, 387],
-        [712, 311, 373],
-        [876, 314, 378],
-        [1078, 335, 389],
-      ]) {
-        const flame = 0.92 + 0.045 * Math.sin(8 * t + x) + 0.044 * Math.sin(t * 17 + y);
-        glow(x, y, flame * 53, '#ff9a206e');
-        glow(x, y, flame * 17, '#ffd16699');
-        c.save();
-        c.translate(x, ground);
-        c.scale(1, 0.35);
-        glow(0, 0, flame * 71, '#ffa42c59');
-        c.restore();
-      }
+      // The picture holds the light on the ground. Only the flames breathe.
+      lamps.forEach(([x, y], i) => {
+        const flame = flicker(t, i, calm);
+        glow(x, y, 46 * flame, '#ff9a203a');
+        glow(x, y, 15 * flame, '#ffd1667a');
+      });
       glow(352, 103, 87 + Math.sin(t) * 8, '#abcaff37');
       for (let i = 0; i < 33; i++) {
         let x = 304 + i * 38,
@@ -353,18 +311,6 @@ function livingTown() {
           y = 611 + i * 6;
         line(x, y, x + 5 + 5 * Math.sin(t * 2 + i), y, 1.3, '#86e7ff77');
       }
-      for (let [x, y] of [
-        [264, 578],
-        [1234, 491],
-        [1307, 488],
-        [1440, 487],
-        [1468, 595],
-        [1216, 597],
-        [797, 305],
-        [672, 294],
-        [927, 294],
-      ])
-        glow(x, y, 42 + Math.sin(5 * t + x) * 6, '#ff94134e');
       c.restore();
     }
     for (let i = 0; i < 26; i++) {

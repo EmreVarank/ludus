@@ -34,8 +34,12 @@ export function sample(rows, y) {
   return a.map((x, i) => T.MathUtils.lerp(x, b[i], t));
 }
 
+// Figures seen from across a room need fewer facets than a portrait at the counter.
+export const fineness = { value: 1 };
+
 // Each rigid part gets at most two batches, independent of its carving detail.
 export function carve(parent, build) {
+  const fine = fineness.value;
   const batches = [[], []],
     g = group(parent);
   function add(geo, color, pos = [], rot = [], shading) {
@@ -54,7 +58,11 @@ export function carve(parent, build) {
   }
   const oval = (col, p, r, rot = [], shade) =>
     add(
-      new T.SphereGeometry(1, Math.max(...r) < 0.033 ? 12 : 20, Math.max(...r) < 0.033 ? 8 : 13).scale(...r),
+      new T.SphereGeometry(
+        1,
+        Math.round((Math.max(...r) < 0.033 ? 12 : 20) * fine),
+        Math.round((Math.max(...r) < 0.033 ? 8 : 13) * fine),
+      ).scale(...r),
       col,
       p,
       rot,
@@ -65,15 +73,21 @@ export function carve(parent, build) {
     add(
       new T.TubeGeometry(
         new T.CatmullRomCurve3(points.map((p) => v(...p))),
-        Math.max(6, points.length * 2),
+        Math.max(6, Math.round(points.length * 2 * fine)),
         r,
-        7,
+        fine < 1 ? 4 : 7,
         false,
       ),
       col,
     );
   }
-  function surface(col, n, m, point, shade, closed = false) {
+  function surface(col, n, m, point, shade, closed = false, rows = m) {
+    const columns = n;
+    if (fine < 1) {
+      n = Math.max(5, Math.round(n * fine));
+      // A turned part keeps every ring of its profile.
+      if (!closed || rows === m) m = Math.max(2, Math.round(m * fine));
+    }
     const xyz = [],
       idx = [];
     const width = closed ? n : n + 1;
@@ -90,7 +104,9 @@ export function carve(parent, build) {
     geom.setIndex(idx);
     geom.setAttribute('position', new T.Float32BufferAttribute(xyz, 3));
     geom.computeVertexNormals();
-    add(geom, col, [], [], shade);
+    // Shading counts columns, so give it the number the full surface would have.
+    const tinted = shade && ((c, x, y, z, i) => shade(c, x, y, z, Math.round(((i % width) * columns) / n)));
+    add(geom, col, [], [], fine < 1 ? tinted : shade);
   }
   function lathe(col, rows, loc = [0, 0, 0], shade) {
     surface(
@@ -103,6 +119,7 @@ export function carve(parent, build) {
       },
       shade,
       true,
+      0,
     );
   }
   const ring = (col, loc, radius, r, rot = [Math.PI / 2, 0, 0]) =>

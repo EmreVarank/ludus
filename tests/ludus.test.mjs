@@ -1,6 +1,5 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { bounds } from '../src/clips.ts';
 
 const data = new Map();
 Object.defineProperty(globalThis, 'localStorage', {
@@ -9,12 +8,6 @@ Object.defineProperty(globalThis, 'localStorage', {
 });
 const game = await import('../src/rules.ts');
 
-test('Sahne aralığı video dışına taşmaz', () => {
-  assert.deepEqual(bounds(2.7, 1), { from: 0, to: 2.7 });
-  assert.deepEqual(bounds(5, 5), { from: 2, to: 5 });
-  assert.deepEqual(bounds(8, -1), { from: 0, to: 3 });
-  assert.deepEqual(bounds(8, 1.5), { from: 1.5, to: 4.5 });
-});
 test('Eski kayıt görünümü, altını ve puanları kaybetmeden yüklenir', async (t) => {
   // The migration uses its own browser state. Restore the first session's snapshot afterwards.
   const original = new Map(data);

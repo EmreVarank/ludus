@@ -71,6 +71,52 @@ test('Darbe gücü blok, hızlı, ağır ve kritik sırasıyla artar', () => {
   assert.ok(peak(quickCritical, measures.güç) > peak(heavy, measures.güç));
 });
 
+test('Ağır vuruş hızlıdan açıkça sert görünür: sarsıntı, kıvılcım, toz ve kılıç izi', () => {
+  const shake = (shot) => {
+    let max = 0;
+    for (let i = 0; i < 200; i++) {
+      const { x, y } = tremor(shot.move, contactsOf(shot)[0] + i / 500, { shot });
+      max = Math.max(max, Math.hypot(x, y));
+    }
+    return max;
+  };
+  assert.ok(shake(heavy) > 2.2 * shake(quick), shake(heavy) / shake(quick) + '');
+  assert.ok(shake(critical) < 0.03);
+  // Visible embers and the area of the blade's stroke.
+  const alive = (r) => {
+    const { color } = r.fxs.sparks.geometry.attributes;
+    let n = 0;
+    for (let i = 0; i < color.count; i += 4) if (color.getW(i) > 0.05) n++;
+    return n;
+  };
+  const area = (r) => {
+    const p = r.fxs.trail.geometry.attributes.position;
+    const [a, b, c] = [new Vector3(), new Vector3(), new Vector3()];
+    let sum = 0;
+    for (let i = 0; i + 3 < p.count; i += 2) {
+      a.fromBufferAttribute(p, i);
+      b.fromBufferAttribute(p, i + 1).sub(a);
+      c.fromBufferAttribute(p, i + 2).sub(a);
+      sum += b.cross(c).length();
+    }
+    return sum;
+  };
+  for (const gear of [undefined, [4, 4, 2, 2, 2, 2]]) {
+    const r = ring(gear);
+    const seen = (shot) => {
+      r.paint(shot, contactsOf(shot)[0] + 0.05);
+      const n = alive(r);
+      r.paint(shot, contactsOf(shot)[0] - 0.01);
+      return [n, area(r)];
+    };
+    const [few, thin] = seen(quick),
+      [many, wide] = seen(heavy);
+    assert.ok(many > 1.8 * few, [many, few].join(' '));
+    assert.ok(wide > 2 * thin, [wide, thin].join(' '));
+    r.release();
+  }
+});
+
 test('Etkiler temastan önce sıfırdır ve çekim bitmeden tam sıfıra iner', () => {
   for (const [name, shot] of Object.entries(all)) {
     const { duration } = drills[shot.move];

@@ -174,6 +174,37 @@ Yeni kaynak varlıkların lisansını `ASSETS.md` dosyasına yaz. Meshy kredi ha
 - Ana kaynakta 57 test, Claude'un çalışma kopyasındaki C1–C4 ile ayrı önizlemede 72 test geçti. Tip kontrolü ve birleşik derleme başarılı. Chrome'da duruşlar, çevrimdışı iki tur ve kayıt yükleme doğrulandı. Mobil ölçüde yalnızca temas karesi incelendi.
 - Yeni hareketler için Claude'un `exchange.ts` alanları gerekli. Ana dallar birleştirilmedi. A8 kapsamındaki 2B yedek değişmedi.
 
+### 26 Aralık 2026 · Emre'nin oynama notları: ağır vuruş, kalkansız gard, kasma
+
+- Ağır vuruş hızlıdan ayrıldı: daha büyük ve uzun sarsıntı, daha çok ve iri kıvılcım, geniş kılıç izi (`impact.js`, `steel.js`). Hasar, tur sonucu ve süreler aynı.
+- Kalkan yoksa dövüşçü kılıcını göğsünün önüne kaldırır, darbe kılıçta karşılanır (`choreography.js`, `swordGuard`). Kalkanlı pozlar değişmedi.
+- Aynı görünüm için vücut, saç ve kıyafet hesabı saklanıyor (`fitted.js`). Her aktör kendi kopyasını alır. Portreler kare başına bir tane çizilir (`turns.js`), dövüş rakip kartı açıkken hazırlanır (`warmLive`).
+- Intel UHD, makinede başka yük varken tek ölçüm: dövüşe giriş 253 ms'den 70 ms'ye, Arena kartındaki en uzun donma 2449 ms'den 308 ms'ye indi. Dövüşte kare aralığı eski sürümle aynı.
+- Test: `arena`, `impact`, `fitted`, `turns`.
+- Açık risk: Arena kartının ilk açılışında 145–310 ms'lik kısa duraksamalar sürüyor. A8 bekliyor.
+
+### 26 Aralık 2026 · Hafif harita ve sade dükkân
+
+- Harita: zemin ışığı, yosun, fener havuzları ve ışık huzmeleri üç hazır görselde. Canlı kalanlar figür gölgesi, fener ışığı ve titremesi, su, buhar. Aracı `tools/city/`. Ağır sürüm ve `?isik=1` kaldırıldı.
+- Ölçüm (Intel UHD, 1200×800, gece, 240 kare, eski ve yeni sırayla): eski 6,3–6,4 ms, yeni 6,9 ms.
+- Halk artık kişi başına tek birleşik model (`citizens.js`). Gölge kişi başına bir çizim ekler.
+- Dükkân: video düzenleme ve tekrar oynatma düğmesi kaldırıldı, `clips.ts` silindi. 2,5 MB'lık `rufus.png` pakete girmiyor, kaynakta duruyor.
+- Dükkân kapalıyken sahne 0 çizim yapıyor, dükkân açıkken şehir duruyor (çizim çağrıları sayıldı).
+- Sokak lambaları yalnızca gece çiziminde vardı. `tools/city/lamps.py` onları gece çiziminden kesip sönük hâlde gündüz görsellerine ekler. `tools/city/check.py` dokuz lambayı sabah ve ikindi görselinde arar, `npm test` içinde değil. Görseller yenilenince elle çalıştır.
+- Taverna artık içine girilen bir oda, `src/tavern/`. `patrons.ts` kurallar, `layout.ts` yerleşim ve yol bulma, `visit.ts` oyun bağlantısı, `room.js` çizim. Gündüz 5, gece 9 müşteri. Kararlar kayıttaki isteğe bağlı `tavern` alanında, sürüm `edition: 3` kaldı.
+- Sabit eşyalar vakit başına bir kez çizilip görsele çevrilir, her karede yalnızca insanlar ve alevler çizilir. Intel UHD, 1280×800: gündüz 21 ms, gece dokuz müşteriyle 25 ms (prototip 31 ms). WebGL 2 yoksa eski panel açılır.
+- `scripts/portable.mjs`: hem CSS'in hem JS'in kullandığı görsel pakete bir kez gömülür.
+- Test: `citylight`, `shops`, `tavern`.
+
+### Sıradaki iş · Yürüyüş
+
+Emre tavernayı beğendi, yürüyüşün gelişmesini istedi. Yürüyüş `src/tavern/room.js` içinde sabit hızla (`speed` 1,55) çalışır, birden başlar ve birden durur. `Walk` klibi 1 sn, basan ayak bir turda 0,96 m yol alır (`stride`). Hız değişirse klip hızı da buna göre değişmeli, yoksa ayak kayar.
+
+- Kalkış, duruş ve dönüşlere hazırlık ve ivme ekle. Duruşta ayaklar yerine otursun.
+- Kalça, omuz ve kol salınımıyla ağırlık aktarımı ver. Esnetme ve ezme kullanma.
+- Şehirdeki yürüyüşü de aynı gözle kontrol et. Dövüş klipleri ve sonuçları değişmesin.
+- Kare süresi artmasın. Emre'nin bilgisayarında taverna gündüz 21 ms, gece 25 ms.
+
 ## Teslim notu şablonu
 
 ```

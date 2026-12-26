@@ -13,15 +13,19 @@ let style = ':root{',
   js = source('.js');
 for (const [f, [mime, bytes]] of assets) {
   const key = f.split('.')[0];
-  if (css.includes('--' + key + ')')) style += '--' + key + ':url(data:' + mime + ';base64,' + bytes + ');';
-  else {
-    const url = new RegExp(
-      'new URL\\("(?:\\./)?' + f.replace('.', '\\.') + '",import\\.meta\\.url\\)\\.href',
-      'g',
-    );
-    if (!url.test(js)) throw Error('Unsupported Vite reference ' + f);
-    js = js.replace(url, () => 'mediaURL("' + mime + '","' + bytes + '")');
-  }
+  const styled = css.includes('--' + key + ')');
+  if (styled) style += '--' + key + ':url(data:' + mime + ';base64,' + bytes + ');';
+  const url = new RegExp(
+    'new URL\\("(?:\\./)?' + f.replace('.', '\\.') + '",import\\.meta\\.url\\)\\.href',
+    'g',
+  );
+  if (!styled && !url.test(js)) throw Error('Unsupported Vite reference ' + f);
+  // A picture that the styles already hold is read from there, not stored twice.
+  js = js.replace(url, () =>
+    styled
+      ? 'getComputedStyle(document.documentElement).getPropertyValue("--' + key + '").trim().slice(4,-1)'
+      : 'mediaURL("' + mime + '","' + bytes + '")',
+  );
 }
 style += '}' + css;
 if (js.includes('import.meta')) throw Error('Unresolved module asset');

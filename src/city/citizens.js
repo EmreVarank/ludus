@@ -2,6 +2,9 @@ import * as T from 'three';
 import { playable } from '../arena/bodies.js';
 import { lighting } from '../arena/gladiator.js';
 import { sculpt, ink } from '../arena/forge.js';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { castShadow, aim } from './shadow.js';
+import { glowAt, palette } from './grounds.ts';
 
 const leather = '#542617',
   trimGold = '#f4c870';
@@ -315,9 +318,86 @@ function citizen(kind) {
   }
   return { root, pose };
 }
-export function population() {
+// The same inked cloth and skin, lit by the hour and by the nearest flame. Each citizen is one
+// skinned mesh, so a crowd costs one draw per person in the picture and one in the shadow map.
+function streetMaterial() {
+  const lit = ink.fragmentShader
+    .replace(
+      'vec3 light=mix(vec3(.64,.67,.91),vec3(1.14,1.,.86),smoothstep(-.35,.55,l));',
+      'vec3 light=mix(ambient*vec3(.71,.73,.93),keyColor*vec3(1.05,1.02,1.),smoothstep(-.35,.55,l));',
+    )
+    .replace(
+      '#include <tonemapping_fragment>',
+      `float warm=max(0.,dot(N,normalize(vec3(flame.xy,.55)))*.75+.25);
+      outColor+=pigment*vec3(1.,.5,.19)*flame.z*warm*warm*1.5;
+      float back=pow(1.-max(N.z,0.),2.4)*max(0.,dot(N.xy,rimSide));
+      outColor+=(pigment*.6+.16)*rimColor*back;
+      #include <tonemapping_fragment>`,
+    );
+  const value = (value) => ({ value });
+  return new T.ShaderMaterial({
+    uniforms: {
+      heat: value(0),
+      hotPoint: value(new T.Vector3()),
+      fireColor: value(new T.Color()),
+      keyColor: value(new T.Vector3(1, 1, 1)),
+      ambient: value(new T.Vector3(1, 1, 1)),
+      rimColor: value(new T.Vector3()),
+      rimSide: value(new T.Vector2(-0.8, 0.6)),
+      flame: value(new T.Vector3()),
+    },
+    vertexColors: true,
+    side: T.DoubleSide,
+    vertexShader: `
+      #include <common>
+      #include <skinning_pars_vertex>
+      attribute float polish;
+      varying vec3 pigment, n, local, worldPoint, viewPoint;
+      varying float metal;
+      void main(){
+        pigment=color; metal=polish; local=position;
+        vec3 transformed=position, objectNormal=normal;
+        mat4 joint=bindMatrixInverse*getBoneMatrix(skinIndex.x);
+        transformed=(joint*vec4(transformed,1.)).xyz;
+        objectNormal=mat3(joint)*objectNormal;
+        worldPoint=(modelMatrix*vec4(transformed,1.)).xyz;
+        viewPoint=(modelViewMatrix*vec4(transformed,1.)).xyz;
+        n=normalMatrix*objectNormal;
+        gl_Position=projectionMatrix*modelViewMatrix*vec4(transformed,1.);
+      }`,
+    fragmentShader: 'uniform vec3 keyColor,ambient,rimColor,flame;uniform vec2 rimSide;' + lit,
+  });
+}
+// Every sculpted part follows one joint. Merge the parts and keep the joint number as its bone.
+function merge(root) {
+  const parts = [],
+    bones = [];
+  root.traverse((node) => {
+    if (!node.isMesh) return;
+    const joint = node.parent.isGroup ? node : node.parent;
+    let bone = bones.indexOf(joint);
+    if (bone < 0) bone = bones.push(joint) - 1;
+    const count = node.geometry.attributes.position.count;
+    const index = new Uint16Array(count * 4),
+      weight = new Float32Array(count * 4);
+    for (let i = 0; i < count; i++) {
+      index[i * 4] = bone;
+      weight[i * 4] = 1;
+    }
+    node.geometry.setAttribute('skinIndex', new T.BufferAttribute(index, 4));
+    node.geometry.setAttribute('skinWeight', new T.BufferAttribute(weight, 4));
+    parts.push(node.geometry);
+  });
+  const geometry = mergeGeometries(parts);
+  for (const part of parts) part.dispose();
+  const nodes = [];
+  root.traverse((node) => nodes.push(node));
+  return { geometry, bones: bones.map((bone) => nodes.indexOf(bone)) };
+}
+export function population(lost) {
   const scene = new T.Scene();
   lighting(scene);
+  const [key, back, sky] = scene.children;
   const cam = new T.OrthographicCamera(-793, 793, 496, -496, 1, 2100);
   cam.position.z = 1050;
   const people = [];
@@ -325,28 +405,59 @@ export function population() {
   const canvas = document.createElement('canvas');
   canvas.className = 'residents';
   canvas.setAttribute('aria-hidden', 'true');
-  renderer = new T.WebGLRenderer({ canvas, alpha: true, antialias: true });
+  renderer = new T.WebGLRenderer({ canvas, alpha: true, antialias: true, stencil: true });
   renderer.toneMapping = T.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.07;
+  canvas.addEventListener('webglcontextlost', () => {
+    canvas.remove();
+    lost?.();
+  });
+  const cloth = streetMaterial(),
+    shadow = castShadow(),
+    heroShadow = castShadow();
   const cache = new Map();
   // Keep identical outfits on shared geometry even when the plaza fills up.
   function get(kind, index) {
     if (people[index]?.kind === kind) return people[index];
-    if (people[index]) scene.remove(people[index].node);
-    if (!cache.has(kind)) cache.set(kind, citizen(kind));
+    if (people[index]) {
+      scene.remove(people[index].node);
+      people[index].skeleton.dispose();
+    }
+    if (!cache.has(kind)) {
+      const model = citizen(kind);
+      cache.set(kind, { ...model, ...merge(model.root) });
+    }
     const model = cache.get(kind);
-    const node = new T.Group();
-    const clone = model.root.clone();
+    const node = new T.Group(),
+      figure = new T.Group();
     const source = [],
       target = [];
     model.root.traverse((x) => source.push(x));
-    clone.traverse((x) => target.push(x));
-    node.add(clone);
+    // Only the joints are copied. The merged mesh replaces the separate parts.
+    const twins = new Map([[model.root, figure]]);
+    target.push(figure);
+    for (const part of source.slice(1)) {
+      const twin = new T.Object3D();
+      twins.get(part.parent).add(twin);
+      twins.set(part, twin);
+      target.push(twin);
+    }
+    const skeleton = new T.Skeleton(
+      model.bones.map((i) => target[i]),
+      model.bones.map(() => new T.Matrix4()),
+    );
+    const mesh = new T.SkinnedMesh(model.geometry, cloth);
+    mesh.bind(skeleton, new T.Matrix4());
+    mesh.frustumCulled = false;
+    mesh.layers.set(1);
+    node.add(figure, mesh);
     scene.add(node);
-    return (people[index] = {
+    const person = {
       node,
-      clone,
+      clone: figure,
       kind,
+      skeleton,
+      glow: null,
       pose(t, phase, activity, chat) {
         model.pose(t, phase, activity, chat);
         for (let i = 1; i < source.length; i++) {
@@ -354,13 +465,22 @@ export function population() {
           target[i].quaternion.copy(source[i].quaternion);
         }
       },
-    });
+    };
+    mesh.onBeforeRender = (_, __, ___, ____, material) => {
+      if (material === shadow) aim(shadow, node, person.glow.shadow);
+      else {
+        const { dir, power } = person.glow;
+        cloth.uniforms.flame.value.set(dir[0], dir[1], power);
+        cloth.uniformsNeedUpdate = true;
+      }
+    };
+    return (people[index] = person);
   }
   let width = 0,
     height = 0;
   let champion,
     identity = '';
-  function roadHero(hero, t) {
+  function roadHero(hero, t, glow, look) {
     const id = hero.key;
     if (id !== identity) {
       champion?.release();
@@ -370,6 +490,8 @@ export function population() {
       identity = id;
     }
     const node = champion.root;
+    // Weapons and armour can be attached later, so keep the whole figure on its layer.
+    node.traverse((part) => part.layers.set(2));
     champion.pose(hero.walking?'Walk':'Idle',hero.walking ? (hero.stride/(Math.PI*2))%1 : t%2.4);
     node.position.set(hero.x - 793, 496 - hero.y, 2 * (hero.y - 550) + 8);
     const scale = (hero.y + 245) * 0.063;
@@ -380,9 +502,20 @@ export function population() {
       scale,
     );
     node.rotation.set(0.235, hero.dir * 1.19, 0);
+    // By day the sun leads. At night the closest flames take its place.
+    const night = look.key === 'Gece' ? 1 : 0;
+    key.color.setRGB(1, night ? 0.62 : 0.84 * look.key3[1], night ? 0.3 : 0.66 * look.key3[2]);
+    key.intensity = night ? 0.9 + 4.2 * glow.power : 3.5;
+    if (night) key.position.set(glow.dir[0] * 4, 1.5 + glow.dir[1] * 2, 3);
+    else key.position.set(-3, 4, 4);
+    back.color.setRGB(...look.rim.map((v) => Math.min(1, v)));
+    back.position.set(night ? 3 : -3, 2.5, -3);
+    back.intensity = night ? 2.2 : 3.6;
+    sky.intensity = night ? 0.8 : 1.45;
+    sky.color.setRGB(...look.ambient.map((v) => Math.min(1, v * (night ? 1.6 : 1))));
   }
-  return function paint(layer, walkers, clock, hero) {
-    if (canvas.parentNode !== layer.parentNode) layer.after(canvas);
+  return function paint(layer, walkers, clock, hero, time) {
+    if (canvas.previousSibling !== layer) layer.after(canvas);
     const w = layer.clientWidth,
       h = layer.clientHeight;
     if (!w || !h) return;
@@ -392,7 +525,11 @@ export function population() {
       const d = Math.min(2, window.devicePixelRatio * 1.4, Math.sqrt(2350000 / (w * h)));
       renderer.setSize(w * d, h * d, false);
     }
-    ink.uniforms.heat.value = 0;
+    const look = palette(time);
+    cloth.uniforms.keyColor.value.set(...look.key3);
+    cloth.uniforms.ambient.value.set(...look.ambient);
+    cloth.uniforms.rimColor.value.set(...look.rim);
+    cloth.uniforms.rimSide.value.set(look.key === 'Gece' ? 0.7 : -0.8, 0.6);
     for (let i = 0; i < walkers.length; i++) {
       const { kind, x, y, angle, size, phase, activity, chat } = walkers[i],
         actor = get(kind, i);
@@ -404,9 +541,26 @@ export function population() {
       actor.node.scale.set(scale * Math.min(1.76, aspect), scale * Math.min(1, 1.76 / aspect), scale);
       actor.clone.rotation.y = -angle;
       actor.pose(clock + i * 1.49, phase, activity, chat);
+      actor.glow = glowAt(x, y, look);
     }
     for (let i = walkers.length; i < people.length; i++) people[i].node.visible = false;
-    roadHero(hero, clock);
+    const glow = glowAt(hero.x, hero.y, look);
+    roadHero(hero, clock, glow, look);
+    scene.updateMatrixWorld();
+    aim(heroShadow, champion.root, glow.shadow);
+    // Every pixel is darkened once, however many limbs fall on it.
+    for (const [layer, material] of [
+      [1, shadow],
+      [2, heroShadow],
+    ]) {
+      cam.layers.set(layer);
+      scene.overrideMaterial = material;
+      renderer.render(scene, cam);
+      renderer.autoClear = false;
+    }
+    scene.overrideMaterial = null;
+    cam.layers.enableAll();
     renderer.render(scene, cam);
+    renderer.autoClear = true;
   };
 }

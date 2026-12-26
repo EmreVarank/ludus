@@ -29,13 +29,13 @@ Durum: `bekliyor`, `sürüyor`, `incelemede`, `bitti`. İlk üç öncelik bitene
 | C4 | Merhem kullanılırken savunan rakibin savunması gösterilmiyor | Claude | incelemede |
 | A1 | Savunma kırılması, tutmayan savuşturma, delici saldırı, merhem ve büyü sırasında gard | Astra | incelemede, C1–C4 ile birlikte doğrulandı |
 | A2 | Kopyalanan ekipman ve boyanan kumaş için mürekkep konturu. İki gövde ve üç set için regresyon testi | Astra | incelemede |
-| A8 | 2B yedekte (`battle.ts`, `playTurn`) kırılan savunma ve tutmayan savuşturma hâlâ blok görünüyor | Astra | bekliyor |
+| A8 | 2B yedekte (`battle.ts`, `playTurn`) kırılan savunma ve tutmayan savuşturma hâlâ blok görünüyor | Claude (Emre devretti) | bekliyor |
 
 ### 2 · Ani donmalar
 
 | No | Görev | Sahibi | Durum |
 | --- | --- | --- | --- |
-| A3 | Arena paneli ilk açılışta yedi gladyatörü aynı anda kuruyor: 720 ms | Astra | bekliyor |
+| A3 | Arena paneli ilk açılışta yedi gladyatörü aynı anda kuruyordu. Artık kare başına bir portre | Claude (Emre devretti) | commit bekliyor |
 | A4 | Dövüş sahnesinin kurulması 1.062 ms, "Şehre gir" 493 ms | Astra | bekliyor |
 | A5 | Dört kalıcı WebGL çizicisinden yalnızca dükkânlar bağlam kaybını ele alıyor | Astra | bekliyor |
 | C5 | Kare sürelerini normal Chrome'da ölç. Tarayıcı panelindeki FPS sonucu kısıtlama yüzünden geçersiz | Claude | bekliyor |

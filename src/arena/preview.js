@@ -1,10 +1,14 @@
 import * as T from 'three';
 import { playable, loaded } from './bodies.js';
 import { lighting } from './gladiator.js';
+import { turns } from './turns.js';
 
 let renderer,
   unavailable = false;
 const cache = new Map();
+const line = turns();
+/** Work that can wait until the portraits on screen are drawn. */
+export const afterPortraits = (job) => line(line, job);
 
 // Reuse one WebGL context for all the inspection views and roster thumbnails.
 // An open wardrobe or creator owns a single live rig. Thumbnails hold only pixels.
@@ -51,93 +55,105 @@ export function preview(host, style, mode = 'body', angle = 0, animated = false)
   canvas.width = canvas.height = size;
   const c = canvas.getContext('2d');
   if (!interactive && cache.has(key)) {
-    c.putImageData(cache.get(key), 0, 0);
+    c.drawImage(cache.get(key), 0, 0);
     host.replaceChildren(canvas);
     return;
   }
-  const scene = new T.Scene();
-  let frame, observer, actor;
-  const dialog = host.closest('dialog');
-  function dispose() {
-    cancelAnimationFrame(frame);
-    observer?.disconnect();
-    dialog?.removeEventListener('close', dispose);
-    if (active?.canvas === canvas) active = undefined;
-    actor?.release();
-    actor = undefined;
-  }
-  try {
-    if (!renderer) {
-      renderer = new T.WebGLRenderer({ antialias: true, alpha: true });
-      renderer.toneMapping = T.ACESFilmicToneMapping;
-      renderer.toneMappingExposure = 1.07;
+  if (interactive) return render();
+  // Hold the place now and draw in turn. The illustration comes back if WebGL fails.
+  const fallback = [...host.childNodes];
+  host.replaceChildren(canvas);
+  line(host, () => {
+    if (!host.isConnected || !host.contains(canvas)) return;
+    if (!unavailable) render();
+    if (unavailable) host.replaceChildren(...fallback);
+  });
+
+  function render() {
+    const scene = new T.Scene();
+    let frame, observer, actor;
+    const dialog = host.closest('dialog');
+    function dispose() {
+      cancelAnimationFrame(frame);
+      observer?.disconnect();
+      dialog?.removeEventListener('close', dispose);
+      if (active?.canvas === canvas) active = undefined;
+      actor?.release();
+      actor = undefined;
     }
-    actor = playable(style);
-    if (!actor) return;
-    actor.root.position.x = 0;
-    scene.add(actor.root);
-    lighting(scene);
-    const h = style.height;
-    const startAngle = close ? 0.14 : 0.34;
-    let aim = angle + startAngle;
-    const cam = new T.OrthographicCamera(-1, 1, 1, -1, 0.01, 12);
-    const span = close
-      ? (style.gear[2] ? 0.65 : small ? 0.442 : 0.51) * h
-      : wardrobe || mode === 'mini'
-        ? (style.gear[2] === 2 ? 2.08 : 1.88) * h
-        : 2.09;
-    cam.zoom = 2 / span;
-    cam.updateProjectionMatrix();
-    const t0 = performance.now();
-    let last = -100,
-      visible = true;
-    const socket = new T.Vector3();
-    function draw(now) {
-      last = now;
-      const t = animated ? (now - t0) / 1000 : 0;
-      actor.pose('Display', t % 3.6, 1, t);
-      actor.helmet.getWorldPosition(socket);
-      const y = close ? socket.y - (style.gear[2] ? -0.012 : 0.042) * h : span * 0.465;
-      const x = close ? socket.x : 0.027;
-      cam.position.set(x + 5 * Math.cos(aim), y + (close ? 0.09 : 0.31), 5 * Math.sin(aim));
-      cam.lookAt(x, y, 0);
-      if (renderer.domElement.width !== size) renderer.setSize(size, size, false);
-      renderer.render(scene, cam);
-      c.clearRect(0, 0, size, size);
-      c.drawImage(renderer.domElement, 0, 0);
-    }
-    draw(t0);
-    host.replaceChildren(canvas);
-    if (!interactive) {
-      dispose();
-      if (cache.size >= 24) cache.delete(cache.keys().next().value);
-      cache.set(key, c.getImageData(0, 0, size, size));
-      return;
-    }
-    if (!wardrobe && !animated) return dispose();
-    active = { canvas, dispose };
-    dialog?.addEventListener('close', dispose);
-    if (wardrobe)
-      controls(host, canvas, (delta) => {
-        aim += delta;
-        dialog.dataset.angle = String(aim - startAngle);
-        draw(performance.now());
-      });
-    if (animated) {
-      observer = new IntersectionObserver(([entry]) => {
-        visible = entry.isIntersecting;
-      });
-      observer.observe(host);
-      function tick(now) {
-        if (!host.isConnected || !host.contains(canvas)) return dispose();
-        if (visible && now - last >= 30) draw(now);
+    try {
+      if (!renderer) {
+        renderer = new T.WebGLRenderer({ antialias: true, alpha: true });
+        renderer.toneMapping = T.ACESFilmicToneMapping;
+        renderer.toneMappingExposure = 1.07;
+      }
+      actor = playable(style);
+      if (!actor) return;
+      actor.root.position.x = 0;
+      scene.add(actor.root);
+      lighting(scene);
+      const h = style.height;
+      const startAngle = close ? 0.14 : 0.34;
+      let aim = angle + startAngle;
+      const cam = new T.OrthographicCamera(-1, 1, 1, -1, 0.01, 12);
+      const span = close
+        ? (style.gear[2] ? 0.65 : small ? 0.442 : 0.51) * h
+        : wardrobe || mode === 'mini'
+          ? (style.gear[2] === 2 ? 2.08 : 1.88) * h
+          : 2.09;
+      cam.zoom = 2 / span;
+      cam.updateProjectionMatrix();
+      const t0 = performance.now();
+      let last = -100,
+        visible = true;
+      const socket = new T.Vector3();
+      function draw(now) {
+        last = now;
+        const t = animated ? (now - t0) / 1000 : 0;
+        actor.pose('Display', t % 3.6, 1, t);
+        actor.helmet.getWorldPosition(socket);
+        const y = close ? socket.y - (style.gear[2] ? -0.012 : 0.042) * h : span * 0.465;
+        const x = close ? socket.x : 0.027;
+        cam.position.set(x + 5 * Math.cos(aim), y + (close ? 0.09 : 0.31), 5 * Math.sin(aim));
+        cam.lookAt(x, y, 0);
+        if (renderer.domElement.width !== size) renderer.setSize(size, size, false);
+        renderer.render(scene, cam);
+        c.clearRect(0, 0, size, size);
+        c.drawImage(renderer.domElement, 0, 0);
+      }
+      draw(t0);
+      host.replaceChildren(canvas);
+      if (!interactive) {
+        dispose();
+        if (cache.size >= 24) cache.delete(cache.keys().next().value);
+        cache.set(key, canvas);
+        return;
+      }
+      if (!wardrobe && !animated) return dispose();
+      active = { canvas, dispose };
+      dialog?.addEventListener('close', dispose);
+      if (wardrobe)
+        controls(host, canvas, (delta) => {
+          aim += delta;
+          dialog.dataset.angle = String(aim - startAngle);
+          draw(performance.now());
+        });
+      if (animated) {
+        observer = new IntersectionObserver(([entry]) => {
+          visible = entry.isIntersecting;
+        });
+        observer.observe(host);
+        function tick(now) {
+          if (!host.isConnected || !host.contains(canvas)) return dispose();
+          if (visible && now - last >= 30) draw(now);
+          frame = requestAnimationFrame(tick);
+        }
         frame = requestAnimationFrame(tick);
       }
-      frame = requestAnimationFrame(tick);
+    } catch (e) {
+      dispose();
+      unavailable = true;
+      console.warn('Karakterin çizimi kullanılıyor.', e);
     }
-  } catch (e) {
-    dispose();
-    unavailable = true;
-    console.warn('Karakterin çizimi kullanılıyor.', e);
   }
 }

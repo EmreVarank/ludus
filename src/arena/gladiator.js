@@ -1,6 +1,7 @@
 import * as T from 'three';
 import { athlete, ink } from './athlete.js';
 import { expressionAt } from './expression.js';
+import { tailored } from './fitted.js';
 import { fitBody, fitSkull } from './features.js';
 import { eyes } from './eyes.js';
 import { harness } from './garment.js';
@@ -28,6 +29,8 @@ export function gladiator(asset, style, side = 0) {
   const owned = new Set();
   const expression = new T.Vector4(0, 0, 0, 0);
   const portrait = fitBody(body, style, expression);
+  // Wide enough for every pose. Otherwise Three skins the whole body to measure it.
+  body.boundingSphere = new T.Sphere(new T.Vector3(0, 0, 0.9), 4);
   const gaze = eyes(body, style, expression, fitSkull(style));
   body.parent.add(gaze);
   function pose(name, t, weight = 1, clock = t) {
@@ -88,7 +91,7 @@ export function gladiator(asset, style, side = 0) {
   if (guard === 3) shield.scale.set(1, 1, 1.41);
   helmet.visible = !!helm;
   if (!helm) {
-    const hair = add(locks(style, body.geometry));
+    const hair = add(tailored('locks', style, body, () => locks(style, body.geometry)));
     if (hair) {
       owned.add(hair.material);
       hair.position.copy(helmet.position);
@@ -125,7 +128,7 @@ export function gladiator(asset, style, side = 0) {
     lion.rotation.z = -Math.PI / 2;
   }
   if (armor < 2) {
-    const outfit = harness(body, style);
+    const outfit = tailored('harness', style, body, () => harness(body, style));
     for (const layer of outfit.children) owned.add(layer.geometry).add(layer.material);
     body.parent.add(outfit);
   }

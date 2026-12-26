@@ -21,6 +21,7 @@ export function skullMap(geometry) {
     const corner = [vec(), vec(), vec()],
       q = vec();
     for (let i = 0; i < index.count; i += 3) {
+      if (p.getZ(index.getX(i)) < 1.53) continue;
       let skip = false;
       for (let k = 0; k < 3; k++) {
         const v = corner[k].fromBufferAttribute(p, index.getX(i + k));

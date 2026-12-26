@@ -87,6 +87,14 @@ export function mount(canvas, styles = []) {
     camera.lookAt(0, center, 0);
     renderer.render(scene, camera);
   }
+  // Compile while the player reads the rival's card. The first blow must not wait for a shader.
+  async function warm() {
+    await renderer.compileAsync(scene, camera);
+    if (canvas.isConnected) return;
+    // A thumbnail also uploads the buffers and compiles the shadow pass.
+    renderer.setSize(64, 36, false);
+    renderer.render(scene, camera);
+  }
   function dispose() {
     actors.forEach((a) => a.release());
     scene.traverse((o) => {
@@ -96,5 +104,5 @@ export function mount(canvas, styles = []) {
     sun.shadow.dispose();
     renderer.dispose();
   }
-  return { paint, resize, dispose, dress, backdrop: arena.el };
+  return { paint, resize, dispose, dress, warm, backdrop: arena.el };
 }

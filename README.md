@@ -69,19 +69,9 @@ npm run preview
 
 ## Dükkânlar
 
-[Altı sahneyi birlikte izle](arena/dukkanlar.mp4). Taverna, berber, hamam, talim alanı, demirci ve zırhçıda üç saniyelik girişler gerçek zamanlı oynar. Karakterler ve araçlar üç boyutlu, mekânların arka planları çizimdir. Dairesel okla hareketi tekrarlayabilirsiniz. Az hareket modunda tek poz çizilir. WebGL 2 kapalıysa oyun aynı sahnelerin kayıtlı karelerini gösterir.
+Taverna içine girilen bir oda. Zemine tıklayınca gladyatör yürür, müşteriler ve Livia ile konuşulur. Müşteriler kararları hatırlar.
 
-### İsteğe bağlı kişisel video
-
-Daha önce kaydettiğiniz klip o dükkânda önceliklidir. **İlk sahneye dön** kaydettiğiniz klibi siler ve yerleşik sahneyi açar. Rufus’un özgün çizimi `src/art/rufus.png` dosyasındadır.
-
-1. Zırhçıya girin ve **Sahneyi düzenle** bölümünü açın. **Görseli indir** ile başlangıç karesini alın. **Komutu kopyala** ile sahne yönergesini kopyalayın.
-2. [Google Flow](https://labs.google/fx/tools/flow) veya tercih ettiğiniz bir üretim aracında yatay görüntüyü ilk kare olarak verin. Komutu yapıştırın. Çekicin ağırlığını, örse temas anını ve elin çekici kavrayışını kontrol edin.
-3. MP4 (H.264) veya WebM olarak kaydedin. Mümkünse 16:9 oranında, 720p veya 1080p ve 60 MB altında tutun.
-4. Oyundaki **Video seç** ile dosyayı açın. Üç saniyeden uzun videolarda kaydırıcıyla başlangıcı seçin. **Önizle** ve **Kaydet** düğmelerini kullanın.
-5. **İlk sahneye dön** yalnızca o dükkândaki kişisel klibi kaldırır. Altı mekân ayrı klip saklayabilir.
-
-Klipler sessiz oynatılır. Oyun video dosyasını bir sunucuya göndermez. Tarayıcıda IndexedDB kullanılır. Depolama kapalıysa oturumla sınırlı kullanım hakkında uyarı gösterilir. Oyun özgün videoyu ve başlangıç zamanını saklar. Dosya yeniden kodlanmaz. Yüklenen kişisel klip ZIP veya HTML çıktısına otomatik eklenmez.
+[Altı sahneyi birlikte izle](arena/dukkanlar.mp4). Taverna, berber, hamam, talim alanı, demirci ve zırhçıda üç saniyelik girişler gerçek zamanlı oynar. Karakterler ve araçlar üç boyutlu, mekânların arka planları çizimdir. Sahne yalnızca dükkân açıkken çalışır. Az hareket modunda tek poz çizilir. WebGL 2 kapalıysa oyun aynı sahnelerin kayıtlı karelerini gösterir.
 
 ## Kaynak haritası
 
@@ -94,10 +84,11 @@ Klipler sessiz oynatılır. Oyun video dosyasını bir sunucuya göndermez. Tara
 - `src/plaza.ts`, `src/city/` şehir, vatandaşlar ve rotalar
 - `src/battle.ts`, `src/arena/` dövüş sahneleri, pozlar ve temas efektleri
 - `src/shops/` dükkânlardaki 3D karakterler, eşya modelleri, hareketler ve ışıklar
+- `src/tavern/` içinde yürünen taverna odası, müşteriler ve konuşmaları
 - `src/air.ts` ortak ışık, ateş ve bayrak çizimleri
 - `src/music/` özgün beste, enstrümanlar, çalma zamanlaması ve ses ayarları
 - `src/stories.ts`, `src/guild.ts` seçimler, meslekler ve mini oyunlar
-- `src/cinema.ts`, `src/clips.ts` sahne, video aralığı, yerel depolama
+- `src/cinema.ts` dükkân sahnesinin açılıp durması
 - `scripts/portable.mjs` dağıtım çıktısından bağımsız HTML üretimi
 
-`src/shops/action.js` içindeki `rooms` sırası iki sütunlu arka plan ve yedek kare atlaslarında aynıdır. `src/cinema.ts` özel klip yoksa `src/shops/stage.js` üzerinden sahneyi başlatır. Dükkân kapanınca sahnenin geometrileri, malzemeleri ve gölge haritası serbest bırakılır.
+`src/shops/action.js` içindeki `rooms` sırası iki sütunlu arka plan ve yedek kare atlaslarında aynıdır. `src/cinema.ts` dükkân açılınca `src/shops/stage.js` üzerinden sahneyi başlatır. Dükkân kapanınca sahnenin geometrileri, malzemeleri ve gölge haritası serbest bırakılır.

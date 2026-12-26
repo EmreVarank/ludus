@@ -2,6 +2,7 @@ import * as T from 'three';
 import { faceVertex } from './expression.js';
 import { landmarks } from './eyes.js';
 import { ink } from './athlete.js';
+import { fitted } from './fitted.js';
 
 // Paint on the undeformed face in MPFB coordinates. The skin carries the paint through every pose.
 function complexion(style) {
@@ -129,10 +130,7 @@ function complexion(style) {
   c.restore();
   wash(0, -61.5, 11, 2.6, '#ffb99a3c');
   for (const sign of [-1, 1]) wash(sign * 27, -56, 4, 3.4, '#44190e5c');
-  const map = new T.CanvasTexture(canvas);
-  map.colorSpace = T.SRGBColorSpace;
-  map.anisotropy = 4;
-  return map;
+  return canvas;
 }
 
 // Pores and shallow creases. They fade out before they can shimmer at arena distance.
@@ -161,8 +159,26 @@ const skinRelief = `
   }
 `;
 
+// Vertices split along texture seams share one id. The GLB never changes, so match them once.
+const welds = new WeakMap();
+function seams(geometry) {
+  if (!welds.has(geometry)) {
+    const p = geometry.attributes.position,
+      ids = new Map();
+    welds.set(
+      geometry,
+      Int32Array.from({ length: p.count }, (_, i) => {
+        const key = [p.getX(i), p.getY(i), p.getZ(i)].map((v) => Math.round(v * 1e5)).join();
+        if (!ids.has(key)) ids.set(key, ids.size);
+        return ids.get(key);
+      }),
+    );
+  }
+  return welds.get(geometry);
+}
+
 // The tunic is woven cloth. Let it span the chest instead of tracing every contour.
-function drape(g, fabric, woman) {
+function drape(g, fabric, woman, seam) {
   const { position: p } = g.attributes,
     index = g.index;
   const draped = new Uint8Array(p.count),
@@ -173,7 +189,7 @@ function drape(g, fabric, woman) {
   for (let i = 0; i < p.count; i++) {
     const z = p.getZ(i);
     if (fabric[i] < 0.004 || z < 1.17 || z > 1.4 || p.getY(i) > -0.05) continue;
-    const key = [p.getX(i), p.getY(i), z].map((v) => Math.round(v * 1e5)).join();
+    const key = seam[i];
     if (!ids.has(key)) {
       ids.set(key, points.length);
       points.push(new T.Vector3().fromBufferAttribute(p, i));
@@ -212,8 +228,8 @@ function drape(g, fabric, woman) {
 
 // Decimation left a few sliver triangles with stray normals on the cheeks. Rebuild the
 // head from its fitted surface, weighting each face by its corner angle.
-function smoothSurface(g, fabric, woman) {
-  const draped = drape(g, fabric, woman);
+function smoothSurface(g, fabric, woman, seam) {
+  const draped = drape(g, fabric, woman, seam);
   const { position: p, normal } = g.attributes,
     index = g.index;
   const shared = new Map(),
@@ -221,7 +237,7 @@ function smoothSurface(g, fabric, woman) {
     sums = [];
   for (let i = 0; i < p.count; i++) {
     if (p.getZ(i) < 1.47 && !draped[i]) continue;
-    const key = [p.getX(i), p.getY(i), p.getZ(i)].map((v) => Math.round(v * 1e5)).join();
+    const key = seam[i];
     if (!shared.has(key)) {
       shared.set(key, sums.length);
       sums.push(new T.Vector3());
@@ -300,13 +316,11 @@ export function fitSkull(style) {
   return (x, z) => ({ x: x * temple, z: z + lift * T.MathUtils.smoothstep(z, 1.49, 1.7) });
 }
 
-export function fitBody(mesh, style, expression) {
-  const g = (mesh.geometry = mesh.geometry.clone());
+function shape(source, style) {
+  const g = source.clone();
   const { position: p, color, normal } = g.attributes;
   const skin = new T.Color(style.skin);
   const hair = new T.Color(style.hair || '#35201a');
-  const dye = new T.Color(style.dye);
-  const root = hair.clone().multiplyScalar(0.55);
   const uv = new Float32Array(p.count * 3);
   const face = style.face ?? 0;
   const jaw = [1, 1.18, 0.89, 1.22][face],
@@ -361,12 +375,26 @@ export function fitBody(mesh, style, expression) {
     tint.multiplyScalar(0.93 / Math.max(0.93, tint.r, tint.g, tint.b));
     color.setXYZ(i, tint.r, tint.g, tint.b);
   }
-  smoothSurface(g, fabric, !!style.woman);
-  const portrait = complexion(style);
-  if (portrait) {
+  smoothSurface(g, fabric, !!style.woman, seams(source));
+  const canvas = complexion(style);
+  if (canvas) {
     g.setAttribute('fabric', new T.BufferAttribute(fabric, 1));
     g.setAttribute('scalp', new T.BufferAttribute(scalp, 1));
     g.setAttribute('portraitUV', new T.BufferAttribute(uv, 3));
+  }
+  return { geometry: g, canvas };
+}
+
+export function fitBody(mesh, style, expression) {
+  const { geometry, canvas } = fitted('body', style, () => shape(mesh.geometry, style));
+  mesh.geometry = geometry.clone();
+  const dye = new T.Color(style.dye);
+  const root = new T.Color(style.hair || '#35201a').multiplyScalar(0.55);
+  let portrait = null;
+  if (canvas) {
+    portrait = new T.CanvasTexture(canvas);
+    portrait.colorSpace = T.SRGBColorSpace;
+    portrait.anisotropy = 4;
     mesh.material.onBeforeCompile = (shader) => {
       ink(shader);
       // A thinner, warmer contour. The full black one cut the jaw off from the neck.

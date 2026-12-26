@@ -296,16 +296,17 @@ function arm(parent, side, width, { skin, cloth, woman, id }) {
   }
   return { hand, reach };
 }
-export function keeper(parent, id) {
-  const [skin, hair, cloth, sash, woman = false] = outfits[id];
+export function keeper(parent, id, look = outfits[id]) {
+  const [skin, hair, cloth, sash, woman = false, face] = look;
   const style = { skin, hair, cloth, sash, woman, id };
   const body = group(parent);
   const width = costume(body, id, style);
-  const { head, blink } = portrait(body, id, style);
+  const { head, blink } = portrait(body, face ? 'gladiator' : id, { ...style, ...face });
   const arms = [-1, 1].map((s) => arm(parent, s, width, style));
   head.scale.set(woman ? 0.96 : 1, woman ? 0.98 : 1, 1);
   return {
     arms,
+    head,
     pose(clock, beat) {
       const rise = 0.006 * Math.sin(clock * 2.57) - beat.lean * 0.017;
       body.position.y = rise;

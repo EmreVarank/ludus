@@ -1,5 +1,5 @@
-import type { StoryChoice, Reward } from './model';
-import { s, signed, gain, record, save } from './rules';
+import type { StoryChoice } from './model';
+import { s, record, save, payoff, possible, applyReward } from './rules';
 import { icon, active, town, openPanel } from './game';
 import { reputation } from './growth';
 
@@ -125,20 +125,6 @@ function todayStory() {
 function encounter() {
   return tales[todayStory()];
 }
-const namesOf: Record<string, string> = {
-  fame: 'şöhret',
-  love: 'sevgi',
-  gold: 'altın',
-  energy: 'enerji',
-  salve: 'merhem',
-  xp: 'TP',
-};
-const payoff = (r: Reward) =>
-  Object.entries(r)
-    .map(([k, v]) => signed(v) + ' ' + namesOf[k])
-    .join(' · ');
-const possible = (r: Reward) =>
-  Object.entries(r).every(([k, v]) => v >= 0 || k === 'love' || s[k as keyof Reward] + v >= 0);
 function square() {
   const [, story, pic, ...choices] = encounter();
   return (
@@ -175,11 +161,7 @@ function decide(i: number) {
   s.follow = null;
   const after = { 0: [1, 2], 4: [5], 8: [9] }[id]?.[i];
   if (after != null) s.follow = { day: s.day + 1, id: after };
-  let leveled = false;
-  for (let [k, v] of Object.entries(effect)) {
-    if (k === 'xp') leveled = gain(v) > 0;
-    else s[k as keyof Reward] += v;
-  }
+  const leveled = applyReward(effect);
   s.met = s.day;
   s.news = { outcome, change: payoff(effect), leveled };
   record(tales[id][0] + ' · ' + label + ' · ' + outcome + ' ' + payoff(effect));

@@ -6,6 +6,8 @@ import { slash } from './steel.js';
 // Presentation of a blow: weight, recoil, flash, sparks and shake.
 // Everything is a function of the shot, the time and the contact. The last painted frame never matters.
 const weight = { quick: 0.6, riposte: 0.7, pierce: 0.75, magic: 0.8, heavy: 1 };
+// Shares the numbers of the blow, but a cut with the whole body behind it reads differently.
+const heavyBlow = (blow) => blow.type === 'heavy' && !blow.guarded;
 const magicHit = (0.64 / 1.04) * drills.quick.duration;
 const ease = T.MathUtils.smoothstep;
 const still = Object.freeze({ x: 0, y: 0, scale: 1 });
@@ -48,13 +50,15 @@ export function tremor(name, time, options, calm = false) {
   const blow = calm ? undefined : blowAt(name, time, options);
   if (!blow) return still;
   const { dt, force, from } = blow;
-  const span = 0.15 + 0.13 * force;
+  const span = 0.13 + 0.19 * Math.min(1.4, force) ** 1.5;
   if (dt >= span) return still;
-  const power = 0.0125 * force * (1 - dt / span) ** 2;
+  const power = Math.min(0.027, 0.0195 * force ** 1.87) * (1 - dt / span) ** 2;
+  // A heavy blow rolls slower than a quick rap.
+  const rate = force >= 1 ? 0.78 : 1;
   // The slight zoom keeps the edges covered while the picture moves.
   return {
-    x: (from ? -1 : 1) * power * Math.sin(dt * 62),
-    y: 0.6 * power * Math.sin(dt * 85),
+    x: (from ? -1 : 1) * power * Math.sin(dt * 62 * rate),
+    y: 0.6 * power * Math.sin(dt * 85 * rate),
     scale: 1 + 2.2 * power * Math.min(1, dt * 40),
   };
 }
@@ -159,7 +163,7 @@ function flinch({ root, legs, arm, body }, blow, power, falling, keep) {
   root.updateMatrixWorld(true);
 }
 
-const embers = 44;
+const embers = 84;
 const palette = ['#ffeeb0', '#ffb02e', '#ee5413', '#6e1c0e'].map((x) => new T.Color(x));
 const chips = ['#c79a68', '#8d5a37', '#dcb98a'].map((x) => new T.Color(x));
 const pitch = new T.Color('#1d0b09');
@@ -198,8 +202,9 @@ function sparkle(scene) {
   };
   function draw(origin, heading, blow, metal) {
     const { dt, force, guarded } = blow;
+    const heavy = heavyBlow(blow);
     const plenty = metal ? (guarded ? 0.85 + force : 0.45 + 0.45 * force) : 0.36 * Math.min(1.25, force);
-    const live = Math.min(embers, Math.round(27 * plenty));
+    const live = Math.min(embers, Math.round((heavy ? (metal ? 72 : 90) : 27) * plenty));
     let any = false;
     for (let i = 0; i < embers; i++) {
       const life = (metal ? 0.24 : 0.2) + 0.34 * noise(i, 1);
@@ -207,7 +212,7 @@ function sparkle(scene) {
       const shown = i < live && age < 1;
       any ||= shown;
       const angle = heading + (noise(i, 2) + noise(i, 3) - 1) * (metal ? 1.25 : 1.5);
-      const speed = (metal ? 1.3 + 4.6 * noise(i, 4) ** 2 : 0.6 + 1.3 * noise(i, 4)) * (0.75 + 0.35 * plenty);
+      const speed = (metal ? 1.3 + 4.6 * noise(i, 4) ** 2 : 0.6 + 1.3 * noise(i, 4)) * (0.75 + 0.35 * plenty) * (heavy ? 1.35 : 1);
       const vx = Math.cos(angle) * speed,
         vy = Math.sin(angle) * speed;
       flight(origin, vx, vy, dt, a);
@@ -216,7 +221,7 @@ function sparkle(scene) {
       const length = c.length();
       if (length > 1e-6) c.divideScalar(length);
       else c.set(Math.cos(angle), Math.sin(angle), 0);
-      const girth = 0.007 + (metal ? 0.006 : 0.007) * noise(i, 5);
+      const girth = (0.007 + (metal ? 0.006 : 0.007) * noise(i, 5)) * (heavy ? 1.4 : 1);
       const wide = Math.min(length * 0.11 + 0.0015, girth) * (1 - 0.6 * age);
       if (metal) {
         const f = Math.min(2.999, age * 3.2);
@@ -379,7 +384,7 @@ export function impacts(scene) {
       // A cut leaves its stroke along the edge, a thrust across the point.
       const angle = swing ? swing.swing + (blow.type === 'heavy' ? 0 : Math.PI / 2 - toward * 0.35) : 0;
       mark.mesh.rotation.z = angle;
-      mark.mesh.scale.setScalar((blow.guarded ? 0.62 : 0.5) * (0.62 + 0.5 * force));
+      mark.mesh.scale.setScalar((blow.guarded ? 0.62 : heavyBlow(blow) ? 0.72 : 0.5) * (0.62 + 0.5 * force));
       const u = mark.uniforms;
       u.age.value = dt / span;
       u.power.value = glow;

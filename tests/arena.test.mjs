@@ -56,6 +56,58 @@ test('Kırılan gard ve boşa çıkan savuşturma iki yönde de darbe anını, t
   }
 });
 
+test('Kalkansız dövüşçü kılıcını göğsünün önüne kaldırarak savunur', () => {
+  for (const shield of [0, 1]) {
+    const pair = [0, 1].map((side) => {
+      const hero = newGame();
+      hero.look = side;
+      hero.gear[5] = shield;
+      return model(playerOutfit(hero), side);
+    });
+    const stage = duel(pair);
+    const cases = [
+      ['quick', { flip: true, guard: 'held' }, 0, 0.48],
+      ['quick', { flip: false, guard: 'held' }, 1, 0.48],
+      ['parry', { guard: 'held' }, 0, 0.84],
+      ['quick', { action: 'brace', guard: 'held' }, 0, 0.6],
+      ['quick', { action: 'brace', guard: 'held' }, 1, 0.6],
+      ['quick', { action: 'salve', guard: 'held' }, 1, 0.6],
+    ];
+    for (const [move, options, who, at] of cases) {
+      const actor = pair[who],
+        label = [shield, move, JSON.stringify(options), who].join(' ');
+      const get = (n) => actor.root.getObjectByName(n).getWorldPosition(new Vector3());
+      const feet = ['foot_l', 'foot_r'];
+      stage.pose(move, 0, 0, options);
+      const planted = feet.map(get),
+        grip = actor.blade.matrix.clone();
+      stage.pose(move, at, 0, options);
+      const hilt = bladePoint(actor, 0),
+        middle = bladePoint(actor, 0.4),
+        tip = bladePoint(actor),
+        chest = get('spine_03');
+      const forward = -Math.sign(actor.root.position.x);
+      const raised = tip.y - hilt.y > 0.45 && hilt.y > 0.7 * actor.style.height + 0.25;
+      assert.equal(raised, !shield, label);
+      if (shield) continue;
+      assert.ok((middle.x - chest.x) * forward > 0.15, label);
+      assert.ok(middle.y > chest.y, label);
+      assert.ok(Math.abs(middle.z - chest.z) < 0.2, label + ' ' + (middle.z - chest.z));
+      if (!options.action) feet.forEach((f, i) => assert.ok(get(f).distanceTo(planted[i]) < 0.12));
+      assert.ok(grip.equals(actor.blade.matrix));
+      // The guard comes up and goes down without a jump.
+      let last;
+      for (let t = 0; t <= drills[move].duration; t += 1 / 120) {
+        stage.pose(move, t, 0, options);
+        const hand = get('hand_r');
+        if (last) assert.ok(hand.distanceTo(last) < 0.09, label + ' ' + t + ' ' + hand.distanceTo(last));
+        last = hand;
+      }
+    }
+    pair.forEach((a) => a.release());
+  }
+});
+
 test('Merhem sırasında rakip gard alabilir, büyü gardı aşınca darbe alır', () => {
   const pair = [model(playerOutfit(newGame())), model(rivalOutfit(3), 1)];
   const stage = duel(pair);

@@ -77,14 +77,16 @@ export function slash(scene) {
   }
   const base = new T.Vector3(),
     tip = new T.Vector3();
-  function draw(path, now, dt, { force, critical }, hero) {
+  function draw(path, now, dt, { force, critical, type }, hero) {
+    const heavy = type === 'heavy';
     const fade = 1 - T.MathUtils.smoothstep(dt, 0.07, 0.25);
     mesh.visible = fade > 0;
-    uniforms.power.value = fade * Math.min(1, 0.74 + 0.3 * force);
+    uniforms.power.value = fade * Math.min(1, heavy ? 1 : 0.5 + 0.3 * force);
     uniforms.core.value.set(critical ? '#fff0c2' : hero ? '#ffd488' : '#cfe6f2');
-    uniforms.tint.value.set(critical ? '#e0561b' : hero ? '#e2701a' : '#3a7cab');
-    const root = critical ? 0.08 : 0.28;
-    const length = tail * (critical ? 1.3 : 1);
+    uniforms.tint.value.set(critical ? '#e0561b' : heavy ? (hero ? '#e0561b' : '#2f63a8') : hero ? '#e2701a' : '#3a7cab');
+    // A thrust leaves a thin line, a heavy cut sweeps nearly the whole blade.
+    const root = heavy ? 0.06 : critical ? 0.3 : 0.55;
+    const length = tail * (heavy ? 1.45 : critical ? 1.1 : 0.85);
     for (let k = 0; k <= n; k++) {
       const age = k / n;
       const speed = path.sample(now - age * length, base, tip);
