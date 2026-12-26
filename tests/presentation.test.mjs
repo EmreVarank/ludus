@@ -53,6 +53,72 @@ test('Bitirici darbede tekrar saldırı ve fazladan hasar yok', () => {
   }
 });
 
+// Play a real turn so the presentation is checked against the rules, not against invented numbers.
+function turn(index, plan, change = () => {}) {
+  resetSave();
+  s.hp = 70;
+  begin();
+  s.fight.plan = plan;
+  s.fight.focus = 5;
+  change();
+  const fx = resolveTurn(index, () => 0.999);
+  return { fx, ...exchange(index, plan, fx, !!s.result?.win) };
+}
+const outcome = ({ shots }) =>
+  shots.map((a) => [a.move, a.flip, a.exposed, a.beats.map((b) => [b.type, b.target])]);
+
+test('Ağır vuruş savunmayı kırınca blok değil açık darbe görünür', () => {
+  const broken = turn(1, 'g');
+  assert.ok(broken.fx.hit > turn(1, 'h').fx.hit);
+  assert.deepEqual(outcome(broken), [['heavy', false, true, [['blade', 1]]]]);
+  assert.equal(broken.beats[0].amount, broken.fx.hit);
+});
+
+test('Savunmayı kıran ağır vuruş dövüşü bitirdiğinde de açık darbe görünür', () => {
+  const final = turn(1, 'g', () => (s.fight.hp = 5));
+  assert.ok(s.result.win);
+  assert.deepEqual(outcome(final), [['heavy', false, true, [['blade', 1]]]]);
+  assert.equal(final.beats[0].amount, 5);
+});
+
+test('Hızlı vuruş savunmaya takılır ve blok görünür', () => {
+  assert.deepEqual(outcome(turn(0, 'g')), [['quick', false, false, [['block', 1]]]]);
+});
+
+test('Savuşturma hızlı ve delici saldırıyı tutmaz, tam hasar açık darbe olarak görünür', () => {
+  for (const plan of ['l', 'p']) {
+    const missed = turn(2, plan);
+    // Healing never softens a blow, so it gives the full damage of the same attack.
+    assert.equal(missed.fx.damage, turn(3, plan).fx.damage);
+    assert.ok(missed.fx.damage > 0);
+    assert.deepEqual(outcome(missed), [['quick', true, true, [['blade', 0]]]], plan);
+    assert.equal(missed.beats[0].amount, missed.fx.damage);
+  }
+});
+
+test('Tutmayan savuşturma yenilgi getirdiğinde de açık darbe görünür', () => {
+  const lost = turn(2, 'l', () => (s.hp = 3));
+  assert.equal(s.result.win, false);
+  assert.deepEqual(outcome(lost), [['quick', true, true, [['blade', 0]]]]);
+  assert.equal(lost.beats[0].amount, 3);
+});
+
+test('Savuşturma ağır saldırıyı tutar, blok ve karşı saldırı görünür', () => {
+  const held = turn(2, 'h');
+  assert.equal(held.fx.damage, 0);
+  assert.deepEqual(outcome(held), [
+    [
+      'parry',
+      false,
+      false,
+      [
+        ['block', 0],
+        ['blade', 1],
+      ],
+    ],
+  ]);
+});
+
 test('Meydanın nüfusu gece azalır, şöhretle artar ve yürüyüş kesintisiz sürer', () => {
   const day = street(0, false, 0, false).length;
   assert.ok(street(0, true, 0, false).length < day);

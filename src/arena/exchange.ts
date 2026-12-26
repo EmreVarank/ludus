@@ -28,8 +28,9 @@ export function exchange(index: number, plan: string, fx: TurnEffect, won: boole
     duration += length;
     return shot;
   }
-  function strike(move: Drill, flip: boolean, guard: boolean) {
-    const shot = append(move, move === 'heavy' ? 1.37 : move === 'quick' ? 0.94 : 1.87, flip, !guard);
+  // `held` means the guard stopped the blow. A broken or mistimed guard leaves the defender exposed.
+  function strike(move: Drill, flip: boolean, held: boolean) {
+    const shot = append(move, move === 'heavy' ? 1.37 : move === 'quick' ? 0.94 : 1.87, flip, !held);
     const seq = drills[move];
     for (const e of seq.strikes) {
       const target = (e.side === Number(flip) ? 1 : 0) as 0 | 1;
@@ -38,7 +39,7 @@ export function exchange(index: number, plan: string, fx: TurnEffect, won: boole
         target,
         amount: target ? fx.hit : fx.damage,
         critical: !!target && fx.critical,
-        type: guard && e.kind !== 'riposte' ? 'block' : 'blade',
+        type: held && e.kind !== 'riposte' ? 'block' : 'blade',
       });
     }
   }
@@ -46,7 +47,7 @@ export function exchange(index: number, plan: string, fx: TurnEffect, won: boole
   if (index === 2) {
     if (plan === 'g') append('quick', 0.57, false, false, 'brace');
     else if (fx.hit) strike('parry', false, true);
-    else strike(enemy, true, true);
+    else strike(enemy, true, false);
   } else {
     if (index === 3 || index === 4) {
       const moon = index === 4;
@@ -55,7 +56,7 @@ export function exchange(index: number, plan: string, fx: TurnEffect, won: boole
         shot.beats.push({ at: 0.24, target: 0, amount: fx.healed, type: 'heal', critical: false });
       if (moon)
         shot.beats.push({ at: 0.64, target: 1, amount: fx.hit, type: 'magic', critical: fx.critical });
-    } else strike(index === 1 ? 'heavy' : 'quick', false, plan === 'g');
+    } else strike(index === 1 ? 'heavy' : 'quick', false, plan === 'g' && index === 0);
     if (plan !== 'g' && !won) strike(enemy, true, false);
   }
   return { shots, duration, beats: shots.flatMap((s) => s.beats) };

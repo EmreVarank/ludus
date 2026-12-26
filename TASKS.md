@@ -23,12 +23,13 @@ Durum: `bekliyor`, `sürüyor`, `incelemede`, `bitti`. İlk üç öncelik bitene
 
 | No | Görev | Sahibi | Durum |
 | --- | --- | --- | --- |
-| C1 | Ağır vuruş savunmayı kırınca (2,25 kat hasar) `exchange` blok üretiyor. Test yaz, düzelt | Claude | bekliyor, ilk görev |
-| C2 | Savuşturma hızlı veya delici saldırıya karşı tutmayınca tam hasar alınıyor ama blok üretiliyor. Test yaz, düzelt | Claude | bekliyor, ilk görev |
-| C3 | Delici (`p`) ve hızlı (`l`) saldırı aynı çekimi üretiyor. Ayrım veri yapısı değişikliği isterse önce öneri paylaş | Claude | bekliyor |
-| C4 | Merhem kullanılırken savunan rakibin savunması gösterilmiyor | Claude | bekliyor |
-| A1 | Savunma kırılması, tutmayan savuşturma ve delici saldırı animasyonları | Astra | C1–C3 sözleşmesini bekliyor |
+| C1 | Ağır vuruş savunmayı kırınca (2,25 kat hasar) `exchange` blok üretiyor. Test yaz, düzelt | Claude | incelemede |
+| C2 | Savuşturma hızlı veya delici saldırıya karşı tutmayınca tam hasar alınıyor ama blok üretiliyor. Test yaz, düzelt | Claude | incelemede |
+| C3 | Delici (`p`) ve hızlı (`l`) saldırı aynı çekimi üretiyor. Ayrım veri yapısı değişikliği isterse önce öneri paylaş | Claude | Ö1 yanıtını bekliyor |
+| C4 | Merhem kullanılırken savunan rakibin savunması gösterilmiyor | Claude | Ö1 yanıtını bekliyor |
+| A1 | Savunma kırılması, tutmayan savuşturma ve delici saldırı animasyonları | Astra | Ö1 kararını bekliyor |
 | A2 | Malzeme kopyalanınca `onBeforeCompile` taşınmıyor, ekipman mürekkep çizgisini kaybediyor (`gladiator.js`, `shade`). Zincir ve ahşap sette 15, lejyon setinde 12, başlangıç setinde 3 parça | Astra | bekliyor |
+| A8 | 2B yedekte (`battle.ts`, `playTurn`) kırılan savunma ve tutmayan savuşturma hâlâ blok görünüyor | Astra | bekliyor |
 
 ### 2 · Ani donmalar
 
