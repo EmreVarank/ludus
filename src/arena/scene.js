@@ -88,14 +88,17 @@ export function mount(canvas, styles = []) {
     renderer.render(scene, camera);
   }
   // Compile while the player reads the rival's card. The first blow must not wait for a shader.
+  let disposed = false;
   async function warm() {
     await renderer.compileAsync(scene, camera);
-    if (canvas.isConnected) return;
+    if (disposed || canvas.isConnected) return;
     // A thumbnail also uploads the buffers and compiles the shadow pass.
     renderer.setSize(64, 36, false);
     renderer.render(scene, camera);
   }
   function dispose() {
+    if (disposed) return;
+    disposed = true;
     actors.forEach((a) => a.release());
     scene.traverse((o) => {
       o.geometry?.dispose();

@@ -6,12 +6,27 @@ import { mount } from './scene.js';
 import { drills } from './motion';
 import { exchange, type Beat, type Shot } from './exchange';
 import { tremor } from './impact.js';
+import { resumeCanvasTurn } from './fallback';
 
 let stage: ReturnType<typeof mount>;
 let screen: HTMLCanvasElement;
 let styleKey = '';
 let unavailable = false;
-let active: { scene: Scene; play: (i: number, plan: string, fx: TurnEffect) => void } | undefined;
+let active:
+  | { scene: Scene; play: (i: number, plan: string, fx: TurnEffect) => void; lost: () => void }
+  | undefined;
+function loseArena() {
+  unavailable = true;
+  const current = active;
+  active = undefined;
+  screen.remove();
+  stage.backdrop.remove();
+  try {
+    stage.dispose();
+  } finally {
+    current?.lost();
+  }
+}
 function updateBars(state: Scene, b: Beat) {
   const target = b.target;
   const hp = (state.hp[target] += b.type === 'heal' ? b.amount : -b.amount);
@@ -73,7 +88,11 @@ function accent(state: Scene, b: Beat, dt: number, top: number) {
   }
   c.restore();
 }
-function ready(look: Parameters<typeof mount>[1] & {}, key: string, attach?: (canvas: HTMLCanvasElement) => void) {
+function ready(
+  look: Parameters<typeof mount>[1] & {},
+  key: string,
+  attach?: (canvas: HTMLCanvasElement) => void,
+) {
   if (!stage) {
     const canvas = document.createElement('canvas');
     canvas.className = 'combatants';
@@ -81,6 +100,7 @@ function ready(look: Parameters<typeof mount>[1] & {}, key: string, attach?: (ca
     attach?.(canvas);
     stage = mount(canvas, look);
     screen = canvas;
+    canvas.addEventListener('webglcontextlost', loseArena, { once: true });
   } else if (key !== styleKey) stage.dress(look);
   styleKey = key;
 }
@@ -97,7 +117,7 @@ export function warmLive(enemy: number) {
     console.warn('Arena önceden hazırlanamadı.', error);
   }
 }
-export function startLive(state: Scene, finish: () => void) {
+export function startLive(state: Scene, finish: () => void, resume: () => void) {
   active = undefined;
   if (unavailable) return false;
   const { el, c, calm } = state;
@@ -117,15 +137,17 @@ export function startLive(state: Scene, finish: () => void) {
     return false;
   }
   let seq: ReturnType<typeof exchange> | undefined;
+  let turn: { index: number; plan: string; fx: TurnEffect; won: boolean } | undefined;
   let elapsed = 0,
     cursor = 0,
     prev = 0,
     lastDraw = 0,
     loser = -1,
     top = 0;
+  let frame = 0;
   const crowd = seats() / 100;
   const ob = new ResizeObserver(() => {
-    if (el.isConnected) {
+    if (el.isConnected && active?.scene === state) {
       rattle();
       stage.resize();
       lastDraw = 0;
@@ -141,6 +163,7 @@ export function startLive(state: Scene, finish: () => void) {
     if (arena.style.transform !== next) arena.style.transform = next;
   }
   function stop() {
+    cancelAnimationFrame(frame);
     rattle();
     ob.disconnect();
     state.ob?.disconnect();
@@ -148,12 +171,15 @@ export function startLive(state: Scene, finish: () => void) {
   function play(index: number, plan: string, fx: TurnEffect) {
     if (calm) {
       stop();
+      active = undefined;
       window.setTimeout(finish, 100);
       return;
     }
     el.parentElement!.classList.add('busy');
-    seq = exchange(index, plan, fx, !!s.result?.win);
+    turn = { index, plan, fx, won: !!s.result?.win };
+    seq = exchange(index, plan, fx, turn.won);
     loser = s.result ? (s.result.win ? 1 : 0) : -1;
+    if (loser >= 0) seq.duration = Math.max(seq.duration, seq.beats.at(-1)!.at + 1.48);
     prev = performance.now();
   }
   function draw(now: number) {
@@ -205,7 +231,7 @@ export function startLive(state: Scene, finish: () => void) {
         updateBars(state, beat);
         cursor++;
       }
-      if (elapsed >= Math.max(seq.duration, loser < 0 ? 0 : seq.beats.at(-1)!.at + 1.48)) {
+      if (elapsed >= seq.duration) {
         stop();
         active = undefined;
         finish();
@@ -217,9 +243,29 @@ export function startLive(state: Scene, finish: () => void) {
       draw(calm ? 0 : now);
       lastDraw = now;
     }
-    if (!calm) requestAnimationFrame(loop);
+    if (!calm) frame = requestAnimationFrame(loop);
   }
-  active = { scene: state, play };
+  function lost() {
+    cancelAnimationFrame(frame);
+    ob.disconnect();
+    rattle();
+    arena.style.removeProperty('--arena-height');
+    if (!el.isConnected) return;
+    if (turn && seq) {
+      state.turn = resumeCanvasTurn(
+        turn.index,
+        turn.plan,
+        turn.fx,
+        turn.won,
+        seq,
+        elapsed,
+        cursor,
+        performance.now(),
+      );
+    }
+    resume();
+  }
+  active = { scene: state, play, lost };
   loop(performance.now());
   return true;
 }

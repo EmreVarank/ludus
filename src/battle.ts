@@ -547,7 +547,7 @@ function startBattle() {
     ob.observe(el);
     ob.observe(scene.actions);
   }
-  if (startLive(scene, finishBattle)) return;
+  if (startLive(scene, finishBattle, startCanvas)) return;
   function loop(now: number) {
     if (fightScene !== scene || !el.isConnected) {
       scene.ob?.disconnect();
@@ -566,10 +566,15 @@ function startBattle() {
     }
     if (!scene.calm) requestAnimationFrame(loop);
   }
-  loop(performance.now());
-  if (scene.calm)
-    for (const im of Object.values(artCache))
-      if (!im.width) im.addEventListener('load', () => loop(0), { once: true });
+  function startCanvas() {
+    if (fightScene !== scene || !el.isConnected) return;
+    resize();
+    loop(performance.now());
+    if (scene.calm)
+      for (const im of Object.values(artCache))
+        if (!im.width) im.addEventListener('load', () => loop(0), { once: true });
+  }
+  startCanvas();
 }
 function playTurn(i: number, plan: string, fx: TurnEffect) {
   const scene = fightScene;
