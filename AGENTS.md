@@ -14,6 +14,23 @@
 - Paralel geliştirmede aynı onaylı commit'ten ayrı Git worktree'leri aç. Atanmış worktree bu oturumun proje köküdür. Yukarıdaki ana dizine geçme. Başlangıçta `git worktree list` ve `git status -sb` ile konumu doğrula. Commit edilmemiş değişiklikler diğer worktree'ye otomatik geçmez.
 - Görevi devrederken dalı, commit'i, değişen dosyaları, test sonucunu ve açık riski bildir. Diğer oturumun sohbeti gördüğünü varsayma. İnceleyen ajan ilgili dalın farkını kontrol etsin. Emre istemeden birleştirme, push yapma veya sonraki aşamaya geçme.
 
+### Claude'dan Astra'ya doğrudan mesaj
+
+Emre "Astra'ya sor" veya "Astra'ya incelet" dediğinde Claude, Codex komut satırını Git Bash ile çağırır:
+
+```bash
+C="$(ls -t "$LOCALAPPDATA"/OpenAI/Codex/bin/*/codex.exe | head -1)"
+"$C" exec --ignore-user-config -m gpt-6.3-astra -c model_reasoning_effort=low -c 'windows.sandbox="elevated"' -s read-only -C "<proje dizini>" --json -o "<geçici dizin>/yanit.txt" - <<'MESAJ'
+Mesaj metni
+MESAJ
+```
+
+- Aynı konuyu sürdürmek için sondaki `-` yerine `resume <thread_id> -` yaz. Kimlik, ilk çağrının `thread.started` satırındadır. Yeni konuda yeni oturum aç.
+- Astra her zaman `read-only` çalışır. Kod yazması gerekiyorsa önce Emre'ye sor.
+- Konu başına en fazla 3 mesaj gönder. Sonuç çıkmazsa durumu Emre'ye bildir. Çağrılar ChatGPT kotasından harcar, soruları toplu gönder.
+- `--ignore-user-config` gerekli, çünkü kişisel ayar başka bir modele yönlenebilir. Korumalı alan ayarı çıkarılırsa dosya okuma engellenir.
+- Bu oturum uygulamadaki Astra sohbetini bilmez. Gerekli bağlamı mesajda ver, ortak kararları `HANDOFF.md` dosyasına yaz. Astra'nın yanıtı Emre'nin onayı yerine geçmez.
+
 ## Oyun ve sanat yönü
 
 Antik Roma'da geçen özgün, Türkçe, sıra tabanlı gladyatör RPG'si ve yaşam simülasyonu. Oyuncu arenada yükselirken geçimini sağlar, ilişki kurar, kararlarının sonuçlarıyla yaşar. Swords and Sandals'ın gelişim ve mizahı, Darkest Dungeon'ın ışık ve gölgeleri, Hades'in hareket akıcılığı ilham kaynağı. Karakterler, çizimler, sesler ve dünya Ludus'a özgü olmalı.
@@ -44,10 +61,10 @@ Emre 26 Aralık 2026'da oyundan video değiştirmeyi ve tekrar oynatma düğmesi
 | Yürüyüş | `src/gait.ts` hız, dönüş ve yere basan ayaklar (DOM ve Three.js yok), `src/arena/stride.js` bunu iskelete uygular. Taverna ve şehir ortak kullanır, dövüş kullanmaz. `src/city/stroll.ts` şehir durakları ve harita ölçeği |
 | Dünya | `src/plaza.ts` harita ve yürüyüş, `src/city/life.ts` şehir nüfusu ve yollar, `citizens.js` 3D karakterler, `shadow.js` düşen gölge, `grounds.ts` vakit renkleri ve fenerler, `pigeons.ts` güvercinler, `src/air.ts` ortak efektler |
 | Arena | `src/battle.ts` sahne girişi ve 2D yedek, `src/arena/live.ts` ana oyun, `exchange.ts` turu animasyonlara ayırır. `motion.ts` zaman çizelgesi, `choreography.js` gövde ve bilek hizalaması, `scene.js` sahne, `forge.js` silah ve kabartmalar, `steel.js` kılıç, `terraces.ts` tribün |
-| Hareket denemeleri | Talim için `src/arena/main.ts` ve `prototype.js`. Ana oyunla ortak `athlete.js` klip oynatıcısı. Üretim `tools/build_gladiator.py`, kaynaklar `ASSETS.md`, testler `tests/prototype.test.mjs`, `tests/appearance.test.mjs` ve `tests/arena.test.mjs`. |
+| Hareket denemeleri | Talim için `src/arena/main.ts` ve `prototype.js`. Ana oyunla ortak `athlete.js` klip oynatıcısı. Üretim `tools/build_gladiator.py` (`gladiator.py` gövde ve hareketler, `portrait.py` yalnız Cassius'un yüzü ve dokuları), kaynaklar `ASSETS.md`, testler `tests/prototype.test.mjs`, `tests/portrait.test.mjs`, `tests/appearance.test.mjs` ve `tests/arena.test.mjs`. |
 | Şehir hayatı | `src/stories.ts` meydan seçimleri, `src/guild.ts` vardiya, ücret, mini oyun ve talim |
 | Müzik | `src/music/score.ts` şehir ve gece teması, `arena.ts` özgün savaş müziği, `ensemble.ts` Web Audio enstrümanları, `player.ts` tek ses bağlamı ve zamanlama. Ses düzeyi ve sessiz tercihleri ayrı `ludus-music` anahtarında tutulur. |
-| Sanat | `src/art.ts`, `src/art/`, `src/game.css`, `src/cinema.css` |
+| Sanat | `src/art.ts`, `src/art/`, `src/game.css`, `src/hud.css` şehir ekranının tabelaları, üst şeritleri ve menüsü, `src/cinema.css` |
 | Sahneler | `src/shops/` yüzler, gövdeler, araçlar, pozlar, ışık ve gölge. `src/cinema.ts` sahneyi dükkânla birlikte açar ve durdurur |
 | Taverna odası | `src/tavern/` içine girilen oda. `patrons.ts` müşteriler ve kararlar, `layout.ts` oturaklar ve yol bulma, `visit.ts` ekran ve etkileşim, `room.js` çizim. WebGL 2 yoksa eski panel. Test `tests/tavern.test.mjs` |
 | Doğrulama | `tests/ludus.test.mjs`, `vite.config.ts`, `scripts/portable.mjs` |

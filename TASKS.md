@@ -29,15 +29,15 @@ Durum: `bekliyor`, `sürüyor`, `incelemede`, `bitti`. İlk üç öncelik bitene
 | C4 | Merhem kullanılırken savunan rakibin savunması gösterilmiyor | Claude | incelemede |
 | A1 | Savunma kırılması, tutmayan savuşturma, delici saldırı, merhem ve büyü sırasında gard | Astra | incelemede, C1–C4 ile birlikte doğrulandı |
 | A2 | Kopyalanan ekipman ve boyanan kumaş için mürekkep konturu. İki gövde ve üç set için regresyon testi | Astra | incelemede |
-| A8 | 2B yedekte (`battle.ts`, `playTurn`) kırılan savunma ve tutmayan savuşturma hâlâ blok görünüyor | Astra | sırada 1, tarif `HANDOFF.md` "Astra'ya paslanan işler" |
+| A8 | 2B yedekte kırılan savunma ve boşa çıkan savuşturma açık darbe olarak gösteriliyor | Astra | incelemede |
 
 ### 2 · Ani donmalar
 
 | No | Görev | Sahibi | Durum |
 | --- | --- | --- | --- |
-| A3 | Arena paneli ilk açılışta yedi gladyatörü aynı anda kuruyordu. Artık kare başına bir portre | Claude (Emre devretti) | commit bekliyor |
-| A4 | Dövüş sahnesinin kurulması 1.062 ms, "Şehre gir" 493 ms (eski ölçüm, önce yeniden ölç) | Astra | sırada 3 |
-| A5 | Bağlam kaybını şehir, dükkân ve taverna ele alıyor. `src/arena/scene.js` ve `src/arena/preview.js` almıyor | Astra | sırada 2 |
+| A3 | Arena paneli ilk açılışta yedi gladyatörü aynı anda kuruyordu. Artık kare başına bir portre | Claude (Emre devretti) | `main` içinde |
+| A4 | Şehir, arena kartı, ilk dövüş ve tur geçişleri | Astra | `main` içinde, gerçek GPU ölçümü bekliyor |
+| A5 | WebGL kaybında arena aynı turda 2B çizime, portreler yedek görsellere geçer | Astra | incelemede |
 | C5 | Kare sürelerini normal Chrome'da ölç. Tarayıcı panelindeki FPS sonucu kısıtlama yüzünden geçersiz | Claude | bekliyor |
 
 Süreler geliştirme sürümünde, Intel UHD ve 1366×768 ile bir kez ölçüldü. Düzeltmeden önce ve sonra aynı koşulda tekrarlanmalı.
@@ -60,7 +60,7 @@ Emre 26 Aralık 2026'da denemeyi Rufus'tan oyuncunun gladyatörüne aldı. İş 
 
 | No | Görev | Sahibi | Durum |
 | --- | --- | --- | --- |
-| A6 | Yalnızca Cassius'un yüzünü ve başlangıç kıyafetini (zırh 0) `src/art/rufus.png` çizim kalitesine yaklaştır. Kıyafet parçaları iç içe geçmesin | Claude (Emre devretti) | sürüyor, yüz ve kumaş için Blender denemesi |
+| A6 | Yalnızca Cassius'un yüzünü ve başlangıç kıyafetini (zırh 0) `src/art/rufus.png` çizim kalitesine yaklaştır. Kıyafet parçaları iç içe geçmesin | Claude (Emre devretti) | yeni yüz `main` içinde |
 | A7 | Emre onaylarsa aynı yöntemi Rufus dahil diğer karakterlere uygula. Çizim dilini birleştir, rakip silahlarına ayrı saldırı ver | Astra | A6 ve Emre'nin onayını bekliyor |
 
 ### 5 · Kod sağlığı

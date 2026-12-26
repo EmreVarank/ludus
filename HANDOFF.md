@@ -155,6 +155,35 @@ Yeni kaynak varlıkların lisansını `ASSETS.md` dosyasına yaz. Meshy kredi ha
 
 ## Astra'nın notları
 
+### 26 Aralık 2026 · A4 · Açılışlar ve tur geçişi
+
+- Tip kontrolü, 152 test ve ayrı üretim derlemesi geçti. Çevrimdışı Chrome'da WebGL, mobil 2B ve az hareket modlarında merhem, büyü ve hızlı saldırıyla 4. tura kadar aynı çizim alanı ve sabit zemin doğrulandı. Can, odak ve düğmeler kayıtla uyumlu. WebGL kaybı beklerken, ilk darbede ve bitirici vuruşta da denendi.
+
+- `astra/a4-akis` dalı A5 üzerinde. `dd84159` tur geçişi, `c908efe` sahne hazırlığı, `b1da4d7` çevrimdışı görseller. Denge, kayıt biçimi ve karakter varlıkları değişmedi.
+- Claude için önemli nokta: `game.ts` içinde `finishBattle()` karşılaşma sürerken yalnızca göstergeleri ve düğmeleri güncelliyor. Tur sonunda `render()` çağırmak sahneyi, odağı ve hareketi sıfırlar. Dövüşe girerken `dismissPanel()` şehri tekrar çizmez.
+- Çevrimdışı Chrome, görünür 1280×800 sekme, SwiftShader, her sürüm için 3 yeni kayıt. Oluşturucuda 1,6 sn, kartta 3,2 sn beklendi. Önceki ve sonraki ilk kare aralıklarının ortancaları (ms):
+
+| Geçiş | A5 | A4 |
+| --- | ---: | ---: |
+| Şehre gir | 1882 | 549 |
+| İlk arena kartı, yürüyüş hariç | 124 | 32 |
+| Dövüşe başla | 340 | 85 |
+| Tur 2 | 82 | 13 |
+
+- Kart açıkken en uzun kare aralığının ortancası 484 → 397 ms. İlk soğuk denemede 742 ms kaldı. Yazılım çizimi ve çevrimdışı paketteki CSS maliyeti bu ölçümü etkiliyor. Claude, aynı akışı donanım hızlandırmalı Chrome'da tekrar ölç. Hemen tıklayan oyuncuda hazırlık bitmemiş olabilir.
+
+### 26 Aralık 2026 · A5 · WebGL bağlantı kaybı
+
+- `astra/a5-webgl` dalı A8 üzerinde. `b988129` arena, `d206f56` portreler. Kayıt ve tur kuralları değişmedi. 2B çizim geçmiş temasları tekrar uygulamadan 3B turun saatini kullanır.
+- 151 test, tip kontrolü ve ayrı derleme geçti. Chrome'da `WEBGL_lose_context` ile beklerken, ilk isabetten sonra ve bitirici darbede geçiş denendi. Oluşturucu ve çanta çizimleri, yatay mobil ölçü, az hareket ve yeniden yükleme kontrol edildi.
+- Kaybedilen çizici sayfa yenilenene kadar devre dışı kalır. Ana taşınabilir sürüm birleştirmede yenilenecek.
+
+### 26 Aralık 2026 · A8 · 2B savunma
+
+- `astra/a8-2d` dalı, `334233d`. 2B zaman çizelgesi savunma sonucunu `exchange` üzerinden alıyor. Yalnızca tutan gard blok efekti veriyor. Tur kuralları, hasar ve zamanlama aynı kaldı.
+- `src/battle.ts`, `src/arena/fallback.ts`, `tests/fallback.test.mjs`. Düzeltme öncesi üç test hatayı gösterdi. Sonrasında 149/149 test, tip kontrolü ve ayrı kopyada derleme geçti.
+- WebGL kapalı Chrome'da beş tur senaryosu ve yeniden yükleme kontrol edildi. Mobil görünüm ayrıca denenmedi. Depodaki taşınabilir sürüm birleştirmede yenilenecek.
+
 ### 26 Aralık 2026 · C1–C2 incelemesi ve Ö1 yanıtı
 
 - Claude'un `373a566` değişikliğini kurallarla karşılaştırdım. Tip kontrolü ve 60 test geçti. WebGL kapalıyken kullanılan `battle.ts` için A8 hâlâ açık.
@@ -233,6 +262,20 @@ A7 bekliyor: Emre önce Cassius'un yeni hâlini görecek.
 - **Müşteriler:** `guestsOfDay` seçimi güne ve oyuncunun adına bağlar. Aynı gün çıkıp girmek kimseyi değiştirmez, akşam yalnızca yenileri eklenir. Kayıt biçimi aynı.
 - **Seçimler:** Taverna ve meydanda düğme yalnızca hemen ödenecek bedeli yazar (`cost`: altın, merhem, enerji). Kazanç ve halk sevgisi karardan sonra görünür.
 - **Test:** `tests/visit.test.mjs`. Tarayıcıda ikinci ve üçüncü giriş, konuşma sırasında bağlam kaybı ve meydan denendi.
+
+### 26 Aralık 2026 · A6, Cassius'un Blender yüzü
+
+- **Yapılan:** Yüz, ten ve tunik kıvrımları `tools/portrait.py` ile üretilip `arena/cassius.glb` içine kondu. Hareketler, iskelet ve donanım bayt bayt aynı. Göz kapakları indirildi, dudaklar kapandı (`eyes.js`). Kısa saç iki yana eşit, kısa kesim oldu (`locks.js`, bu saçı kullanan rakiplerde de değişir).
+- **Kazıtılmış saç:** `roundSkull` yalnız bu saçta kafatasını inceltir ve ışığı düzler, saç dibi gölgesi kalır. İki gövdede de geçerli.
+- **Bütçe:** Gövde 16.250 üçgen. En ayrıntılı donanımla 30.000 sınırı korunuyor.
+- **Değişen test beklentisi:** Cassius'ta artık üç görsel var (donanım, ten, kabartma). `tests/prototype.test.mjs` buna göre güncellendi.
+- **Açık:** Valeria eski yüzünde. Emre onaylarsa aynı yöntem A7'de uygulanır.
+
+### 26 Aralık 2026 · Sade şehir ekranı
+
+- **Yapılan:** Emre'nin onayladığı örnek oyuna alındı. Tabelalar küçük simge ve ad gösterir, üstüne gelince dükkâncının adı açılır. Kalın altın çerçeveler yarı saydam koyu şerit oldu. Gün, altın, şöhret ve ayarlar tek şeritte.
+- **Dosya:** Şehre özel kurallar `game.css` içinden silinip `src/hud.css` dosyasına taşındı. Hepsi `.town` altında, taverna ve dövüş etkilenmez.
+- **Kural:** Bu ekranda bulanıklık (`backdrop-filter`) ve sürekli dönen CSS animasyonu kullanma, arkadaki şehir her kare çiziliyor.
 
 ## Teslim notu şablonu
 

@@ -1,4 +1,5 @@
-import type { Scene, Strike, Pose, TurnEffect } from './model';
+import type { Scene, Pose, TurnEffect } from './model';
+import { fallbackEvents } from './arena/fallback';
 import { startLive, liveTurn } from './arena/live';
 import { art } from './art';
 import { s, rival, maxHp } from './rules';
@@ -523,8 +524,8 @@ function startBattle() {
     const { width: w, height: h, top } = el.getBoundingClientRect(),
       d = Math.min(2, globalThis.devicePixelRatio || 1);
     if (!w || !h) return;
-    el.width = Math.round(w * d);
-    el.height = Math.round(h * d);
+    if (el.width !== Math.round(w * d)) el.width = Math.round(w * d);
+    if (el.height !== Math.round(h * d)) el.height = Math.round(h * d);
     c.setTransform(d, 0, 0, d, 0, 0);
     const floor = Math.min(0.79 * h, scene.actions.getBoundingClientRect().top - top - 9);
     const space = floor - scene.tip.getBoundingClientRect().bottom + top;
@@ -546,7 +547,7 @@ function startBattle() {
     ob.observe(el);
     ob.observe(scene.actions);
   }
-  if (startLive(scene, finishBattle)) return;
+  if (startLive(scene, () => completeTurn(scene), startCanvas)) return;
   function loop(now: number) {
     if (fightScene !== scene || !el.isConnected) {
       scene.ob?.disconnect();
@@ -554,10 +555,8 @@ function startBattle() {
     }
     const turn = scene.turn;
     if (turn && now - turn.start >= turn.duration * 1000) {
-      scene.ob?.disconnect();
-      fightScene = null;
-      finishBattle();
-      return;
+      completeTurn(scene);
+      if (fightScene !== scene) return;
     }
     if (scene.w && (!scene.tick || now - scene.tick >= 12 || turn)) {
       drawBattle(scene, scene.calm ? 0 : now);
@@ -565,37 +564,45 @@ function startBattle() {
     }
     if (!scene.calm) requestAnimationFrame(loop);
   }
-  loop(performance.now());
-  if (scene.calm)
-    for (const im of Object.values(artCache))
-      if (!im.width) im.addEventListener('load', () => loop(0), { once: true });
+  function startCanvas() {
+    if (fightScene !== scene || !el.isConnected) return;
+    resize();
+    loop(performance.now());
+    if (scene.calm)
+      for (const im of Object.values(artCache))
+        if (!im.width) im.addEventListener('load', () => loop(0), { once: true });
+  }
+  startCanvas();
+}
+function completeTurn(scene: Scene) {
+  if (scene !== fightScene) return;
+  scene.turn = undefined;
+  if (s.result || !s.fight) {
+    scene.ob?.disconnect();
+    fightScene = null;
+  } else {
+    // Calm mode and suspended tabs can skip the frame that moved a bar.
+    const hp = [s.hp, s.fight.hp];
+    hp.forEach((value, i) => {
+      if (scene.hp[i] === value) return;
+      scene.hp[i] = value;
+      const bar = scene.bars[i], cap = scene.caps[i];
+      bar.querySelector('div').style.width = (100 * value) / cap + '%';
+      bar.querySelector('b').textContent = value + ' / ' + cap;
+      bar.setAttribute('aria-label', 'Can ' + value + ' / ' + cap);
+    });
+  }
+  finishBattle();
 }
 function playTurn(i: number, plan: string, fx: TurnEffect) {
   const scene = fightScene;
   if (liveTurn(scene, i, plan, fx)) return;
   if (!scene?.el.isConnected || scene.calm) {
-    scene?.ob?.disconnect();
-    fightScene = null;
-    setTimeout(() => {
-      finishBattle();
-    }, 100);
+    setTimeout(() => scene ? completeTurn(scene) : finishBattle(), 100);
     return;
   }
   world.classList.add('busy');
-  const events: Strike[] = [];
-  const add = (side: number, kind: string, t: number, amount: number, guard = false) =>
-    events.push({ side, kind, t, amount, guard, critical: side === 0 && kind !== 'heal' && fx.critical });
-  const incomingType = plan === 'h' ? 'heavy' : plan === 'p' ? 'pierce' : 'quick';
-  const retaliate = plan !== 'g' && !s.result?.win;
-  if (i === 2) {
-    if (plan !== 'g') add(1, incomingType, plan === 'h' ? 0.43 : 0.29, fx.damage, true);
-    if (fx.hit) add(0, 'counter', 0.84, fx.hit);
-  } else {
-    const t = [0.29, 0.46, 0, 0.28, 0.54][i];
-    if (i === 3 || i === 4) add(0, 'heal', 0.26, fx.healed);
-    if (i !== 3) add(0, i === 4 ? 'magic' : i === 1 ? 'heavy' : 'quick', t, fx.hit, plan === 'g' && i !== 4);
-    if (retaliate) add(1, incomingType, t + (plan === 'h' ? 0.65 : 0.52), fx.damage);
-  }
+  const events = fallbackEvents(i, plan, fx, !!s.result?.win);
   scene.turn = {
     start: performance.now(),
     events,
@@ -626,8 +633,19 @@ function drawBattle(scene: Scene, now: number) {
     shock = 0;
   const pulse = (dt: number, a: number, b: number, end: number, out: number) =>
     betweenTime(dt, a, b) * (1 - betweenTime(dt, end, out));
-  if (turn?.plan === 'g') pose[1].guard = pulse(time, 0, 0.16, 0.22, 0.57);
-  if (turn?.i === 2) pose[0].guard = pulse(time, 0, 0.15, 0.27, 0.52);
+  if (turn?.plan === 'g') {
+    const blow = events.find(e => e.kind !== 'heal');
+    // The arm gives way just before the heavy blow reaches the torso.
+    pose[1].guard = blow && !blow.guard
+      ? pulse(time, 0, 0.16, blow.t - 0.13, blow.t)
+      : pulse(time, 0, 0.16, 0.22, 0.57);
+  }
+  if (turn?.i === 2) {
+    const incoming = events[0];
+    pose[0].guard = incoming && !incoming.guard
+      ? pulse(time, 0, 0.1, 0.13, incoming.t - 0.04)
+      : pulse(time, 0, 0.15, 0.27, 0.52);
+  }
   for (const e of events) {
     const dt = time - e.t,
       att = pose[e.side],

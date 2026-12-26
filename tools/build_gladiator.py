@@ -45,9 +45,11 @@ def main():
         for key in ('RESOURCES', 'CONFIG', 'SCRIPTS', 'EXTENSIONS'):
             env['BLENDER_USER_' + key] = str(work / 'profile' / key.lower())
         for body in (('cassius','valeria') if cfg.body=='both' else (cfg.body,)):
-            subprocess.run([cfg.blender, '-b', '--factory-startup', '--python-exit-code', '1',
-                            '-P', str(Path(__file__).with_name('gladiator.py').resolve())],
-                           env=dict(env, BODY=body), check=True)
+            # Cassius then gets his own sculpted head and baked skin.
+            for step in ('gladiator.py', 'portrait.py') if body == 'cassius' else ('gladiator.py',):
+                subprocess.run([cfg.blender, '-b', '--factory-startup', '--python-exit-code', '1',
+                                '-P', str(Path(__file__).with_name(step).resolve())],
+                               env=dict(env, BODY=body, WORK=str(work)), check=True)
 
 if __name__ == '__main__':
     main()
