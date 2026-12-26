@@ -25,7 +25,7 @@ Oyun temayı Web Audio ile çevrimdışı çalar. Gece vurmalılar hafifler. Are
 
 Gündüz meydandan geçerken güvercinlere yaklaşın. Gece sokaklar tenhalaşır. Şöhret arttıkça çarşıya daha çok yaya gelir ve tribün dolar. Rakibin hamlesi seçimden sonra belli olur. Tuşlarda temel hasar gösterilir. **Savuştur** ağır saldırıya denk gelirse karşılık verirsiniz. Titus ile dostluk +1 başlangıç odağı verir.
 
-3B karakter ve dükkân modellerinde ACES Filmic ton eşleme, ince prosedürel yüzey kabartısı ve pürüzlülük değişimi kullanılır. Arena ve dükkânlardaki yönlü gölgeler yumuşaktır. Modeller UV dokusu yerine kodla üretildiğinden yüzey ayrıntısı da shader ile hesaplanır. Zırhsız ve hafif zırhlı gladyatörler göğüs kayışlarının altında keten tunik giyer; kayışlar kumaşın üzerinde kalır. Oyuncu ve rakipler aynı modeli kullanır.
+Oluşturucu, profil, çanta, şehir ve arena aynı iskeletli gladyatörleri kullanır. Cassius ve Marcus için `arena/cassius.glb`, Valeria ve Aelia için `arena/valeria.glb` yüklenir. İki gövde, ortak iskelet ve sekiz hareket Blender'da üretilir. Yüz, saç, ten, vücut oranları ve altı ekipman yuvası mevcut kayıt üzerinden uygulanır. `portable/Ludus.html` iki modeli de içerir. Blender yalnız model üretirken gerekir.
 
 Başlangıçta Cassius, Valeria, Marcus ve Aelia görünümlerinden birini seçebilirsiniz. **Gladyatör → Görünümü düzenle** ile mevcut karakterin yüzünü, saçını, sakalını, tenini, boyunu ve vücut yapısını değiştirin. Sınıf ve puanlar korunur. **Çanta** ve **Gladyatör** ekranında karakteri sürükleyin veya oklarla döndürün. Yüz düzenleme sırasında miğfer önizlemede gizlenir. WebGL 2 kapalıyken eski çizimler kullanılır ve ayrıntılı görünüm seçenekleri bu çizimlere yansımaz.
 
@@ -43,9 +43,9 @@ Simülasyon gerçek `resolveTurn` fonksiyonunu kullanır. Her dövüş öncesind
 
 Cassius ve Niko aynı iskeletli prototipin iki renk çeşidini kullanır. **1** hızlı vuruş, **2** ağır darbe, **3** savuşturma ve karşılık, **4** düşme. Oynat düğmesiyle duraklatın, sürgüyle istediğiniz ana gidin. Hız düğmesi 1×, 0,5× ve 0,25× arasında geçiş yapar. Kamera düğmesiyle ön, yan, üç çeyrek ve dövüş görünümü arasında geçin veya sahneyi yatay sürükleyin.
 
-Talimde `arena/cassius.glb` hazır gelir. Kayıt, can hesabı, ödül veya karakter gelişimi içermez. Model ve talim kontrolleri normal web derlemesine ve taşınabilir sürüme girmez.
+Talimde `arena/cassius.glb` hazır gelir. Kayıt, can hesabı, ödül veya karakter gelişimi içermez. Talim kontrolleri yalnız bu sayfada bulunur. Ana oyun aynı gövdeyi kendi ekipmanları ve dövüş kurallarıyla kullanır.
 
-Modeli yeniden üretmek için Python ve Blender 5.3 gerekir. Proje kökünde `python tools/build_gladiator.py --blender "C:\Program Files (x86)\Steam\steamapps\common\Blender\blender.exe"` çalıştırın. Blender PATH içindeyse `--blender` seçeneğini atlayın. Betik [iki kaynak paketi](ASSETS.md) indirir, doğrular ve geçici Blender profiliyle GLB'yi yeniden yazar. Tekrar indirmemek için `--cache` ile ayrı bir dizin belirtin. Bu dizinde `exact.zip` ve `ual.zip` önceden varsa çevrimdışı çalışır. Ardından `node --test tests/prototype.test.mjs` ile bütçeyi, bağlantıları, ayakları ve kılıç temasını doğrulayın.
+İki modeli yeniden üretmek için Python ve Blender 5.3 gerekir. Proje kökünde `python tools/build_gladiator.py --blender "C:\Program Files (x86)\Steam\steamapps\common\Blender\blender.exe"` çalıştırın. Blender PATH içindeyse `--blender` seçeneğini atlayın. Betik [iki kaynak paketi](ASSETS.md) indirir, doğrular ve geçici Blender profiliyle iki GLB'yi yeniden yazar. Yalnız bir gövde için `--body cassius` veya `--body valeria` kullanın. Tekrar indirmemek için `--cache` ile ayrı bir dizin belirtin. Bu dizinde `exact.zip` ve `ual.zip` önceden varsa çevrimdışı çalışır. Ardından `node --test tests/prototype.test.mjs` ile bütçeyi, bağlantıları, ayakları ve kılıç temasını doğrulayın.
 
 ## Test ve dağıtım
 

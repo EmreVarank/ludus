@@ -1,6 +1,8 @@
 import * as T from 'three';
-import { fighter } from './fighter.js';
-import { sample, spacing, drills, blade } from './motion';
+import { playable } from './bodies.js';
+import { lighting } from './gladiator.js';
+import { duel, bladePoint } from './choreography.js';
+import { drills } from './motion';
 
 import { bladeLight } from './steel';
 import { portico } from './portico.js';
@@ -18,25 +20,30 @@ export function mount(canvas, styles = []) {
   renderer.toneMappingExposure = 1.07;
   const scene = new T.Scene();
   const camera = new T.OrthographicCamera(-3, 3, 2, -1, 0.1, 25);
-  const actors = [fighter(scene, 0, spacing, styles[0]), fighter(scene, 1, spacing, styles[1])];
+  const actors = [];
+  let stage;
+  function dress(next) {
+    const pair = next.map((style, i) => playable(style, i));
+    if (pair.some((a) => !a)) {
+      pair.forEach((a) => a?.release());
+      throw new Error('Eksik arena modeli');
+    }
+    actors.forEach((a) => a.release());
+    actors.splice(0, actors.length, ...pair);
+    actors.forEach((a) => scene.add(a.root));
+    stage = duel(actors);
+  }
+  dress(styles);
   const frame = portico(scene);
   const illuminate = bladeLight(scene, actors);
   const arena = terraces(canvas);
-  function dress(next) {
-    actors.forEach((actor, i) => {
-      scene.remove(actor.root);
-      actor.root.traverse((o) => o.geometry?.dispose());
-      actors[i] = fighter(scene, i, spacing, next[i]);
-    });
-  }
-  const sun = new T.DirectionalLight(0xffddb0, 2);
-  sun.position.set(-3, 6, -2);
+  const sun = lighting(scene);
   sun.castShadow = true;
   sun.shadow.mapSize.set(1024, 1024);
   Object.assign(sun.shadow.camera, { left: -3, right: 3, bottom: -3, top: 3, near: 0.5, far: 14 });
   sun.shadow.normalBias = 0.006;
   sun.shadow.radius = 3;
-  scene.add(sun);
+
   const ground = new T.Mesh(
     new T.PlaneGeometry(16, 10),
     new T.ShadowMaterial({ color: 0x30150d, opacity: 0.49 }),
@@ -105,24 +112,7 @@ export function mount(canvas, styles = []) {
       occupancy = 1,
     } = options;
     const drill = drills[name];
-    actors.forEach((pose, i) => {
-      const p = sample(name, action ? 0 : time, i ^ Number(flip), clock, exposed);
-      if (action) {
-        const strength = Math.sin((Math.PI * time) / drill.duration) ** 2;
-        if (!i) {
-          p.handY += strength * (action === 'moon' ? 0.74 : 0.22);
-          p.pitch += strength * (action === 'moon' ? 0.67 : 0.46);
-          p.shieldY += strength * (action === 'brace' ? 0.26 : -0.18);
-          p.hipY -= strength * 0.08;
-          p.lean -= strength * 0.11;
-        } else if (action === 'moon') {
-          p.recoil = T.MathUtils.smoothstep(time, 0.77, 0.87) * (1 - T.MathUtils.smoothstep(time, 0.9, 1.29));
-          p.lean += p.recoil * 0.33;
-          p.hipX -= p.recoil * 0.117;
-        } else if (action === 'brace') p.shieldY += strength * 0.15;
-      }
-      pose(p, clock, i === loser ? fall : 0);
-    });
+    stage.pose(name, time, clock, options);
     illuminate(name, time, drill, flip, exposed, critical, reduced || !!action);
     const last = !action && drill.strikes.findLast((s) => s.hit <= time + 1e-7);
     const dt = last ? Math.max(0, time - last.hit) : 1;
@@ -146,10 +136,8 @@ export function mount(canvas, styles = []) {
     camera.position.y += shake * 0.023 * Math.cos(dt * 132);
     flash.visible = glow.visible = !!last && dt < 0.43 && !reduced;
     if (flash.visible) {
-      const hit = sample(name, last.hit, last.side, 0, exposed);
-      const x = (hit.handX + blade * Math.cos(hit.pitch) - spacing / 2) * side;
-      const y = hit.handY + blade * Math.sin(hit.pitch);
-      glow.position.set(x, y, 0);
+      const { x, y, z } = stage.contacts.get(last) ?? bladePoint(actors[last.side ^ Number(flip)]);
+      glow.position.set(x, y, z);
       glow.material.uniforms.power.value = 2.6 * Math.exp(-dt * 17) * force;
       flash.material.opacity = Math.sqrt(1 - dt / 0.43);
       flash.material.color.set(critical ? '#ff9827' : '#ffd358');
@@ -174,6 +162,7 @@ export function mount(canvas, styles = []) {
     renderer.render(scene, camera);
   }
   function dispose() {
+    actors.forEach((a) => a.release());
     scene.traverse((o) => {
       o.geometry?.dispose();
       o.material?.dispose();

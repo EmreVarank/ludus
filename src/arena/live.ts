@@ -1,6 +1,7 @@
 import type { Scene, TurnEffect } from '../model';
 import { s, seats } from '../rules';
 import { playerOutfit, rivalOutfit } from '../appearance';
+import { loaded } from './bodies.js';
 import { mount } from './scene.js';
 import { drills } from './motion';
 import { exchange, type Beat } from './exchange';
@@ -77,6 +78,7 @@ export function startLive(state: Scene, finish: () => void) {
   const { el, c, calm } = state;
   const look = [playerOutfit(s), rivalOutfit(state.enemy - 3)],
     key = JSON.stringify(look);
+  if (!look.every(loaded)) return false;
   try {
     if (!stage) {
       screen = document.createElement('canvas');
@@ -150,7 +152,7 @@ export function startLive(state: Scene, finish: () => void) {
       action: shot?.action,
       critical: shot?.beats.some((b) => b.critical && Math.abs(elapsed - b.at) < 0.32),
       loser,
-      fall: loser < 0 ? 0 : Math.sin((Math.min(1, Math.max(0, (since - 0.08) / 0.49)) * Math.PI) / 2) ** 2,
+      fall: loser < 0 ? 0 : Math.min(1, Math.max(0, since / 1.35)),
     });
     c.clearRect(0, 0, state.w, state.h);
     if (seq)
@@ -173,7 +175,7 @@ export function startLive(state: Scene, finish: () => void) {
         updateBars(state, beat);
         cursor++;
       }
-      if (elapsed >= seq.duration + (loser < 0 ? 0 : 0.47)) {
+      if (elapsed >= Math.max(seq.duration, loser < 0 ? 0 : seq.beats.at(-1)!.at + 1.48)) {
         stop();
         active = undefined;
         finish();

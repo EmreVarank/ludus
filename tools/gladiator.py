@@ -419,6 +419,8 @@ def pose(kind,t,duration,hit,frames):
     hurt=kind=='Hit'
     progress=t/duration
     walk=kind=='Walk'
+    display=kind=='Display'
+    if display:breath=sin(2*pi*progress)
     phase=2*pi*progress
     if attack:
         # Map source contact and follow-through separately so the rendered hit is frame exact.
@@ -436,7 +438,10 @@ def pose(kind,t,duration,hit,frames):
     drop=ramp((u-.12)/.46) if fall else 0
     weight=1 if idle else ramp(t/.18)*(1 if fall else 1-ramp((progress-.68)/.32))
     pelvis=V((.012*breath,-.102*drive+.06*load+.079*recoil,.833-.05*drive-.024*load-.037*stop-.026*recoil+.006*breath))
-    if walk:
+    if display:
+        weight=0
+        pelvis=V((.017+.008*sin(phase),0,.863+.005*breath))
+    elif walk:
         weight=0
         pelvis=V((.023*sin(phase),0,.862-.024*cos(2*phase)))
     elif fall:
@@ -459,6 +464,9 @@ def pose(kind,t,duration,hit,frames):
             yaw*=.42 if k==4 else .12
             pitch*=.58
         if walk:yaw=cos(phase)*(10-18*f)
+        if display:
+            pitch=1.4+1.5*f+1.1*breath
+            yaw=-11+f*5 if k<4 else 4+5*sin(phase-.74)
         target=Q(Z,radians(yaw))@Q(X,radians(pitch))
         if fall:
             target=target.slerp(source[other],weight*.88)
@@ -488,6 +496,9 @@ def pose(kind,t,duration,hit,frames):
         knee=V((s*.4,-1,.08))
         ankle=V((s*.211,-.212 if s>0 else .184,.079))
         foot=Q(Z,radians(9 if s>0 else -34))
+        if display:
+            ankle=V((s*.202,-.124 if s>0 else .142,.079))
+            foot=Q(Z,radians(12 if s>0 else -27))
         if walk:
             v=(progress+(.5 if s<0 else 0))%1
             ankle=V((s*.118,.48*((2*v if v<.5 else 1-ramp(2*v-1))-.5),
@@ -521,6 +532,13 @@ def pose(kind,t,duration,hit,frames):
                 wrist=wrist.lerp(V((.52,.69,.143)),drop)
                 facing=facing.slerp(Q(X,-pi/2),drop)
             hand=facing@frame(-Y,Z)@palm('l').inverted()
+        if display:
+            if s<0:
+                wrist=V((-.338,-.143,.888+.009*breath))
+                hand=Q(Z,-1.13)@Q(X,2.37+.052*breath)@swordAxis.inverted()
+            else:
+                wrist=V((.282,-.213,.979+.008*breath))
+                hand=Q(Z,-.39)@Q(X,.52)@frame(-Y,Z)@palm('l').inverted()
         if walk:
             wrist=V((s*.314,-.196+.164*s*cos(phase),.868+.026*cos(phase*2)))
             if s<0:hand=Q(X,1.94)@swordAxis.inverted()
@@ -528,7 +546,7 @@ def pose(kind,t,duration,hit,frames):
         across=palm(side)@Y
         for digit in ['index','middle','ring','pinky','thumb']:
             for j,degrees in enumerate([40,108,166] if digit!='thumb' else [-5,-15,-25]):
-                place(f'{digit}_0{j+1}_'+side,hand@Q(across,radians(degrees*s)))
+                place(f'{digit}_0{j+1}_'+side,hand@Q(across,radians(-degrees*s)))
     for n in names:
         b=B[n]
         if b.parent:
@@ -542,12 +560,13 @@ def pose(kind,t,duration,hit,frames):
 
 for kind,clip,duration,hit in [('Idle','Sword_Idle',2.4,0),('Quick','Punch_Jab',1.32,.48),
         ('Heavy','Sword_Attack',1.96,.88),('Block','Push_Loop',.86,.4),
-        ('Hit','Hit_Chest',.66,0),('Fall','Death01',2.4,0),('Walk','Sword_Idle',1,0)]:
+        ('Hit','Hit_Chest',.66,0),('Fall','Death01',2.4,0),('Walk','Sword_Idle',1,0),
+        ('Display','Sword_Idle',3.6,0)]:
     frames=choose(clip)
     # Sample the heel roll more closely to keep the foot planted between IK keys.
-    fps=96 if kind=='Fall' else 48
+    fps=96 if kind=='Fall' else 20 if kind=='Display' else 48
     times=sorted(set([round(i/fps,6)for i in range(math.ceil(duration*fps))]+[duration,hit]))
-    anim=dict(name=kind,samplers=[],channels=[],extras=dict(source='Ludus IK' if kind=='Walk' else clip,contact=hit))
+    anim=dict(name=kind,samplers=[],channels=[],extras=dict(source='Ludus IK' if kind in ('Walk','Display') else clip,contact=hit))
     doc['animations'].append(anim)
     timeline=acc(times,'SCALAR')
     samples=[pose(kind,t,duration,hit,frames)for t in times]

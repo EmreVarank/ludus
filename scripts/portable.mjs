@@ -5,7 +5,7 @@ const files = readdirSync('build/assets');
 const data = (f) => readFileSync('build/assets/' + f);
 const source = (suffix) => data(files.find((f) => f.endsWith(suffix))).toString();
 const assets = new Map();
-const type = { webp: 'image/webp', png: 'image/png', mp4: 'video/mp4' };
+const type = { glb: 'model/gltf-binary', webp: 'image/webp', png: 'image/png', mp4: 'video/mp4' };
 for (const f of files)
   if (type[f.split('.').pop()]) assets.set(f, [type[f.split('.').pop()], data(f).toString('base64')]);
 const css = source('.css').replace(/url\(\.\/([-\w.]+)\)/g, (_, name) => 'var(--' + name.split('.')[0] + ')');
@@ -30,6 +30,7 @@ const helper =
 const code = '(()=>{"use strict";' + helper + '\n' + js + '\n})();';
 new Script(code);
 const html = readFileSync('build/index.html', 'utf8')
+  .replaceAll('\r\n', '\n')
   .replace(/<script [^>]+><\/script>/, '')
   .replace(/<link rel="stylesheet".*?>/, () => '<style>' + style + '</style>')
   .replace('</body>', () => '<script>' + code.replaceAll(/<\/script/gi, '<\\/script') + '</script></body>');

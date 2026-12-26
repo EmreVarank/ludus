@@ -25,6 +25,7 @@ const archetypes: [string, string, number][] = [
   ['Avcı', '+%5 kritik', 2],
 ];
 const names = ['Cassius', 'Valeria', 'Marcus', 'Aelia'];
+const startingHair = [0,1,3,2];
 const hairNames = names.map(() => ['Kısa', 'Topuz', 'Örgü', 'Kazıtılmış']);
 let page = 0,
   rotation = 0;
@@ -80,7 +81,7 @@ function creator() {
       '</div>'
     );
   };
-  world.className = 'creation';
+  world.className = 'creation' + (page === 1 ? ' closeup' : '');
   const field = (text: string, data: string, on: boolean) =>
     '<button class="tile ' +
     (on ? 'selected' : '') +
@@ -162,7 +163,7 @@ function creator() {
     !s.calm && !matchMedia('(prefers-reduced-motion:reduce)').matches,
   );
   world.querySelectorAll('.faces .face').forEach((el, i) => {
-    const variant = playerOutfit(s, { look: i, hair: 0, features: normalizeFeatures(undefined, i) });
+    const variant = playerOutfit(s, { look: i, hair: startingHair[i], features: normalizeFeatures(undefined, i) });
     variant.gear[2] = 0;
     preview(el, variant, 'icon');
   });
@@ -182,11 +183,11 @@ function choose(a: string, i: number) {
       rotation = 0;
       break;
     case 'turn':
-      rotation = i ? rotation + (i * Math.PI) / 5 : -(page === 1 ? 0.23 : 0.46);
+      rotation = i ? rotation + (i * Math.PI) / 5 : -(page === 1 ? 0.14 : 0.34);
       break;
     case 'look':
       draft.features = normalizeFeatures({ height: draft.features.height, build: draft.features.build }, i);
-      draft.hair = 0;
+      draft.hair = startingHair[i];
       if (names.includes(draft.name)) draft.name = names[i];
       draft.look = i;
       break;

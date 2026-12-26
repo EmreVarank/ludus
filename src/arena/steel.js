@@ -1,8 +1,8 @@
 import * as T from 'three';
-import { blade, spacing, sample, gripHeight } from './motion';
+import { bladePoint } from './choreography.js';
 import { ink } from './forge.js';
 
-// Re-sample the previous 120 ms, including when the training timeline is scrubbed.
+// Live trail follows the two world-space blade endpoints across rendered frames.
 export function bladeLight(scene, actors) {
   const n = 22;
   const mesh = new T.PlaneGeometry(1, 1, 1, n);
@@ -51,39 +51,39 @@ export function bladeLight(scene, actors) {
   );
   edge.renderOrder = 2;
   scene.add(edge);
+  const history = [];
+  let last;
   return (move, t, drill, flip, exposed, critical, calm) => {
     const event = drill.strikes.find((s) => t > s.hit - 0.39 && t < s.hit + 0.29);
     edge.visible = ribbon.visible = !calm && !!event;
     ink.uniforms.heat.value = 0;
-    if (!edge.visible) return;
+    if (!edge.visible) {
+      history.length = 0;
+      return;
+    }
     const dt = t - event.hit,
       dir = event.side === Number(flip) ? 1 : -1;
     const fade = T.MathUtils.smoothstep(dt, -0.39, -0.11) * (1 - T.MathUtils.smoothstep(dt, 0.045, 0.285));
     uniforms.power.value = fade * (critical ? 1.72 : 1.25);
     uniforms.tint.value.set(critical ? '#ff8624' : dir > 0 ? '#ffbd47' : '#89ddff');
-    const height = actors[dir > 0 ? 0 : 1].root.scale.y;
+    const actor = actors[dir > 0 ? 0 : 1];
+    const start = bladePoint(actor, 0.13),
+      end = bladePoint(actor);
+    if (last !== event || history[0]?.t >= t) history.length = 0;
+    last = event;
+    history.unshift({ start, end, t });
+    while (history.length > 1 && (history.length > n + 1 || history.at(-1).t < t - 0.122)) history.pop();
     for (let k = 0; k <= n; k++) {
-      const p = sample(move, t - (0.122 * k) / n, event.side, 0, exposed);
-      const y = gripHeight(p, height);
-      const cos = Math.cos(p.pitch),
-        sin = Math.sin(p.pitch);
-      for (let j = 0; j < 2; j++) {
-        const d = j ? blade : 0.155;
-        pos.setXYZ(2 * k + j, dir * (p.handX - spacing / 2 + d * cos), y + d * sin, p.handZ + 0.028);
-      }
-      if (!k) {
-        edge.position.set(dir * (p.handX - spacing / 2 + 0.449 * cos), y + 0.449 * sin, p.handZ + 0.05);
-        edge.rotation.z = dir > 0 ? p.pitch : Math.PI - p.pitch;
-        edge.scale.set(0.777, 0.23, 1);
-        ink.uniforms.hotPoint.value.set(
-          dir * (p.handX - spacing / 2 + 0.674 * cos),
-          y + 0.674 * sin,
-          p.handZ,
-        );
-        ink.uniforms.heat.value = fade * (0.45 + 1.65 * Math.exp(-Math.abs(dt) * 17));
-        ink.uniforms.fireColor.value.copy(uniforms.tint.value);
-      }
+      const frame = history[Math.min(k, history.length - 1)];
+      pos.setXYZ(2 * k, frame.start.x, frame.start.y, frame.start.z);
+      pos.setXYZ(2 * k + 1, frame.end.x, frame.end.y, frame.end.z);
     }
+    edge.position.lerpVectors(start, end, 0.5);
+    edge.rotation.z = Math.atan2(end.y - start.y, end.x - start.x);
+    edge.scale.set(start.distanceTo(end), 0.23, 1);
+    ink.uniforms.hotPoint.value.lerpVectors(start, end, 0.86);
+    ink.uniforms.heat.value = fade * (0.45 + 1.65 * Math.exp(-Math.abs(dt) * 17));
+    ink.uniforms.fireColor.value.copy(uniforms.tint.value);
     pos.needsUpdate = true;
   };
 }

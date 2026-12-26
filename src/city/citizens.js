@@ -1,6 +1,6 @@
 import * as T from 'three';
-import { fighter } from '../arena/fighter';
-import { sample } from '../arena/motion';
+import { playable } from '../arena/bodies.js';
+import { lighting } from '../arena/gladiator.js';
 import { sculpt, ink } from '../arena/forge.js';
 
 const leather = '#542617',
@@ -317,6 +317,7 @@ function citizen(kind) {
 }
 export function population() {
   const scene = new T.Scene();
+  lighting(scene);
   const cam = new T.OrthographicCamera(-793, 793, 496, -496, 1, 2100);
   cam.position.z = 1050;
   const people = [];
@@ -362,34 +363,23 @@ export function population() {
   function roadHero(hero, t) {
     const id = hero.key;
     if (id !== identity) {
-      if (champion) {
-        scene.remove(champion.root);
-        champion.root.traverse((o) => o.geometry?.dispose());
-      }
-      champion = fighter(scene, 0, 0, hero.outfit);
+      champion?.release();
+      champion=playable(hero.outfit);
+      if(!champion)throw new Error('Şehir modeli yüklenemedi');
+      scene.add(champion.root);
       identity = id;
     }
     const node = champion.root;
-    const p = sample('quick', 0, 0, t);
-    p.stride = hero.walking ? hero.stride : null;
-    if (hero.walking) {
-      p.hipY = 0.932 + Math.abs(Math.sin(hero.stride)) * 0.042;
-      p.handY -= 0.097;
-      p.pitch = -0.16;
-      p.handX += 0.126 * Math.sin(hero.stride);
-      p.twist += 0.14 * Math.sin(hero.stride);
-      p.shieldY += 0.044 * Math.cos(hero.stride);
-    }
-    champion(p, t);
+    champion.pose(hero.walking?'Walk':'Idle',hero.walking ? (hero.stride/(Math.PI*2))%1 : t%2.4);
     node.position.set(hero.x - 793, 496 - hero.y, 2 * (hero.y - 550) + 8);
     const scale = (hero.y + 245) * 0.063;
     const ratio = (1.6 * height) / width;
     node.scale.set(
-      hero.dir * scale * Math.min(1.68, ratio),
+      hero.dir * scale * hero.outfit.build * Math.min(1.68, ratio),
       scale * hero.outfit.height * Math.min(1, 1.68 / ratio),
       scale,
     );
-    node.rotation.set(0.235, -0.17 * hero.dir, 0);
+    node.rotation.set(0.235, hero.dir * 1.19, 0);
   }
   return function paint(layer, walkers, clock, hero) {
     if (canvas.parentNode !== layer.parentNode) layer.after(canvas);

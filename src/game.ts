@@ -35,6 +35,7 @@ import { presentScene } from './cinema';
 import { startBattle, playTurn } from './battle';
 import { bindMusic, musicRow, musicScene, startMusic, toggleMusic } from './music/player';
 import { playerOutfit, rivalOutfit } from './appearance';
+import { prepareBodies } from './arena/bodies.js';
 import { preview } from './arena/preview.js';
 import './game.css';
 import { savePanelOpen, transfer, warnSave } from './save-panel';
@@ -996,8 +997,10 @@ document.addEventListener('keydown', (e) => {
   }
 });
 onSaveFailure(warnSave);
-render();
-warnSave();
+prepareBodies().catch(error => console.warn('2D çizime geçildi.', error)).finally(() => {
+  render();
+  warnSave();
+});
 
 export {
   message,

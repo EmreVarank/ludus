@@ -2,6 +2,7 @@ import { s, isNight, period } from './rules';
 import { $, openPanel, places, panel } from './game';
 import { heroOnRoad, ease, artCache } from './battle';
 
+import { loaded } from './arena/bodies.js';
 import { population } from './city/citizens.js';
 import { street, type Citizen } from './city/life';
 import { pigeons } from './city/pigeons';
@@ -153,7 +154,7 @@ function livingTown() {
   }
   const calm = quiet();
   const birds = pigeons();
-  if (!unavailable && !drawPeople) {
+  if (!unavailable && !drawPeople && loaded(outfit)) {
     try {
       drawPeople = population();
     } catch (e) {
@@ -241,7 +242,7 @@ function livingTown() {
     for (const x of [676, 915]) flame(c, x, 296, 15, t);
     flame(c, 263, 580, 24, t);
     if (!dusk) birds(c, t, loc, !!trip);
-    if (drawPeople) {
+    if (drawPeople && loaded(outfit)) {
       for (const { x, y, size } of crowd) {
         dot(x + size * 0.077, y + 1, size * 0.273, dusk ? '#0c081a8f' : '#43182950', size * 0.07);
         dot(x, y, size * 0.13, '#2e110f64', size * 0.035);

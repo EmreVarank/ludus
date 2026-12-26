@@ -15,7 +15,14 @@
 
 Bu sonuçlar sınırsız ek gelir, yüksek ligler veya daha uzun döngüler için garanti vermez.
 
-**26 Aralık 2026 · Aşama 3** — Tek gövdeli MPFB2 prototipi ve altı hareket yalnızca `/arena/` içinde incelenebilir. Ana oyun, kayıtlar ve taşınabilir sürüm mevcut modeli kullanıyor. Aşama 4 için görsel onay bekleniyor. Gerçek can değişimiyle temas eşleşmesi ana oyunda doğrulanacak.
+**26 Aralık 2026 · Aşama 3** — Tek gövdeli MPFB2 prototipi ve altı hareket `/arena/` içinde incelendi. Emre ana oyuna geçişi onayladı.
+
+**26 Aralık 2026 · Aşama 4** — Oluşturucu, profil, çanta, şehir ve ana arena Cassius ve Valeria gövdelerine geçti. Yüz yakın planı, boy ve yapı, ten, saç, sakal ve altı ekipman yuvası ortak. Şehir yürüyüşü ve sergileme duruşuyla sekiz hareket var. Hedefin boyuna göre omurga ve el dönüşleri temas anında ayarlanıyor. Kılıç izi doğrudan eldeki silahtan geliyor. Kalkan yoksa karşı bıçak hedefleniyor.
+
+- Her GLB yaklaşık 2,25 MB. 1024 × 1024 doku, temel donanımla 21.651 üçgen. Çevrimdışı HTML yaklaşık 14,35 MB'tan 20,46 MB'a çıktı. Vite ana JavaScript paketi için boyut uyarısı veriyor.
+- 50 test geçti. Çevrimdışı Chrome'da oluşturma, şehir, çanta, arena, tur sonrası yeniden yükleme ve WebGL 2 kapalıyken 2D dövüş kontrol edildi. Eski ölçümler ve ekran görüntüleri aşağıda tarihsel kayıt olarak tutuluyor.
+- Saç ve yüz güncellemesiyle 54 test geçti. Portrede göz kırpma, kısa bakışlar ve asimetrik gülümseme var. Dövüş ifadeleri oynatılan harekete bağlı. Saç baş kemiğini izliyor, bağımsız saç fiziği yok.
+- Aşama 5 için onay bekleniyor.
 
 ## 1. Bugün çalışan oyun
 
