@@ -1,4 +1,5 @@
-import type { Scene, Strike, Pose, TurnEffect } from './model';
+import type { Scene, Pose, TurnEffect } from './model';
+import { fallbackEvents } from './arena/fallback';
 import { startLive, liveTurn } from './arena/live';
 import { art } from './art';
 import { s, rival, maxHp } from './rules';
@@ -582,20 +583,7 @@ function playTurn(i: number, plan: string, fx: TurnEffect) {
     return;
   }
   world.classList.add('busy');
-  const events: Strike[] = [];
-  const add = (side: number, kind: string, t: number, amount: number, guard = false) =>
-    events.push({ side, kind, t, amount, guard, critical: side === 0 && kind !== 'heal' && fx.critical });
-  const incomingType = plan === 'h' ? 'heavy' : plan === 'p' ? 'pierce' : 'quick';
-  const retaliate = plan !== 'g' && !s.result?.win;
-  if (i === 2) {
-    if (plan !== 'g') add(1, incomingType, plan === 'h' ? 0.43 : 0.29, fx.damage, true);
-    if (fx.hit) add(0, 'counter', 0.84, fx.hit);
-  } else {
-    const t = [0.29, 0.46, 0, 0.28, 0.54][i];
-    if (i === 3 || i === 4) add(0, 'heal', 0.26, fx.healed);
-    if (i !== 3) add(0, i === 4 ? 'magic' : i === 1 ? 'heavy' : 'quick', t, fx.hit, plan === 'g' && i !== 4);
-    if (retaliate) add(1, incomingType, t + (plan === 'h' ? 0.65 : 0.52), fx.damage);
-  }
+  const events = fallbackEvents(i, plan, fx, !!s.result?.win);
   scene.turn = {
     start: performance.now(),
     events,
@@ -626,8 +614,19 @@ function drawBattle(scene: Scene, now: number) {
     shock = 0;
   const pulse = (dt: number, a: number, b: number, end: number, out: number) =>
     betweenTime(dt, a, b) * (1 - betweenTime(dt, end, out));
-  if (turn?.plan === 'g') pose[1].guard = pulse(time, 0, 0.16, 0.22, 0.57);
-  if (turn?.i === 2) pose[0].guard = pulse(time, 0, 0.15, 0.27, 0.52);
+  if (turn?.plan === 'g') {
+    const blow = events.find(e => e.kind !== 'heal');
+    // The arm gives way just before the heavy blow reaches the torso.
+    pose[1].guard = blow && !blow.guard
+      ? pulse(time, 0, 0.16, blow.t - 0.13, blow.t)
+      : pulse(time, 0, 0.16, 0.22, 0.57);
+  }
+  if (turn?.i === 2) {
+    const incoming = events[0];
+    pose[0].guard = incoming && !incoming.guard
+      ? pulse(time, 0, 0.1, 0.13, incoming.t - 0.04)
+      : pulse(time, 0, 0.15, 0.27, 0.52);
+  }
   for (const e of events) {
     const dt = time - e.t,
       att = pose[e.side],
