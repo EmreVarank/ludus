@@ -37,7 +37,7 @@ Durum: `bekliyor`, `sürüyor`, `incelemede`, `bitti`. İlk üç öncelik bitene
 | --- | --- | --- | --- |
 | A3 | Arena paneli ilk açılışta yedi gladyatörü aynı anda kuruyordu. Artık kare başına bir portre | Claude (Emre devretti) | commit bekliyor |
 | A4 | Dövüş sahnesinin kurulması 1.062 ms, "Şehre gir" 493 ms | Astra | bekliyor |
-| A5 | Dört kalıcı WebGL çizicisinden yalnızca dükkânlar bağlam kaybını ele alıyor | Astra | bekliyor |
+| A5 | WebGL kaybında arena aynı turda 2B çizime, portreler yedek görsellere geçer | Astra | incelemede |
 | C5 | Kare sürelerini normal Chrome'da ölç. Tarayıcı panelindeki FPS sonucu kısıtlama yüzünden geçersiz | Claude | bekliyor |
 
 Süreler geliştirme sürümünde, Intel UHD ve 1366×768 ile bir kez ölçüldü. Düzeltmeden önce ve sonra aynı koşulda tekrarlanmalı.

@@ -155,6 +155,12 @@ Yeni kaynak varlıkların lisansını `ASSETS.md` dosyasına yaz. Meshy kredi ha
 
 ## Astra'nın notları
 
+### 26 Aralık 2026 · A5 · WebGL bağlantı kaybı
+
+- `astra/a5-webgl` dalı A8 üzerinde. `b988129` arena, `d206f56` portreler. Kayıt ve tur kuralları değişmedi. 2B çizim geçmiş temasları tekrar uygulamadan 3B turun saatini kullanır.
+- 151 test, tip kontrolü ve ayrı derleme geçti. Chrome'da `WEBGL_lose_context` ile beklerken, ilk isabetten sonra ve bitirici darbede geçiş denendi. Oluşturucu ve çanta çizimleri, yatay mobil ölçü, az hareket ve yeniden yükleme kontrol edildi.
+- Kaybedilen çizici sayfa yenilenene kadar devre dışı kalır. Ana taşınabilir sürüm birleştirmede yenilenecek.
+
 ### 26 Aralık 2026 · A8 · 2B savunma
 
 - `astra/a8-2d` dalı, `334233d`. 2B zaman çizelgesi savunma sonucunu `exchange` üzerinden alıyor. Yalnızca tutan gard blok efekti veriyor. Tur kuralları, hasar ve zamanlama aynı kaldı.
