@@ -1,5 +1,5 @@
 import type { StoryChoice } from './model';
-import { s, record, save, payoff, possible, applyReward } from './rules';
+import { s, record, save, payoff, cost, possible, applyReward } from './rules';
 import { icon, active, town, openPanel } from './game';
 import { reputation } from './growth';
 
@@ -142,9 +142,9 @@ function square() {
           (possible(effect) ? '' : 'disabled') +
           '><strong>' +
           label +
-          '</strong><small>' +
-          payoff(effect) +
-          '</small></button>',
+          '</strong>' +
+          (cost(effect) && '<small>' + cost(effect) + '</small>') +
+          '</button>',
       )
       .join('') +
     '</div>' +

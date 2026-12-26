@@ -1,5 +1,5 @@
 import type { StoryChoice } from '../model';
-import { s, record, payoff, possible, applyReward, habit, rival } from '../rules.ts';
+import { s, record, payoff, cost, possible, applyReward, habit, rival } from '../rules.ts';
 import { seats } from './layout.ts';
 
 type Tale = [text: string, first: StoryChoice, second: StoryChoice];
@@ -245,7 +245,7 @@ export function scene(i: number) {
     text,
     choices: (choices as StoryChoice[]).map(([label, effect]) => ({
       label,
-      change: payoff(effect),
+      cost: cost({ ...effect, energy: -1 }),
       possible: s.energy > 0 && possible(effect),
     })),
   };
@@ -299,4 +299,12 @@ export function seatGuests(count: number, present: Guest[] = [], random = Math.r
       seat: draw(seats.length, guests.map((g) => g.seat)),
     });
   return guests;
+}
+/** Everyone who comes today, in order of arrival. Leaving and coming back never reshuffles them. */
+export function guestsOfDay(count: number): Guest[] {
+  let seed = s.day * 7919 + 17;
+  for (const letter of s.name) seed = (seed * 31 + letter.charCodeAt(0)) % 2147483647;
+  const random = () => (seed = (seed * 48271) % 2147483647) / 2147483647;
+  for (let i = 0; i < 4; i++) random();
+  return seatGuests(count, [], random);
 }

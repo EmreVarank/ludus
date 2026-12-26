@@ -18,7 +18,7 @@ function visit(s, dest, dt = 0.016) {
 test('Harita ile zemin arasındaki dönüşüm geri alınabilir', () => {
   for (const p of [...stops, road(3.4)]) assert.ok(gap(mapAt(floorAt(p)), p) < 1e-6);
 });
-test('Şehirde her duraktan her durağa ivmeyle gidilir, yolculuk üç buçuk saniyeyi geçmez', () => {
+test('Şehirde her duraktan her durağa ivmeyle gidilir, yolculuk üç saniyeyi geçmez', () => {
   for (let from = 0; from < stops.length; from++)
     for (let to = 0; to < stops.length; to++) {
       if (from === to) continue;
@@ -27,7 +27,7 @@ test('Şehirde her duraktan her durağa ivmeyle gidilir, yolculuk üç buçuk sa
       const { frames, done, arrival } = visit(s, to);
       assert.equal(done, 1);
       assert.ok(gap(s.at(), stops[to]) < 0.1, from + ' ' + to);
-      assert.ok(arrival < 3.5, from + ' > ' + to + ' ' + arrival);
+      assert.ok(arrival < 3, from + ' > ' + to + ' ' + arrival);
       assert.ok(frames[4].speed < 1 && gap(frames[4].at, stops[from]) < 6, 'birden başladı');
       // Long ways are run, so a jump is measured against the top speed of the way.
       const top = Math.max(...frames.map((f) => f.speed));

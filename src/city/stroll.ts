@@ -75,8 +75,8 @@ export function stroller(build = 1) {
       face = { x: end.x + Math.sin(view(dest)), z: end.z + Math.cos(view(dest)) };
     body.go(path, face, {
       // Short ways are walked and long ones run, so nobody waits long for a door.
-      cruise: Math.max(1.8, Math.min(9, length)),
-      haste: 2,
+      cruise: Math.max(1.8, Math.min(10, length / 0.9)),
+      haste: 2.3,
       done() {
         stop = dest;
         done();
