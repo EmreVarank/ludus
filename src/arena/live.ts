@@ -112,7 +112,7 @@ export function warmLive(enemy: number) {
   if (key === styleKey || !look.every(loaded)) return;
   try {
     ready(look, key);
-    stage.warm().catch(() => {});
+    stage.warm(document.getElementById('world')).catch(() => {});
   } catch (error) {
     console.warn('Arena önceden hazırlanamadı.', error);
   }

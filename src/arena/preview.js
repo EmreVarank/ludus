@@ -80,6 +80,13 @@ export function preview(host, style, mode = 'body', angle = 0, animated = false)
   host.replaceChildren(canvas);
   line(host, () => {
     if (!host.isConnected || !host.contains(canvas)) return;
+    if (host.closest('dialog:not([open])')) return;
+    // The featured rival is also in the ladder. Both jobs can be queued
+    // before either portrait has reached the cache.
+    if (cache.has(key)) {
+      c.drawImage(cache.get(key), 0, 0);
+      return;
+    }
     if (!unavailable) render();
     if (unavailable) host.replaceChildren(...fallback);
   });

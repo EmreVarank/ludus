@@ -1,4 +1,4 @@
-import { stopTrip, livingTown, startWalk, trip } from './plaza';
+import { stopTrip, livingTown, startWalk, trip, warmTown } from './plaza';
 import {
   s,
   isNight,
@@ -738,11 +738,14 @@ function hearts(i: number) {
   );
 }
 
-function close() {
+function dismissPanel() {
   panel.querySelector('video')?.pause();
   document.body.append(notice);
   panel.close();
   active = '';
+}
+function close() {
+  dismissPanel();
   town();
 }
 function arena() {
@@ -905,7 +908,7 @@ function act(input: string) {
     case 'city':
       return close();
     case 'begin':
-      close();
+      dismissPanel();
       begin();
       save();
       return render();
@@ -1055,6 +1058,7 @@ document.addEventListener('keydown', (e) => {
 onSaveFailure(warnSave);
 prepareBodies().catch(error => console.warn('2D çizime geçildi.', error)).finally(() => {
   render();
+  if (!s.created) afterPortraits(warmTown);
   warnSave();
 });
 

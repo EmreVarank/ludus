@@ -52,12 +52,17 @@ export function mount(canvas, styles = []) {
   const impact = impacts(scene);
   let span = 0,
     aspect = 0;
-  function resize() {
-    const { clientWidth: w, clientHeight: h } = canvas;
+  let width = 0, height = 0, ratio = 0;
+  function resize(bounds = canvas) {
+    const { clientWidth: w, clientHeight: h } = bounds;
     if (!w || !h) return;
+    const scale = Math.min(1.65, window.devicePixelRatio, Math.sqrt(2250000 / (w * h)));
+    if (width === w && height === h && scale === ratio) return;
+    width = w;
+    height = h;
+    ratio = scale;
     arena.resize(w, h);
-    renderer.setPixelRatio(Math.min(1.65, window.devicePixelRatio, Math.sqrt(2250000 / (w * h))));
-    renderer.setSize(w, h, false);
+    renderer.setDrawingBufferSize(w, h, scale);
     aspect = w / h;
     span = Math.max(3.53, 3.89 / aspect);
   }
@@ -89,12 +94,17 @@ export function mount(canvas, styles = []) {
   }
   // Compile while the player reads the rival's card. The first blow must not wait for a shader.
   let disposed = false;
-  async function warm() {
+  async function warm(bounds) {
+    await new Promise(requestAnimationFrame);
+    if (disposed || canvas.isConnected) return;
     await renderer.compileAsync(scene, camera);
     if (disposed || canvas.isConnected) return;
     // A thumbnail also uploads the buffers and compiles the shadow pass.
+    width = height = 0;
     renderer.setSize(64, 36, false);
     renderer.render(scene, camera);
+    await new Promise(requestAnimationFrame);
+    if (!disposed && !canvas.isConnected && bounds?.isConnected) resize(bounds);
   }
   function dispose() {
     if (disposed) return;
