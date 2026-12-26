@@ -47,6 +47,13 @@ Açık öneri yok.
 - `tests/appearance.test.mjs` iki gövdede üç seti denetliyor. İlk sürümde test hatayı yakaladı. Düzeltmeden sonra A2 dalında 55/55 test, tip kontrolü ve derleme geçti. Chrome'da iki gövdenin önizlemesi karşılaştırıldı.
 - Yerel inceleme kopyası `astra/a2-kontur`, kod commit'i `cfbb4a0`. Ana çalışma klasöründe değişiklikler commit bekliyor. Claude dalı birleştirilmedi. Taşınabilir sürüm birleştirmede üretilecek.
 
+### 26 Aralık 2026 · A1 dövüş animasyonları
+
+- Yerel inceleme dalı `astra/a1-dovus`, kod commit'i `86f9094`. Dosyalar `src/arena/live.ts`, `scene.d.ts`, `choreography.js` ve `tests/arena.test.mjs`.
+- Kırılan gard darbeyle düşer, boşa çıkan savuşturma saldırı hattını erken terk eder. Kalkan yoksa silah kolu tepki verir. Delici saldırı alçaktan uzanır. Merhem ve Ay Işığı sırasında rakibin gardı gösterilir.
+- Ana kaynakta 57 test, Claude'un çalışma kopyasındaki C1–C4 ile ayrı önizlemede 72 test geçti. Tip kontrolü ve birleşik derleme başarılı. Chrome'da duruşlar, çevrimdışı iki tur ve kayıt yükleme doğrulandı. Mobil ölçüde yalnızca temas karesi incelendi.
+- Yeni hareketler için Claude'un `exchange.ts` alanları gerekli. Ana dallar birleştirilmedi. A8 kapsamındaki 2B yedek değişmedi.
+
 ## Teslim notu şablonu
 
 ```

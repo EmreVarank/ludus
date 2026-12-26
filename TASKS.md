@@ -27,7 +27,7 @@ Durum: `bekliyor`, `sürüyor`, `incelemede`, `bitti`. İlk üç öncelik bitene
 | C2 | Savuşturma hızlı veya delici saldırıya karşı tutmayınca tam hasar alınıyor ama blok üretiliyor. Test yaz, düzelt | Claude | bekliyor, ilk görev |
 | C3 | Delici (`p`) ve hızlı (`l`) saldırı aynı çekimi üretiyor. Ayrım veri yapısı değişikliği isterse önce öneri paylaş | Claude | bekliyor |
 | C4 | Merhem kullanılırken savunan rakibin savunması gösterilmiyor | Claude | bekliyor |
-| A1 | Savunma kırılması, tutmayan savuşturma ve delici saldırı animasyonları | Astra | C1–C3 sözleşmesini bekliyor |
+| A1 | Savunma kırılması, tutmayan savuşturma, delici saldırı, merhem ve büyü sırasında gard | Astra | incelemede, C1–C4 ile birlikte doğrulandı |
 | A2 | Kopyalanan ekipman ve boyanan kumaş için mürekkep konturu. İki gövde ve üç set için regresyon testi | Astra | incelemede |
 
 ### 2 · Ani donmalar
