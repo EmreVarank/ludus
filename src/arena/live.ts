@@ -170,8 +170,10 @@ export function startLive(state: Scene, finish: () => void, resume: () => void) 
   }
   function play(index: number, plan: string, fx: TurnEffect) {
     if (calm) {
-      stop();
-      active = undefined;
+      if (s.result) {
+        stop();
+        active = undefined;
+      }
       window.setTimeout(finish, 100);
       return;
     }
@@ -232,10 +234,16 @@ export function startLive(state: Scene, finish: () => void, resume: () => void) 
         cursor++;
       }
       if (elapsed >= seq.duration) {
-        stop();
-        active = undefined;
+        if (s.result) {
+          stop();
+          active = undefined;
+          finish();
+          return;
+        }
+        seq = turn = undefined;
+        elapsed = cursor = lastDraw = 0;
+        rattle();
         finish();
-        return;
       }
     }
     prev = now;

@@ -524,8 +524,8 @@ function startBattle() {
     const { width: w, height: h, top } = el.getBoundingClientRect(),
       d = Math.min(2, globalThis.devicePixelRatio || 1);
     if (!w || !h) return;
-    el.width = Math.round(w * d);
-    el.height = Math.round(h * d);
+    if (el.width !== Math.round(w * d)) el.width = Math.round(w * d);
+    if (el.height !== Math.round(h * d)) el.height = Math.round(h * d);
     c.setTransform(d, 0, 0, d, 0, 0);
     const floor = Math.min(0.79 * h, scene.actions.getBoundingClientRect().top - top - 9);
     const space = floor - scene.tip.getBoundingClientRect().bottom + top;
@@ -547,7 +547,7 @@ function startBattle() {
     ob.observe(el);
     ob.observe(scene.actions);
   }
-  if (startLive(scene, finishBattle, startCanvas)) return;
+  if (startLive(scene, () => completeTurn(scene), startCanvas)) return;
   function loop(now: number) {
     if (fightScene !== scene || !el.isConnected) {
       scene.ob?.disconnect();
@@ -555,10 +555,8 @@ function startBattle() {
     }
     const turn = scene.turn;
     if (turn && now - turn.start >= turn.duration * 1000) {
-      scene.ob?.disconnect();
-      fightScene = null;
-      finishBattle();
-      return;
+      completeTurn(scene);
+      if (fightScene !== scene) return;
     }
     if (scene.w && (!scene.tick || now - scene.tick >= 12 || turn)) {
       drawBattle(scene, scene.calm ? 0 : now);
@@ -576,15 +574,31 @@ function startBattle() {
   }
   startCanvas();
 }
+function completeTurn(scene: Scene) {
+  if (scene !== fightScene) return;
+  scene.turn = undefined;
+  if (s.result || !s.fight) {
+    scene.ob?.disconnect();
+    fightScene = null;
+  } else {
+    // Calm mode and suspended tabs can skip the frame that moved a bar.
+    const hp = [s.hp, s.fight.hp];
+    hp.forEach((value, i) => {
+      if (scene.hp[i] === value) return;
+      scene.hp[i] = value;
+      const bar = scene.bars[i], cap = scene.caps[i];
+      bar.querySelector('div').style.width = (100 * value) / cap + '%';
+      bar.querySelector('b').textContent = value + ' / ' + cap;
+      bar.setAttribute('aria-label', 'Can ' + value + ' / ' + cap);
+    });
+  }
+  finishBattle();
+}
 function playTurn(i: number, plan: string, fx: TurnEffect) {
   const scene = fightScene;
   if (liveTurn(scene, i, plan, fx)) return;
   if (!scene?.el.isConnected || scene.calm) {
-    scene?.ob?.disconnect();
-    fightScene = null;
-    setTimeout(() => {
-      finishBattle();
-    }, 100);
+    setTimeout(() => scene ? completeTurn(scene) : finishBattle(), 100);
     return;
   }
   world.classList.add('busy');

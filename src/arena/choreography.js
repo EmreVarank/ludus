@@ -189,9 +189,18 @@ export function duel(actors) {
   }
   // Follow the block clip: up before the contact at 0.4, down again with the shield arm.
   const raised = (t) => ease(t, 0.03, 0.31) * (1 - ease(t, 0.55, 0.84));
+  // Fade to the same breathing phase on either side of a shot boundary.
+  // Full clip weight is restored well before the contact solver takes over.
+  let phaseClock = 0, blend = 1;
+  function play(actor, clip, time, weight = 1) {
+    const clock = phaseClock + (actor === actors[1] ? 0.83 : 0);
+    const rest = clock % 2.4;
+    if (clip === 'Idle') actor.pose('Idle', rest, 1, clock);
+    else actor.pose(clip, time, weight * blend, time, rest);
+  }
   function guardPose(actor, t, weight = 1) {
-    actor.pose('Block', t, weight);
-    swordGuard(actor, raised(t) * weight);
+    play(actor, 'Block', t, weight);
+    swordGuard(actor, raised(t) * weight * blend);
   }
   function failedGuard(actor, delta, broken) {
     // A braced guard gives way at impact. A mistimed parry sweeps past the
@@ -200,8 +209,8 @@ export function duel(actors) {
     const peak = broken ? -0.17 : -0.27;
     if (delta < 0) {
       const brace = ease(delta, start, peak) * (1 - ease(delta, peak, 0));
-      actor.pose('Block', 0.4 * ease(delta, start, peak), brace);
-    } else actor.pose('Hit', delta);
+      play(actor, 'Block', 0.4 * ease(delta, start, peak), brace);
+    } else play(actor, 'Hit', delta);
     swordGuard(actor, ease(delta, start, peak) * (1 - ease(delta, 0.12, 0.5)));
     const recoil =
       ease(delta, broken ? -0.12 : -0.27, broken ? 0.095 : -0.045) * (1 - ease(delta, 0.11, 0.55));
@@ -226,6 +235,8 @@ export function duel(actors) {
     }
     const seq = drills[name],
       block = guard === undefined ? !exposed : guard === 'held';
+    phaseClock = clock;
+    blend = ease(t, 0, 0.16) * (1 - ease(t, seq.duration - 0.28, seq.duration));
     const active = Number(flip);
     const a = actors[active],
       b = actors[1 - active];
@@ -233,20 +244,20 @@ export function duel(actors) {
       const f = t / seq.duration;
       // Healing and magic keep the free hand, only a mutual guard raises the sword.
       if (action === 'brace') guardPose(a, 0.86 * f);
-      else a.pose('Block', 0.86 * f, action === 'salve' ? 0.48 : 1);
-      if (action === 'moon' && f >= 0.64 / 1.04) b.pose('Hit', f * 1.04 - 0.64);
+      else play(a, 'Block', 0.86 * f, action === 'salve' ? 0.48 : 1);
+      if (action === 'moon' && f >= 0.64 / 1.04) play(b, 'Hit', f * 1.04 - 0.64);
       else if (action === 'moon' && guard === 'missed') {
         const phase = (f * 1.04) / 0.64;
         guardPose(b, 0.4 * Math.min(1, phase * 2), 1 - ease(phase, 0.79, 1));
       } else if (action === 'brace' || guard === 'held') guardPose(b, 0.86 * f);
-      else b.pose('Idle', clock % 2.4);
+      else play(b, 'Idle', 0);
     } else if (t <= 0 || t >= seq.duration) {
       actors.forEach((actor, i) => actor.pose('Idle', (clock + i * 0.83) % 2.4, 1, clock + i * 0.83));
     } else if (name === 'parry') {
       if (t < 1.09) guardPose(a, t <= 0.84 ? t - 0.44 : 0.4 + ((t - 0.84) * 0.46) / 0.25);
-      else a.pose('Quick', t - 1.09);
-      if (t < 1.57) b.pose('Heavy', blockedTime(t), 1 - ease(t, 1.02, 1.5));
-      else b.pose('Hit', t - 1.57);
+      else play(a, 'Quick', t - 1.09);
+      if (t < 1.57) play(b, 'Heavy', blockedTime(t), 1 - ease(t, 1.02, 1.5));
+      else play(b, 'Hit', t - 1.57);
     } else {
       const delta = t - seq.strikes[0].hit;
       const stop = name === 'quick' ? 0.395 : 0.775;
@@ -263,7 +274,8 @@ export function duel(actors) {
           0.075 * ease(t, 0, 0.26) * (1 - ease(delta, -0.15, 0)) +
           0.085 * ease(delta, 0, 0.16) * (1 - ease(delta, 0.16, 0.65));
       }
-      a.pose(
+      play(
+        a,
         name === 'quick' ? 'Quick' : 'Heavy',
         clipTime,
         block ? 1 - ease(delta, 0.05, seq.duration - seq.strikes[0].hit) : 1,
@@ -275,8 +287,8 @@ export function duel(actors) {
       }
       if (guard === 'broken' || guard === 'missed') failedGuard(b, delta, guard === 'broken');
       else if (block) guardPose(b, delta + 0.4);
-      else if (delta < 0) b.pose('Idle', 0);
-      else b.pose('Hit', delta);
+      else if (delta < 0) play(b, 'Idle', 0);
+      else play(b, 'Hit', delta);
     }
     if (loser >= 0 && fall > 0) actors[loser].pose('Fall', fall * 2.4);
     if (action) return;
