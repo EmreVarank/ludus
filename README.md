@@ -25,7 +25,7 @@ Oyun temayı Web Audio ile çevrimdışı çalar. Gece vurmalılar hafifler. Are
 
 Gündüz meydandan geçerken güvercinlere yaklaşın. Gece sokaklar tenhalaşır. Şöhret arttıkça çarşıya daha çok yaya gelir ve tribün dolar. Rakibin hamlesi seçimden sonra belli olur. Tuşlarda temel hasar gösterilir. **Savuştur** ağır saldırıya denk gelirse karşılık verirsiniz. Titus ile dostluk +1 başlangıç odağı verir.
 
-3B karakter ve dükkân modellerinde ACES Filmic ton eşleme, ince prosedürel yüzey kabartısı ve pürüzlülük değişimi kullanılır. Arena ve dükkânlardaki yönlü gölgeler yumuşaktır. Modeller UV dokusu yerine kodla üretildiğinden yüzey ayrıntısı da shader ile hesaplanır. Zırhsız ve hafif zırhlı gladyatörler göğüs kayışlarının altında keten tunik giyer; kayışlar kumaşın üzerinde kalır. Oyuncu ve rakipler aynı modeli kullanır.
+Oluşturucu, profil, çanta, şehir ve arena aynı iskeletli gladyatörleri kullanır. Cassius ve Marcus için `arena/cassius.glb`, Valeria ve Aelia için `arena/valeria.glb` yüklenir. İki gövde, ortak iskelet ve sekiz hareket Blender'da üretilir. Yüz, saç, ten, vücut oranları ve altı ekipman yuvası mevcut kayıt üzerinden uygulanır. `portable/Ludus.html` iki modeli de içerir. Blender yalnız model üretirken gerekir.
 
 Başlangıçta Cassius, Valeria, Marcus ve Aelia görünümlerinden birini seçebilirsiniz. **Gladyatör → Görünümü düzenle** ile mevcut karakterin yüzünü, saçını, sakalını, tenini, boyunu ve vücut yapısını değiştirin. Sınıf ve puanlar korunur. **Çanta** ve **Gladyatör** ekranında karakteri sürükleyin veya oklarla döndürün. Yüz düzenleme sırasında miğfer önizlemede gizlenir. WebGL 2 kapalıyken eski çizimler kullanılır ve ayrıntılı görünüm seçenekleri bu çizimlere yansımaz.
 
@@ -43,9 +43,9 @@ Simülasyon gerçek `resolveTurn` fonksiyonunu kullanır. Her dövüş öncesind
 
 Cassius ve Niko aynı iskeletli prototipin iki renk çeşidini kullanır. **1** hızlı vuruş, **2** ağır darbe, **3** savuşturma ve karşılık, **4** düşme. Oynat düğmesiyle duraklatın, sürgüyle istediğiniz ana gidin. Hız düğmesi 1×, 0,5× ve 0,25× arasında geçiş yapar. Kamera düğmesiyle ön, yan, üç çeyrek ve dövüş görünümü arasında geçin veya sahneyi yatay sürükleyin.
 
-Talimde `arena/cassius.glb` hazır gelir. Kayıt, can hesabı, ödül veya karakter gelişimi içermez. Model ve talim kontrolleri normal web derlemesine ve taşınabilir sürüme girmez.
+Talimde `arena/cassius.glb` hazır gelir. Kayıt, can hesabı, ödül veya karakter gelişimi içermez. Talim kontrolleri yalnız bu sayfada bulunur. Ana oyun aynı gövdeyi kendi ekipmanları ve dövüş kurallarıyla kullanır.
 
-Modeli yeniden üretmek için Python ve Blender 5.3 gerekir. Proje kökünde `python tools/build_gladiator.py --blender "C:\Program Files (x86)\Steam\steamapps\common\Blender\blender.exe"` çalıştırın. Blender PATH içindeyse `--blender` seçeneğini atlayın. Betik [iki kaynak paketi](ASSETS.md) indirir, doğrular ve geçici Blender profiliyle GLB'yi yeniden yazar. Tekrar indirmemek için `--cache` ile ayrı bir dizin belirtin. Bu dizinde `exact.zip` ve `ual.zip` önceden varsa çevrimdışı çalışır. Ardından `node --test tests/prototype.test.mjs` ile bütçeyi, bağlantıları, ayakları ve kılıç temasını doğrulayın.
+İki modeli yeniden üretmek için Python ve Blender 5.3 gerekir. Proje kökünde `python tools/build_gladiator.py --blender "C:\Program Files (x86)\Steam\steamapps\common\Blender\blender.exe"` çalıştırın. Blender PATH içindeyse `--blender` seçeneğini atlayın. Betik [iki kaynak paketi](ASSETS.md) indirir, doğrular ve geçici Blender profiliyle iki GLB'yi yeniden yazar. Yalnız bir gövde için `--body cassius` veya `--body valeria` kullanın. Tekrar indirmemek için `--cache` ile ayrı bir dizin belirtin. Bu dizinde `exact.zip` ve `ual.zip` önceden varsa çevrimdışı çalışır. Ardından `node --test tests/prototype.test.mjs` ile bütçeyi, bağlantıları, ayakları ve kılıç temasını doğrulayın.
 
 ## Test ve dağıtım
 
@@ -69,19 +69,9 @@ npm run preview
 
 ## Dükkânlar
 
-[Altı sahneyi birlikte izle](arena/dukkanlar.mp4). Taverna, berber, hamam, talim alanı, demirci ve zırhçıda üç saniyelik girişler gerçek zamanlı oynar. Karakterler ve araçlar üç boyutlu, mekânların arka planları çizimdir. Dairesel okla hareketi tekrarlayabilirsiniz. Az hareket modunda tek poz çizilir. WebGL 2 kapalıysa oyun aynı sahnelerin kayıtlı karelerini gösterir.
+Taverna içine girilen bir oda. Zemine tıklayınca gladyatör yürür, müşteriler ve Livia ile konuşulur. Müşteriler kararları hatırlar.
 
-### İsteğe bağlı kişisel video
-
-Daha önce kaydettiğiniz klip o dükkânda önceliklidir. **İlk sahneye dön** kaydettiğiniz klibi siler ve yerleşik sahneyi açar. Rufus’un özgün çizimi `src/art/rufus.png` dosyasındadır.
-
-1. Zırhçıya girin ve **Sahneyi düzenle** bölümünü açın. **Görseli indir** ile başlangıç karesini alın. **Komutu kopyala** ile sahne yönergesini kopyalayın.
-2. [Google Flow](https://labs.google/fx/tools/flow) veya tercih ettiğiniz bir üretim aracında yatay görüntüyü ilk kare olarak verin. Komutu yapıştırın. Çekicin ağırlığını, örse temas anını ve elin çekici kavrayışını kontrol edin.
-3. MP4 (H.264) veya WebM olarak kaydedin. Mümkünse 16:9 oranında, 720p veya 1080p ve 60 MB altında tutun.
-4. Oyundaki **Video seç** ile dosyayı açın. Üç saniyeden uzun videolarda kaydırıcıyla başlangıcı seçin. **Önizle** ve **Kaydet** düğmelerini kullanın.
-5. **İlk sahneye dön** yalnızca o dükkândaki kişisel klibi kaldırır. Altı mekân ayrı klip saklayabilir.
-
-Klipler sessiz oynatılır. Oyun video dosyasını bir sunucuya göndermez. Tarayıcıda IndexedDB kullanılır. Depolama kapalıysa oturumla sınırlı kullanım hakkında uyarı gösterilir. Oyun özgün videoyu ve başlangıç zamanını saklar. Dosya yeniden kodlanmaz. Yüklenen kişisel klip ZIP veya HTML çıktısına otomatik eklenmez.
+[Altı sahneyi birlikte izle](arena/dukkanlar.mp4). Taverna, berber, hamam, talim alanı, demirci ve zırhçıda üç saniyelik girişler gerçek zamanlı oynar. Karakterler ve araçlar üç boyutlu, mekânların arka planları çizimdir. Sahne yalnızca dükkân açıkken çalışır. Az hareket modunda tek poz çizilir. WebGL 2 kapalıysa oyun aynı sahnelerin kayıtlı karelerini gösterir.
 
 ## Kaynak haritası
 
@@ -92,12 +82,14 @@ Klipler sessiz oynatılır. Oyun video dosyasını bir sunucuya göndermez. Tara
 - `src/identity.ts`, `src/growth.ts` karakter oluşturma ve gelişim
 - `src/appearance.ts`, `src/arena/preview.js` gladyatörlerin vücut oranları, giyilebilir ekipman ve hareketli önizleme
 - `src/plaza.ts`, `src/city/` şehir, vatandaşlar ve rotalar
+- `src/gait.ts`, `src/arena/stride.js` oyuncunun yürüyüş kuralı ve iskelete uygulanması
 - `src/battle.ts`, `src/arena/` dövüş sahneleri, pozlar ve temas efektleri
 - `src/shops/` dükkânlardaki 3D karakterler, eşya modelleri, hareketler ve ışıklar
+- `src/tavern/` içinde yürünen taverna odası, müşteriler ve konuşmaları
 - `src/air.ts` ortak ışık, ateş ve bayrak çizimleri
 - `src/music/` özgün beste, enstrümanlar, çalma zamanlaması ve ses ayarları
 - `src/stories.ts`, `src/guild.ts` seçimler, meslekler ve mini oyunlar
-- `src/cinema.ts`, `src/clips.ts` sahne, video aralığı, yerel depolama
+- `src/cinema.ts` dükkân sahnesinin açılıp durması
 - `scripts/portable.mjs` dağıtım çıktısından bağımsız HTML üretimi
 
-`src/shops/action.js` içindeki `rooms` sırası iki sütunlu arka plan ve yedek kare atlaslarında aynıdır. `src/cinema.ts` özel klip yoksa `src/shops/stage.js` üzerinden sahneyi başlatır. Dükkân kapanınca sahnenin geometrileri, malzemeleri ve gölge haritası serbest bırakılır.
+`src/shops/action.js` içindeki `rooms` sırası iki sütunlu arka plan ve yedek kare atlaslarında aynıdır. `src/cinema.ts` dükkân açılınca `src/shops/stage.js` üzerinden sahneyi başlatır. Dükkân kapanınca sahnenin geometrileri, malzemeleri ve gölge haritası serbest bırakılır.

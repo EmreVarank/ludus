@@ -12,14 +12,6 @@ export function theater(id, host, quiet) {
     scene = new T.Scene();
   const camera = new T.PerspectiveCamera(24, 16 / 9, 0.1, 12);
   const smith = id === 'armor' || id === 'weapon';
-  const intro = () => {
-    start = performance.now();
-    last = 0;
-    cancelAnimationFrame(frame);
-    draw(start);
-    // The first frame can compile shaders. Count the entrance from the first visible pose.
-    start = last = performance.now();
-  };
   let start = performance.now(),
     last = 0;
   let lastShadow = -Infinity;
@@ -177,7 +169,9 @@ export function theater(id, host, quiet) {
       problem(e);
     }
   }
-  intro();
+  draw(start);
+  // The first frame can compile shaders. Count the entrance from the first visible pose.
+  start = last = performance.now();
   if (failed) return;
-  return { stop, replay: intro };
+  return { stop };
 }

@@ -1,9 +1,11 @@
 import type { Scene, TurnEffect } from '../model';
 import { s, seats } from '../rules';
 import { playerOutfit, rivalOutfit } from '../appearance';
+import { loaded } from './bodies.js';
 import { mount } from './scene.js';
 import { drills } from './motion';
-import { exchange, type Beat } from './exchange';
+import { exchange, type Beat, type Shot } from './exchange';
+import { tremor } from './impact.js';
 
 let stage: ReturnType<typeof mount>;
 let screen: HTMLCanvasElement;
@@ -19,7 +21,7 @@ function updateBars(state: Scene, b: Beat) {
   bar.querySelector('b')!.textContent = hp + ' / ' + max;
   bar.setAttribute('aria-label', 'Can ' + hp + ' / ' + max);
 }
-function accent(state: Scene, b: Beat, dt: number) {
+function accent(state: Scene, b: Beat, dt: number, top: number) {
   const { c, w, h, floor } = state;
   const x = w / 2 + (b.target ? 1 : -1) * Math.min(0.26 * w, 0.29 * h);
   const m = Math.min(w / 4.25, h / 3.95);
@@ -59,7 +61,7 @@ function accent(state: Scene, b: Beat, dt: number) {
   if (dt >= 0 && dt < 0.55) {
     c.globalAlpha = Math.min(1, (0.55 - dt) / 0.18);
     const amount = (b.critical ? 'Kritik  ' : '') + (b.amount ? (heal ? '+' : '−') + b.amount : 'Blok');
-    const ty = Math.max(state.tip.getBoundingClientRect().bottom + 25, floor - m * (1.95 + dt * 0.82));
+    const ty = Math.max(top + 25, floor - m * (1.95 + dt * 0.82));
     c.font = 'bold ' + Math.max(21, m * (b.critical ? 0.27 : 0.21)) + 'px Georgia';
     c.textAlign = 'center';
     c.lineWidth = 5;
@@ -71,27 +73,41 @@ function accent(state: Scene, b: Beat, dt: number) {
   }
   c.restore();
 }
+function ready(look: Parameters<typeof mount>[1] & {}, key: string, attach?: (canvas: HTMLCanvasElement) => void) {
+  if (!stage) {
+    const canvas = document.createElement('canvas');
+    canvas.className = 'combatants';
+    canvas.setAttribute('aria-hidden', 'true');
+    attach?.(canvas);
+    stage = mount(canvas, look);
+    screen = canvas;
+  } else if (key !== styleKey) stage.dress(look);
+  styleKey = key;
+}
+/** Build the coming fight while its card is open. A failure here is left to `startLive`. */
+export function warmLive(enemy: number) {
+  if (unavailable || active) return;
+  const look = [playerOutfit(s), rivalOutfit(enemy)],
+    key = JSON.stringify(look);
+  if (key === styleKey || !look.every(loaded)) return;
+  try {
+    ready(look, key);
+    stage.warm().catch(() => {});
+  } catch (error) {
+    console.warn('Arena önceden hazırlanamadı.', error);
+  }
+}
 export function startLive(state: Scene, finish: () => void) {
   active = undefined;
   if (unavailable) return false;
   const { el, c, calm } = state;
+  const arena = el.parentElement!;
   const look = [playerOutfit(s), rivalOutfit(state.enemy - 3)],
     key = JSON.stringify(look);
+  if (!look.every(loaded)) return false;
   try {
-    if (!stage) {
-      screen = document.createElement('canvas');
-      screen.className = 'combatants';
-      screen.setAttribute('aria-hidden', 'true');
-      el.before(screen);
-      stage = mount(screen, look);
-      styleKey = key;
-    } else {
-      el.before(stage.backdrop, screen);
-      if (key !== styleKey) {
-        stage.dress(look);
-        styleKey = key;
-      }
-    }
+    if (stage) el.before(stage.backdrop, screen);
+    ready(look, key, (canvas) => el.before(canvas));
     stage.resize();
   } catch (error) {
     console.warn('Arena 2D görünümde açıldı.', error);
@@ -105,17 +121,27 @@ export function startLive(state: Scene, finish: () => void) {
     cursor = 0,
     prev = 0,
     lastDraw = 0,
-    loser = -1;
+    loser = -1,
+    top = 0;
   const crowd = seats() / 100;
   const ob = new ResizeObserver(() => {
     if (el.isConnected) {
+      rattle();
       stage.resize();
       lastDraw = 0;
       if (calm) draw(0);
     }
   });
   ob.observe(el);
+  // The whole picture shakes together, so the feet never slide over the painted sand.
+  function rattle(shot?: Shot, time = 0) {
+    const { x, y, scale } = tremor(shot?.move ?? 'quick', time, { shot }, calm || !shot);
+    const size = Math.min(state.w, state.h);
+    const next = scale === 1 ? '' : `translate(${x * size}px, ${y * size}px) scale(${scale})`;
+    if (arena.style.transform !== next) arena.style.transform = next;
+  }
   function stop() {
+    rattle();
     ob.disconnect();
     state.ob?.disconnect();
   }
@@ -131,6 +157,8 @@ export function startLive(state: Scene, finish: () => void) {
     prev = performance.now();
   }
   function draw(now: number) {
+    // Measure the layout at rest. Reading it during a shake would lay the page out twice a frame.
+    if (!arena.style.transform) top = state.tip.getBoundingClientRect().bottom;
     const shot = seq?.shots.find((a) => elapsed < a.start + a.length) ?? seq?.shots.at(-1);
     const move = shot?.move ?? 'quick';
     const time = shot ? Math.min(1, (elapsed - shot.start) / shot.length) * drills[move].duration : 0;
@@ -139,25 +167,29 @@ export function startLive(state: Scene, finish: () => void) {
       // On short phones the second row of actions pushes both feet above the painted sand.
       el.parentElement!.style.setProperty('--arena-height', Math.max(1, (1.068 - floor) / 0.326) * 100 + '%');
     }
-    const crown = Math.min(floor - 0.28, state.tip.getBoundingClientRect().bottom / state.h - 0.025);
+    const crown = Math.min(floor - 0.28, top / state.h - 0.025);
     const since = elapsed - (seq?.beats.at(-1)?.at ?? 0);
     stage.paint(move, time, now / 1000, 0, calm, {
+      ...shot,
       floor,
       crown,
       occupancy: crowd,
       exposed: shot?.exposed,
       flip: shot?.flip,
       action: shot?.action,
-      critical: shot?.beats.some((b) => b.critical && Math.abs(elapsed - b.at) < 0.32),
+      strike: shot?.strike,
+      guard: shot?.guard,
+      shot,
       loser,
-      fall: loser < 0 ? 0 : Math.sin((Math.min(1, Math.max(0, (since - 0.08) / 0.49)) * Math.PI) / 2) ** 2,
+      fall: loser < 0 ? 0 : Math.min(1, Math.max(0, since / 1.35)),
     });
     c.clearRect(0, 0, state.w, state.h);
     if (seq)
       for (const beat of seq.beats) {
         const dt = elapsed - beat.at;
-        if (dt >= -0.42 && dt <= 0.55) accent(state, beat, dt);
+        if (dt >= -0.42 && dt <= 0.55) accent(state, beat, dt, top);
       }
+    rattle(shot, time);
   }
   function loop(now: number) {
     if (!el.isConnected || active?.scene !== state) {
@@ -173,7 +205,7 @@ export function startLive(state: Scene, finish: () => void) {
         updateBars(state, beat);
         cursor++;
       }
-      if (elapsed >= seq.duration + (loser < 0 ? 0 : 0.47)) {
+      if (elapsed >= Math.max(seq.duration, loser < 0 ? 0 : seq.beats.at(-1)!.at + 1.48)) {
         stop();
         active = undefined;
         finish();

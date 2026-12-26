@@ -32,10 +32,23 @@ import { encounter, square, decide } from './stories';
 import { venues, pending, reputation, sheet, tabs, paperDoll, storefront, crowdArt, assign } from './growth';
 import { offer, desk, guild, grade, displayDesk, pay, wages, playShift, jobAct } from './guild';
 import { presentScene } from './cinema';
+import { mealPrice } from './tavern/patrons';
+import {
+  answerGuest,
+  enterTavern,
+  guestPanel,
+  inTavern,
+  leaveTavern,
+  liviaLine,
+  refreshTavern,
+  approach,
+} from './tavern/visit';
 import { startBattle, playTurn } from './battle';
+import { warmLive } from './arena/live';
 import { bindMusic, musicRow, musicScene, startMusic, toggleMusic } from './music/player';
 import { playerOutfit, rivalOutfit } from './appearance';
-import { preview } from './arena/preview.js';
+import { prepareBodies } from './arena/bodies.js';
+import { afterPortraits, preview } from './arena/preview.js';
 import './game.css';
 import { savePanelOpen, transfer, warnSave } from './save-panel';
 import './identity.css';
@@ -53,6 +66,7 @@ const $ = <K extends string>(id: K) =>
 const notice = $('notice');
 let armorTab = 1;
 function clearTravel() {
+  leaveTavern();
   active = '';
   stopTrip();
 }
@@ -182,8 +196,10 @@ const badge = (i: number | 'moon', text: string | number, act: string, t: string
   text +
   '</button>';
 function town() {
+  // Inside the tavern, only the signs over the room change.
+  if (inTavern()) return refreshTavern();
   musicScene(isNight() ? 'night' : 'city');
-  world.className = 'town' + (isNight() ? ' night' : '') + (s.calm ? ' calm' : '');
+  world.className = 'town' + (isNight() ? ' night' : period() === 'İkindi' ? ' evening' : '') + (s.calm ? ' calm' : '');
   world.innerHTML =
     '<div class="map"><canvas aria-hidden="true" id="life"></canvas>' +
     places
@@ -254,10 +270,11 @@ function message(m: string) {
 }
 function openPanel(id: string, keep = false) {
   stopTrip();
+  // The tavern is a room to walk in. Without WebGL 2 its counter opens as a panel.
+  if (id === 'tavern' && enterTavern()) return;
   const scroll = keep ? panel.querySelector('article')?.scrollTop || 0 : 0;
   const returning = id === active;
   const lastFilm = returning && venues[id] ? panel.querySelector<HTMLElement>('.director') : null;
-  const playing = lastFilm?.querySelector('video')?.paused === false;
   if (id === 'hero' && !returning) pending.fill(0);
   active = id;
   let head = '',
@@ -281,16 +298,13 @@ function openPanel(id: string, keep = false) {
     '/' +
     maxHp() +
     '</span></aside>';
-  const friendRows = friends
-    .map((p, i) =>
-      row(
-        mug(i),
-        p.name + ' ' + hearts(i),
-        s.bonds[i] === 3 ? p.bonus : p.job,
-        btn(s.bonds[i] === 3 ? 'Dostum' : 'Konuş', 'talk:' + i),
-      ),
-    )
-    .join('');
+  const friendRow = (p: (typeof friends)[number], i: number) =>
+    row(
+      mug(i),
+      p.name + ' ' + hearts(i),
+      s.bonds[i] === 3 ? p.bonus : p.job,
+      btn(s.bonds[i] === 3 ? 'Dostum' : 'Konuş', 'talk:' + i),
+    );
   panel.className = ['jobs', 'desk', 'pay', 'armor', 'weapon', 'bag'].includes(id) ? 'wide ' + id : '';
   switch (id) {
     case 'square':
@@ -511,25 +525,40 @@ function openPanel(id: string, keep = false) {
         btn('Uyu ve yeni güne başla', 'rest', false, 'primary') +
         (!isNight() ? btn('Geceye geç · enerji harcamaz', 'night', false, 'quiet') : '');
       break;
+    case 'guest': {
+      const talk = guestPanel();
+      panel.className = 'speech';
+      head = talk.head;
+      lead = talk.lead;
+      logo = 10;
+      html = talk.html + (s.energy ? '' : restHint());
+      break;
+    }
+    case 'livia':
     case 'tavern':
     case 'social':
-      const tav = id === 'tavern';
-      head = tav ? 'Taverna' : 'Dostlar';
+      const tav = id !== 'social',
+        room = id === 'livia';
+      head = room ? 'Livia' : tav ? 'Taverna' : 'Dostlar';
       logo = tav ? 5 : 10;
       lead = tav ? 'Kızıl Amfora' : 'Kentteki bağların';
+      if (room) panel.className = 'speech counter';
       html =
+        (room ? '<p class="quote">“' + liviaLine() + '”</p>' : '') +
         (tav
           ? row(
               item(11),
               'Savaşçı sofrası',
               'Bir dövüş boyunca +3 saldırı.',
-              btn(s.meal ? 'Toksun' : coins(10), 'eat', s.meal || s.gold < 10),
+              btn(s.meal ? 'Toksun' : coins(mealPrice()), 'eat', s.meal || s.gold < mealPrice()),
             )
           : '') +
-        friendRows +
+        (room ? friendRow(friends[0], 0) : friends.map(friendRow).join('')) +
         (tav ? offer(1) : '') +
-        '<p>Her gün kişi başına bir sohbet edebilirsin. Üç kalpte kalıcı dostluk avantajı açılır.</p>' +
-        (!tav ? btn('Tavernaya git', 'tavern') : '') +
+        (room
+          ? ''
+          : '<p>Her gün kişi başına bir sohbet edebilirsin. Üç kalpte kalıcı dostluk avantajı açılır.</p>') +
+        (!tav ? btn(inTavern() ? 'Salona dön' : 'Tavernaya git', 'tavern') : '') +
         restHint();
       break;
     case 'talk': {
@@ -559,7 +588,7 @@ function openPanel(id: string, keep = false) {
         ' · ' +
         p.bonus +
         '</p><footer>' +
-        btn('Taverna', 'tavern', false, 'quiet') +
+        (inTavern() && !i ? btn('Geri', 'livia', false, 'quiet') : btn('Taverna', 'tavern', false, 'quiet')) +
         ((today && !done) || low() ? btn('Günü bitir', 'sleep') : '') +
         '</footer>';
       break;
@@ -667,6 +696,8 @@ function openPanel(id: string, keep = false) {
     panel.querySelectorAll('.ladder .rival-view').forEach((host, i) => {
       preview(host, rivalOutfit(i), 'mini');
     });
+    // Build the fight while the card is read, so entering the arena does not stall.
+    afterPortraits(() => panel.open && panel.querySelector('.duelintro') && warmLive(r.i));
   }
   if (id === 'barber')
     panel.querySelectorAll('.hair-view').forEach((el, hair) => {
@@ -674,7 +705,7 @@ function openPanel(id: string, keep = false) {
       view.gear[2] = 0;
       preview(el, view, 'icon');
     });
-  if (venues[id]) presentScene(id, panel, lastFilm, playing, s.calm, message);
+  if (venues[id]) presentScene(id, panel, lastFilm, s.calm);
   panel.querySelector('article').scrollTop = scroll;
   panel.append($('notice') || notice);
   if (id === 'desk') playShift();
@@ -699,6 +730,7 @@ function close() {
   town();
 }
 function arena() {
+  leaveTavern();
   musicScene('arena');
   const f = s.fight,
     r = rival();
@@ -841,6 +873,13 @@ function act(input: string) {
   let msg = '',
     to = active;
   switch (a) {
+    case 'approach':
+      return approach(i);
+    case 'answer':
+      return answerGuest(i);
+    case 'leave':
+      leaveTavern();
+      return town();
     case 'event':
       return decide(i);
     case 'night':
@@ -855,6 +894,7 @@ function act(input: string) {
       save();
       return render();
     case 'rest':
+      leaveTavern();
       s.day++;
       s.late = false;
       s.hp = maxHp();
@@ -879,7 +919,8 @@ function act(input: string) {
       msg = 'Merhem kullandın.';
       break;
     case 'eat':
-      s.gold -= 10;
+      if (s.meal || s.gold < mealPrice()) return;
+      s.gold -= mealPrice();
       s.meal = true;
       msg = 'Sonraki dövüşte +3 saldırı';
       break;
@@ -990,16 +1031,20 @@ document.addEventListener('keydown', (e) => {
     return;
   }
   if (s.fight && /^[1-5]$/.test(e.key) && !e.repeat) act('move:' + (Number(e.key) - 1));
-  if (e.key === 'Escape' && !panel.open && !trip && !s.fight && !s.result) {
+  if (e.key === 'Escape' && !panel.open && trip === null && !s.fight && !s.result) {
     e.preventDefault();
     openPanel('settings');
   }
 });
 onSaveFailure(warnSave);
-render();
-warnSave();
+prepareBodies().catch(error => console.warn('2D çizime geçildi.', error)).finally(() => {
+  render();
+  warnSave();
+});
 
 export {
+  row,
+  badge,
   message,
   icon,
   fig,

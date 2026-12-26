@@ -15,6 +15,10 @@ export type Shot = {
   flip: boolean;
   exposed: boolean;
   action?: 'salve' | 'moon' | 'brace';
+  /** Kind of the incoming blow. Salve, moon and brace shots have none. */
+  strike?: 'quick' | 'heavy' | 'pierce';
+  /** What the defender's guard did. In a moon shot `missed` means the magic passed the guard. */
+  guard: 'none' | 'held' | 'broken' | 'missed';
   beats: Beat[];
 };
 
@@ -22,14 +26,20 @@ export type Shot = {
 export function exchange(index: number, plan: string, fx: TurnEffect, won: boolean) {
   const shots: Shot[] = [];
   let duration = 0;
-  function append(move: Drill, length: number, flip = false, exposed = false, action?: Shot['action']) {
-    const shot: Shot = { move, start: duration, length, flip, exposed, action, beats: [] };
-    shots.push(shot);
-    duration += length;
-    return shot;
+  function append(shot: Omit<Shot, 'start' | 'beats'>) {
+    const added: Shot = { ...shot, start: duration, beats: [] };
+    shots.push(added);
+    duration += added.length;
+    return added;
   }
-  function strike(move: Drill, flip: boolean, guard: boolean) {
-    const shot = append(move, move === 'heavy' ? 1.37 : move === 'quick' ? 0.94 : 1.87, flip, !guard);
+  function gesture(action: NonNullable<Shot['action']>, length: number, guard: Shot['guard']) {
+    return append({ move: 'quick', length, flip: false, exposed: false, action, guard });
+  }
+  // Only a held guard stops the blow. A broken or mistimed one leaves the defender exposed.
+  function strike(move: Drill, kind: Shot['strike'], flip: boolean, guard: Shot['guard']) {
+    const held = guard === 'held';
+    const length = move === 'heavy' ? 1.37 : move === 'quick' ? 0.94 : 1.87;
+    const shot = append({ move, length, flip, exposed: !held, strike: kind, guard });
     const seq = drills[move];
     for (const e of seq.strikes) {
       const target = (e.side === Number(flip) ? 1 : 0) as 0 | 1;
@@ -38,25 +48,30 @@ export function exchange(index: number, plan: string, fx: TurnEffect, won: boole
         target,
         amount: target ? fx.hit : fx.damage,
         critical: !!target && fx.critical,
-        type: guard && e.kind !== 'riposte' ? 'block' : 'blade',
+        type: held && e.kind !== 'riposte' ? 'block' : 'blade',
       });
     }
   }
+  const guarding = plan === 'g';
   const enemy = plan === 'h' ? 'heavy' : 'quick';
+  const blow = plan === 'p' ? 'pierce' : enemy;
   if (index === 2) {
-    if (plan === 'g') append('quick', 0.57, false, false, 'brace');
-    else if (fx.hit) strike('parry', false, true);
-    else strike(enemy, true, true);
+    if (guarding) gesture('brace', 0.57, 'held');
+    else if (fx.hit) strike('parry', blow, false, 'held');
+    else strike(enemy, blow, true, 'missed');
   } else {
-    if (index === 3 || index === 4) {
-      const moon = index === 4;
-      const shot = append('quick', moon ? 1.04 : 0.68, false, false, moon ? 'moon' : 'salve');
+    if (index === 3) {
+      const shot = gesture('salve', 0.68, guarding ? 'held' : 'none');
       if (fx.healed)
         shot.beats.push({ at: 0.24, target: 0, amount: fx.healed, type: 'heal', critical: false });
-      if (moon)
-        shot.beats.push({ at: 0.64, target: 1, amount: fx.hit, type: 'magic', critical: fx.critical });
-    } else strike(index === 1 ? 'heavy' : 'quick', false, plan === 'g');
-    if (plan !== 'g' && !won) strike(enemy, true, false);
+    } else if (index === 4) {
+      const shot = gesture('moon', 1.04, guarding ? 'missed' : 'none');
+      if (fx.healed)
+        shot.beats.push({ at: 0.24, target: 0, amount: fx.healed, type: 'heal', critical: false });
+      shot.beats.push({ at: 0.64, target: 1, amount: fx.hit, type: 'magic', critical: fx.critical });
+    } else if (index === 1) strike('heavy', 'heavy', false, guarding ? 'broken' : 'none');
+    else strike('quick', 'quick', false, guarding ? 'held' : 'none');
+    if (!guarding && !won) strike(enemy, blow, true, 'none');
   }
   return { shots, duration, beats: shots.flatMap((s) => s.beats) };
 }

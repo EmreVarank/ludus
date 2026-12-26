@@ -5,8 +5,6 @@ import { carve } from '../src/shops/form.js';
 import { keeper } from '../src/shops/keeper.js';
 import { bench } from '../src/shops/bench.js';
 import { action, contact, rooms } from '../src/shops/action.js';
-import { fighter } from '../src/arena/fighter.js';
-import { drills, sample, spacing } from '../src/arena/motion.ts';
 
 test('Dükkân malzemesi Three.js yüzeyine doku ve kenar ışığını uygular', () => {
   const part = carve(new Scene(), ({ oval }) => oval('#aaaaaa', [0, 0, 0], [1, 1, 1]));
@@ -49,22 +47,4 @@ test('Çekiç yüzeyi kızgın levhaya değdiğinde ışık en yüksek düzeye �
   assert.equal(action('armor', contact - 0.01).heat, 0);
   assert.equal(p.heat, 1);
   assert.ok(action('armor', contact + 0.7).heat < 0.05);
-});
-
-test('Düelloda hamle kolu uzatmaz, arka bacak gövdenin ağırlığını taşır', () => {
-  for (const build of [0.9, 1.16]) {
-    const pose = fighter(new Scene(), 0, spacing, { build });
-    for (const name of Object.keys(drills))
-      for (const exposed of [false, true])
-        for (let t = 0; t <= drills[name].duration; t += 1 / 40)
-          for (const side of [0, 1]) {
-            pose(sample(name, t, side, t, exposed), t);
-            for (const part of [...pose.arms, ...pose.legs]) {
-              assert.ok(
-                part.upper.scale.y <= 1.015 && part.lower.scale.y <= 1.015,
-                name + ' ' + t + ' ' + part.upper.scale.y,
-              );
-            }
-          }
-  }
 });

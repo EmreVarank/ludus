@@ -2,7 +2,8 @@
   box-sizing: border-box;
 }
 :root {
-  --townArt: url(./art/town.webp);
+  --townArt: url(./art/city-morning.webp);
+  --eveningArt: url(./art/city-afternoon.webp);
 }
 :root {
   color-scheme: dark;
@@ -70,7 +71,6 @@ main {
   inset: 0;
   background: center/100% 100% no-repeat var(--townArt);
 }
-.map:before,
 .fight:before {
   content: '';
   position: absolute;
@@ -1372,7 +1372,6 @@ input {
   height:100%;
   pointer-events:none;
 }
-.night .residents {filter:brightness(.82) saturate(.83)}
 .night.town .square span {
   background:linear-gradient(#ffeda8,#db8421);
   box-shadow:0 0 17px #ffac31;
@@ -2010,16 +2009,13 @@ dialog.wide {
 /* Streets at night */
 :root {
   --arenaArt: url(./art/arena.webp);
-  --nightArt: url(./art/night.webp);
+  --nightArt: url(./art/city-night.webp);
+}
+.evening .map {
+  background-image: var(--eveningArt);
 }
 .night .map {
   background-image: var(--nightArt);
-}
-.night .map:before {
-  background: linear-gradient(#05041644, transparent 13%, transparent 78%, #05031566);
-}
-.night .map:after {
-  display: none;
 }
 .night .place span {
   background: linear-gradient(#413130, #1a151d);
@@ -2069,31 +2065,6 @@ dialog.character {
   position: relative;
   background: #27130b;
   overflow: hidden;
-}
-.cinema video {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-.cinema button {
-  display: grid;
-  place-items: center;
-  width: 34px;
-  height: 34px;
-  position: absolute;
-  bottom: 9px;
-  right: 9px;
-  background: #281409b8;
-  color: #ffdda0;
-  border: 1px solid #ffd68b99;
-  border-radius: 50%;
-  cursor: pointer;
-}
-.cinema button:hover,
-.cinema button:focus-visible {
-  background: #612509;
-  color: white;
 }
 .combatants {
   position:absolute;
@@ -2592,3 +2563,5 @@ dialog.character {
   .fight:has(.combatants) .tip { top: 12%; }
 }
 .fight:has(.combatants) { isolation: isolate; }
+/* Clip the shaking picture, or phones widen the page for its zoomed edges. */
+body:has(> .fight) { position: relative; }

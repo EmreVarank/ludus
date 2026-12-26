@@ -15,7 +15,14 @@
 
 Bu sonuçlar sınırsız ek gelir, yüksek ligler veya daha uzun döngüler için garanti vermez.
 
-**26 Aralık 2026 · Aşama 3** — Tek gövdeli MPFB2 prototipi ve altı hareket yalnızca `/arena/` içinde incelenebilir. Ana oyun, kayıtlar ve taşınabilir sürüm mevcut modeli kullanıyor. Aşama 4 için görsel onay bekleniyor. Gerçek can değişimiyle temas eşleşmesi ana oyunda doğrulanacak.
+**26 Aralık 2026 · Aşama 3** — Tek gövdeli MPFB2 prototipi ve altı hareket `/arena/` içinde incelendi. Emre ana oyuna geçişi onayladı.
+
+**26 Aralık 2026 · Aşama 4** — Oluşturucu, profil, çanta, şehir ve ana arena Cassius ve Valeria gövdelerine geçti. Yüz yakın planı, boy ve yapı, ten, saç, sakal ve altı ekipman yuvası ortak. Şehir yürüyüşü ve sergileme duruşuyla sekiz hareket var. Hedefin boyuna göre omurga ve el dönüşleri temas anında ayarlanıyor. Kılıç izi doğrudan eldeki silahtan geliyor. Kalkan yoksa karşı bıçak hedefleniyor.
+
+- Her GLB yaklaşık 2,25 MB. 1024 × 1024 doku, temel donanımla 21.651 üçgen. Çevrimdışı HTML yaklaşık 14,35 MB'tan 20,46 MB'a çıktı. Vite ana JavaScript paketi için boyut uyarısı veriyor.
+- 50 test geçti. Çevrimdışı Chrome'da oluşturma, şehir, çanta, arena, tur sonrası yeniden yükleme ve WebGL 2 kapalıyken 2D dövüş kontrol edildi. Eski ölçümler ve ekran görüntüleri aşağıda tarihsel kayıt olarak tutuluyor.
+- Saç ve yüz güncellemesiyle 54 test geçti. Portrede göz kırpma, kısa bakışlar ve asimetrik gülümseme var. Dövüş ifadeleri oynatılan harekete bağlı. Saç baş kemiğini izliyor, bağımsız saç fiziği yok.
+- Aşama 5 için onay bekleniyor.
 
 ## 1. Bugün çalışan oyun
 
@@ -29,7 +36,7 @@ Bu sonuçlar sınırsız ek gelir, yüksek ligler veya daha uzun döngüler içi
 | Meydan | 12 ana olay, 4 devam olayı. Günlükte 3 ödüllü görev ve son 40 kayıt | Ana sıra sabit. Tek `follow` alanı yalnızca tam ertesi gün eşleşiyor |
 | Meslekler | Demircide zamanlama, hancıda sipariş, şifacıda ölçü. Üç vardiyada bir terfi, 4 rütbe. Okçuluk ayrı talim | Az hareket açıkken iki zamanlama oyunu merkezde sabitleniyor |
 | Şehir | Sabah, ikindi, gece. Enerji ve elle geceye geçme etkili. Şöhrete göre gündüz 7–11, gece 3–5 yaya, ayrıca nöbetçiler, sohbet edenler ve olay kişisi | Rotalar belirli. Vatandaşların kalıcı kişisel hafızası yok |
-| Kayıt ve video | Doğrulamalı otomatik kayıt, bozuk verinin ayrı kopyası, JSON içe ve dışa aktarma, eski kayıt dönüşümü, süren dövüş ve vardiya. Altı mekâna ayrı klip atanabiliyor | Kişisel videolar yerel. Altı sahne Three.js ile çalışıyor. WebGL 2 kapalıysa sabit kare gösteriliyor. Oyun içi ses efektleri yok |
+| Kayıt ve video | Doğrulamalı otomatik kayıt, bozuk verinin ayrı kopyası, JSON içe ve dışa aktarma, eski kayıt dönüşümü, süren dövüş ve vardiya. Kişisel klip özelliği 26 Aralık 2026'da kaldırıldı | Altı sahne Three.js ile çalışıyor. WebGL 2 kapalıysa sabit kare gösteriliyor. Oyun içi ses efektleri yok |
 
 ### Sekiz özelliğin gerçek etkisi
 
@@ -102,6 +109,7 @@ Kaynak kapsamı `README.md`, giriş ve yapılandırma, `src/` altındaki 12 Type
 
 ### P1 · Dükkânlar
 
+- [x] **26 Aralık 2026.** Taverna içine girilen bir oda oldu. On müşteri rastgele oturaklarda oturur, iş ve seçim sunar, kararı hatırlar. Livia'nın sofra fiyatı bazı kararlara göre değişir. Diğer dükkânların odaları Emre'nin onayını bekliyor.
 - [x] **25 Aralık 2026.** Emre altı işletmenin sahnelerini beraber yenilemeyi istedi. [Üç saniyelik sahneler](arena/dukkanlar.mp4) aynı anda izlenebilir. Livia kupa, Milo makas, Flora su kabı, Titus kalkan, Bruno kılıç ve Rufus çekiç kullanıyor. Temas ışığı, gölgeler ve buhar sahnenin zamanına bağlı.
 - [x] Özgün modeller Three.js ile üretildi. Tezgâhın arkasındaki mimari çizim. Eski beş MP4 kaynakta duruyor, derleme bunları içermiyor. Çevrimdışı çıktı 17,73 MB'tan 14,30 MB'a düştü.
 - [x] Özel video yükleme, 0,15–3,15 sn aralığını sayfa yenilendikten sonra geri alma, varsayılan sahneye dönme, mobil az hareket ve WebGL kapalıyken sabit kare Chrome'da sınandı.
@@ -125,15 +133,17 @@ Kaynak kapsamı `README.md`, giriş ve yapılandırma, `src/` altındaki 12 Type
 - [x] **25 Aralık 2026.** Altı yuvanın modelleri ve gladyatörün görünümü çantada, profilde, şehirde ve arenada aynı kaynaktan okunuyor. Çanta ve profilde sürükleyerek döndürme, nefes, bakış, kılıç inceleme ve ağırlık aktarımı var. Güç, canlılık ve çeviklik vücut oranlarını veya duruşu değiştiriyor.
 - [x] **25 Aralık 2026.** Göğüs kayışları gövde kesitine göre dış yüzeye yerleştiriliyor. Zırhsız ve hafif zırhlı oyuncu/rakip modellerinde kayışların altına keten tunik ekleniyor; ağır göğüs zırhları korunuyor.
 - [x] Altı rakibe ayrı donanım ve vücut oranları verildi. Hamle bilgisi ve karşı hamle ipucu kaldırıldı. Eylem tuşları temel değerleri gösteriyor. Eski devam kayıtlarındaki hamleler gizli kalıyor.
+- [x] **26 Aralık 2026.** Başlangıç kıyafeti gövde yüzeyinden türetiliyor ve iskelete bağlı. Yüzde boyalı göz yerine göz küreleri var, kaş ve dudak boyası modele hizalandı. Emre'nin görsel onayı bekleniyor. Saç, seçilen yüzün kafatasından ölçülerek kurulan tutamlardan oluşuyor. Miğfer ve ağır zırhlar henüz eski yöntemde.
 - [ ] WebGL 2 olmayan cihazlardaki eski çizimler için ayrıntılı görünüm desteğini genişlet.
 
 ### P1 · Şehir, mobil ve performans
 
+- [x] **26 Aralık 2026.** Oyuncu yürüyüşü tavernada ve şehirde yenilendi: ivmeli kalkış ve duruş, adımla dönüş, yerinde kalan ayaklar, doğru yönde dönen kalça ve omuz. Kare süresi Emre'nin bilgisayarında ölçülmedi.
 - [x] Meydan durağı başlangıçtan ayrıldı. 3D vatandaşlara kıyafetler, sepet, testi, konuşma hareketleri ve iki yönlü yürüyüş eklendi. Oyuncu yaklaşınca güvercinler havalanır. Gece nüfus azalır. Şöhret arttıkça daha çok yaya gelir.
 - [x] Dikey haritada çizim katmanları beraber genişletildi. Gece ünlemi aydınlatıldı. Kısa ekranda arena tabanı ayaklara göre ayarlandı. Chrome'da 320×568, 360×650, 390×844, 844×390, 1366×768 ve 1920×944 görünüm örnekleri ve sekiz şehir durağı denendi.
 - [x] Önizlemede aynı 3,5 saniyelik yöntemle 1366×768 çözünürlükte gündüz/gece yaklaşık 70 çizim/sn, p95 15/17,8 ms. Arena beklemede yaklaşık 29 çizim/sn, p95 35,2 ms. Bunlar Canvas temizleme sıklıkları. Hamleler sırasında bekleme sınırı kalkar. Fiziksel telefonda ölçüm yapılmadı.
 - [ ] Three.js ile ana JS 70 KB'dan 701 KB'a çıktı (gzip 201 KB). Vite 500 KB uyarısı veriyor. Web için parçalı yüklemeyi değerlendir. Çevrimdışı betik tek JS bekliyor. Taşınabilir HTML 17,73 MB. Dikey şehirde genişletilmiş kadrajın kalan oran bozulmasını da incele.
-- [ ] Önce sürekli kare kayıtları al. Görünmeyen sahneyi durdur, tuvali koru, atlasları ihtiyaç anına yaklaştır. Özgün Rufus PNG indirmesini koruyarak daha küçük ekran kopyasını karşılaştır. İlk ekran görsel yükü için önerilen hedef 2,5 MB altı.
+- [ ] Önce sürekli kare kayıtları al. Görünmeyen sahneyi durdur, tuvali koru, atlasları ihtiyaç anına yaklaştır. İlk ekran görsel yükü için önerilen hedef 2,5 MB altı.
 - [ ] Aynı cihazda 60 ve 144 Hz, en az 30 saniye ve üç tekrarla ölç. Hedef normal masaüstünde yaklaşık 60 çizim/sn, p95 aralığı 20 ms altında. 20 dükkân ve arena geçişinden sonra ayrılmış tuval, video ve bellek birikimini incele. Fiziksel telefonda ayrıca ölç.
 
 ### P2 · Oyuncuyu hatırlayan şehir

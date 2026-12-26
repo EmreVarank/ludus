@@ -1,11 +1,50 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { Color, Raycaster, Scene, Vector3 } from 'three';
 import { s, begin, options, resetSave, resolveTurn, gear, foes, newGame } from '../src/rules.ts';
 import { playerOutfit, rivalOutfit, normalizeFeatures } from '../src/appearance.ts';
-import { fighter } from '../src/arena/fighter.js';
-import { projectToShell } from '../src/arena/forge.js';
-import { sample, blade, gripHeight } from '../src/arena/motion.ts';
+import { model, bodies } from './glb-fixture.mjs';
+import { ink } from '../src/arena/athlete.js';
+
+test('İki gövdede ekipman konturu korunur, kumaş boyası ayrı renklendirilen parçalara taşmaz', () => {
+  const base = '#include <color_fragment>\n#include <opaque_fragment>';
+  const reference = { fragmentShader: '#include <opaque_fragment>' };
+  ink(reference);
+  const contour = reference.fragmentShader;
+  for (const look of [0, 1]) {
+    for (const gear of [
+      [0, 0, 0, 0, 0, 0],
+      [2, 2, 3, 1, 1, 1],
+      [2, 3, 2, 1, 1, 1],
+    ]) {
+      const actor = model(playerOutfit({ ...newGame(), look, gear }));
+      try {
+        const missing = [];
+        const originals = new Set(actor.materials.values());
+        let fabrics = 0,
+          recolored = 0;
+        actor.root.traverseVisible((mesh) => {
+          if (!mesh.isMesh || !['Leather', 'Bronze', 'Steel', 'Vermilion'].includes(mesh.material.name))
+            return;
+          const shader = { fragmentShader: base };
+          mesh.material.onBeforeCompile(shader);
+          if (!originals.has(mesh.material)) {
+            recolored++;
+            assert.ok(shader.fragmentShader.includes('#include <color_fragment>'), mesh.name);
+          } else if (mesh.material.name === 'Vermilion') {
+            fabrics++;
+            assert.match(shader.fragmentShader, /vColor\.rrr/, mesh.name);
+          }
+          if (!shader.fragmentShader.endsWith(contour)) missing.push(mesh.name);
+        });
+        assert.ok(fabrics > 0);
+        if (gear[1]) assert.ok(recolored > 0);
+        assert.deepEqual(missing, []);
+      } finally {
+        actor.release();
+      }
+    }
+  }
+});
 
 test('Titus odak verir, yeni dövüşte önceden görülebilen hamle yoktur', () => {
   resetSave();
@@ -48,37 +87,6 @@ test('Görünüm seçimi ve gelişim puanları modelde birleşir', () => {
   after.gear[2] = 1;
   assert.equal(hero.gear[2], 0);
 });
-test('Giysi kayışları gövdenin ön ve arka yüzeyine dışarıdan oturur', () => {
-  const rows = [
-    [0.1, 0.1, 0.2],
-    [0.5, 0.2, 0.4],
-  ];
-  const surface = 0.15 * Math.sqrt(1 - (0.2 / 0.3) ** 2);
-  const front = projectToShell([0.01, 0.3, 0.2], rows, 0.036);
-  const back = projectToShell([-0.01, 0.3, 0.2], rows, 0.036);
-  assert.ok(front[0] >= surface + 0.035);
-  assert.ok(back[0] <= -surface - 0.035);
-});
-test('Zırhsız ve hafif zırhlı gladyatörler kayışların altında tunik giyer', () => {
-  const styles = [playerOutfit(newGame()), ...foes.map((_, i) => rivalOutfit(i))].filter(
-    (style) => style.gear[1] < 2,
-  );
-  assert.ok(styles.length >= 3);
-  for (const style of styles) {
-    const chest = fighter(new Scene(), 0, 0, style).kit.chest,
-      cloth = new Color(style.dye),
-      colors = chest.geometry.attributes.color;
-    let vertices = 0;
-    for (let i = 0; i < colors.count; i++)
-      if (
-        Math.abs(colors.getX(i) - cloth.r) < 1e-4 &&
-        Math.abs(colors.getY(i) - cloth.g) < 1e-4 &&
-        Math.abs(colors.getZ(i) - cloth.b) < 1e-4
-      )
-        vertices++;
-    assert.ok(vertices > 100, 'göğüs tuniği model geometrisinde görünür olmalı');
-  }
-});
 test('Kayıtlı Cassius, Valeria, Marcus, Aelia ve Selene görünümleri korunur', () => {
   for (const [look, woman] of [false, true, false, true].entries()) {
     const hero = newGame();
@@ -88,81 +96,64 @@ test('Kayıtlı Cassius, Valeria, Marcus, Aelia ve Selene görünümleri korunur
   }
   assert.equal(rivalOutfit(3).woman, true);
 });
-test('Önden bakıldığında tokalar ve aslanın yüzü giysinin arkasında kalmaz', () => {
-  // Check the first visible triangle in chest-local space, independent of the idle pose.
-  for (const build of [0, 3]) {
-    const hero = newGame();
-    hero.features.build = build;
-    for (const armor of [0, 1, 4]) {
-      hero.gear[1] = armor;
-      const chest = fighter(new Scene(), 0, 0, playerOutfit(hero)).kit.chest;
-      chest.matrixWorld.identity();
-      const visible = (y, z) => {
-        const ray = new Raycaster(new Vector3(1, y, z), new Vector3(-1, 0, 0));
-        const [hit] = ray.intersectObject(chest, false);
-        assert.ok(hit, `Gövde ${build}, zırh ${armor}, y=${y}, z=${z}`);
-        return new Color().fromBufferAttribute(chest.geometry.attributes.color, hit.face.a).getHexString();
-      };
-      if (armor === 4) {
-        for (const side of [-1, 1]) assert.equal(visible(0.407, side * 0.03), '331410', 'göz');
-        assert.equal(visible(0.378, 0), '342e31', 'burun');
-      } else {
-        for (const side of [-1, 1]) assert.equal(visible(0.385, side * 0.087), 'd3a052', 'perçin');
-        assert.equal(visible(0.315, 0), 'f4c870', 'toka');
-      }
-    }
+test('Kadın ve erkek gövdesi farklı, seçimler ortak GLB geometrisini bozmaz', () => {
+  const source = bodies.map((b) => b.asset.scene.getObjectByName('Athlete').geometry);
+  assert.notDeepEqual(source[0].attributes.position.array, source[1].attributes.position.array);
+  const hero = newGame();
+  const initial = model(playerOutfit(hero));
+  for (const look of [0, 1, 2, 3]) {
+    hero.look = look;
+    hero.hair = look;
+    hero.features = normalizeFeatures({ face: look, tone: [0, 2, 3, 4][look], beard: look % 3 }, look);
+    const a = model(playerOutfit(hero));
+    assert.notEqual(a.body.geometry, source[look % 2]);
+    assert.notDeepEqual(a.body.geometry.attributes.color.array, initial.body.geometry.attributes.color.array);
+    assert.equal(!!a.root.getObjectByName('Locks'), look !== 3);
+    assert.ok(a.root.getObjectByName('Harness'));
+    assert.equal(a.shield.visible, false);
+    a.release();
   }
+  initial.release();
 });
-test('Altı yuvada her eşyanın kendi model geometrisi var', () => {
-  for (const [index, items] of gear.entries()) {
+
+test('Her yuvanın seçenekleri görünür parça veya geometri değiştirir', () => {
+  const hero = newGame();
+  for (const [slot, options] of gear.entries()) {
     const forms = new Set();
-    for (const i of items.keys()) {
-      const hero = newGame();
-      hero.gear[index] = i;
-      const actor = fighter(new Scene(), 0, 0, playerOutfit(hero));
-      const part = [
-        actor.kit.sword,
-        actor.kit.chest,
-        actor.helm,
-        actor.arms[0].lower,
-        actor.legs[0].lower,
-        actor.kit.shield,
-      ][index];
+    for (const index of options.keys()) {
+      hero.gear[slot] = index;
+      const a = model(playerOutfit(hero));
       const signature = [];
-      const meshes = index === 1 ? [part, actor.arms[0].upper] : [part];
-      for (const mesh of meshes)
-        mesh.traverse((m) => {
-          if (!m.geometry) return;
-          const pos = m.geometry.attributes.position;
-          signature.push(
-            pos.count,
-            pos.array.reduce((sum, v) => sum + Math.abs(v), 0),
-          );
-        });
+      let tris = 0;
+      a.root.traverseVisible((o) => {
+        if (!o.isMesh) return;
+        const p = o.geometry.attributes.position;
+        tris += (o.geometry.index?.count ?? p.count) / 3;
+        signature.push(o.name, p.count, Math.round(p.array.reduce((s, x) => s + Math.abs(x), 0) * 1000));
+      });
+      assert.ok(tris <= 30000);
       forms.add(signature.join(','));
+      a.release();
     }
-    assert.equal(forms.size, items.length, items[0][0] + ' yuvası');
+    assert.equal(forms.size, options.length, options[0][0]);
+    hero.gear[slot] = 0;
   }
 });
-test('Altı ayrı rakipte ve iki uç boyda ağır darbenin ucu hedefe değer', () => {
-  const styles = foes.map((_, i) => rivalOutfit(i));
-  assert.equal(new Set(styles.map((r) => r.gear.join())).size, 6);
-  for (const height of [0, 2]) {
-    const hero = newGame();
-    hero.features.height = height;
-    styles.push(playerOutfit(hero));
-  }
-  for (const style of styles) {
-    const actor = fighter(new Scene(), 0, 0, style);
-    for (const time of [0.52, 0.71, 0.88, 1.08]) {
-      const p = sample('heavy', time, 0, 0, true);
-      actor(p, 1);
-      actor.root.updateMatrixWorld();
-      actor.root.traverse((o) => assert.ok(o.matrixWorld.elements.every(Number.isFinite)));
-      const point = actor.kit.sword.localToWorld(new Vector3(0, blade, 0));
-      assert.ok(Math.abs(point.x - p.handX - blade * Math.cos(p.pitch)) < 1e-6);
-      assert.ok(Math.abs(point.y - gripHeight(p, style.height) - blade * Math.sin(p.pitch)) < 1e-6);
-      if (time === 0.88) assert.equal(gripHeight(p, style.height), p.handY);
+
+test('En ayrıntılı saç, sakal, aslan armaları ve alevli kılıçla üçgen bütçesi korunur', () => {
+  for (const look of [0, 1])
+    for (const hair of [0, 1, 2, 3]) {
+      const hero = newGame();
+      hero.look = look;
+      hero.hair = hair;
+      hero.gear = [4, 4, 0, 2, 2, 2];
+      hero.features.beard = 2;
+      const a = model(playerOutfit(hero));
+      let tris = 0;
+      a.root.traverseVisible((m) => {
+        if (m.isMesh) tris += (m.geometry.index?.count ?? m.geometry.attributes.position.count) / 3;
+      });
+      assert.ok(tris <= 30000, String(tris));
+      a.release();
     }
-  }
 });

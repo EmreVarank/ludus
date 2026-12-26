@@ -6,3 +6,4 @@ export function preview(
   angle?: number,
   animated?: boolean,
 ): void;
+export function afterPortraits(job: () => void): void;

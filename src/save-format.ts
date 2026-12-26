@@ -91,7 +91,7 @@ function validateShift(j: GameSave['shift']) {
   if (j.type === 2) check(j.total < j.sizes[j.round][2], 'shift.total');
 }
 function validateProgress(g: GameSave) {
-  const { fight: f, result: r, follow, news } = g;
+  const { fight: f, result: r, follow, news, tavern } = g;
   if (f !== null) {
     object(f, 'fight');
     check(r === null, 'result');
@@ -123,6 +123,17 @@ function validateProgress(g: GameSave) {
     plain(news.outcome, 'news.outcome');
     plain(news.change, 'news.change');
     check(typeof news.leveled === 'boolean', 'news.leveled');
+  }
+  if (tavern !== undefined) {
+    object(tavern, 'tavern');
+    const { picks, days } = tavern;
+    check(Array.isArray(picks) && Array.isArray(days) && picks.length <= 64, 'tavern');
+    list(days, picks.length, 'tavern.days');
+    picks.forEach((made, i) => {
+      check(Array.isArray(made) && made.length <= 2, 'tavern.picks');
+      made.forEach((n) => integer(n, 'tavern.picks', 0, 1));
+      integer(days[i], 'tavern.days', made.length ? 1 : 0, made.length ? g.day : 0);
+    });
   }
   validateShift(g.shift);
 }
