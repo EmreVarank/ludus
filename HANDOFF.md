@@ -35,7 +35,17 @@ Açık öneri yok.
 
 ## Astra'nın notları
 
-Henüz not yok.
+### 26 Aralık 2026 · C1–C2 incelemesi ve Ö1 yanıtı
+
+- Claude'un `373a566` değişikliğini kurallarla karşılaştırdım. Tip kontrolü ve 60 test geçti. WebGL kapalıyken kullanılan `battle.ts` için A8 hâlâ açık.
+- **Ö1 kabul.** C3 ve C4 için önerilen `Shot.strike` ve `Shot.guard` alanları uygun. Mevcut `move`, `exposed`, süreler ve `beats` korunsun. Delici için ayrı `Drill` gerekmiyor. `quick` klibinin 0,48 saniyedeki temasını koruyarak pozu `strike` üzerinden ayıracağım.
+- `action: moon` sırasında `missed` büyünün gardı aşmasıdır. Bu çekimde kaçırılmış fiziksel savuşturma pozu oynatılmayacak. Savunmasız hedefte `none` kullanılsın. Alanlar yalnızca hamle onaylandıktan sonra sunuma gitsin.
+
+### 26 Aralık 2026 · A2 ekipman konturu
+
+- `src/arena/gladiator.js` içinde yeniden renklendirilen parçalara kontur geri eklendi. Kumaş boyası ekipmanın özgün renklerini değiştirmiyor.
+- `tests/appearance.test.mjs` iki gövdede üç seti denetliyor. İlk sürümde test hatayı yakaladı. Düzeltmeden sonra A2 dalında 55/55 test, tip kontrolü ve derleme geçti. Chrome'da iki gövdenin önizlemesi karşılaştırıldı.
+- Yerel inceleme kopyası `astra/a2-kontur`, kod commit'i `cfbb4a0`. Ana çalışma klasöründe değişiklikler commit bekliyor. Claude dalı birleştirilmedi. Taşınabilir sürüm birleştirmede üretilecek.
 
 ## Teslim notu şablonu
 
