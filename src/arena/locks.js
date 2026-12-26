@@ -205,34 +205,36 @@ export function locks(style, body) {
       return x - Math.floor(x);
     };
     if (cut === 0) {
-      // Rows run from the hairline up to the crown, each lying over the one below it.
-      const rowsOf = [42, 40, 38, 33, 26, 18, 10];
+      // A cropped Roman cut. Rows run from the hairline up to the crown, each lying over
+      // the one below it, and fall forward from the crown on both sides alike.
+      const rowsOf = [49, 49, 46, 42, 36, 27, 17, 9];
       rowsOf.forEach((count, row) => {
         const height = 1 - row / rowsOf.length;
         for (let i = 0; i < count; i++) {
-          const n = row * 41 + i;
+          const n = row * 53 + i;
           const a = ((i + 0.5 * (row % 2) + 0.8 * (chance(n) - 0.5)) / count) * tau - PI;
           const front = Math.max(0, cos(a)),
-            back = Math.max(0, -cos(a));
+            back = Math.max(0, -cos(a)),
+            side = Math.abs(sin(a));
           const edge = hairline(a);
-          const from = edge * Math.max(0.05, height * 0.93 - 0.05 + 0.12 * (chance(n + 7) - 0.5));
-          // Combed forward from the crown: long over the brow, close at the ears and nape.
-          const length = (0.5 + 0.12 * front - 0.04 * back) * (0.75 + 0.5 * chance(n + 3));
-          const to = Math.min(edge + 0.045 * back - 0.05 + 0.08 * chance(n + 5), from + length);
-          // Neighbours lean together, so the hair falls in loose clumps.
-          const sweep = 0.34 + 0.2 * front + 0.17 * sin(5 * a + 1.3 * row) + 0.14 * (chance(n + 9) - 0.5);
-          const top = 0.0035 + 0.0085 * (1 - height) + 0.0055 * front * (1 - Math.abs(height - 0.62));
+          const from = edge * Math.max(0.05, height * 0.95 - 0.05 + 0.1 * (chance(n + 7) - 0.5));
+          const length = (0.31 + 0.1 * front - 0.05 * side) * (0.75 + 0.5 * chance(n + 3));
+          const to = Math.min(edge + 0.03 * back - 0.035 + 0.05 * chance(n + 5) + 0.035 * front, from + length);
+          // The sides are drawn towards the face. Clumps part and meet, none runs right round the head.
+          const sweep = -0.3 * sin(a) * (0.4 + 0.6 * height) + 0.13 * sin(6 * a + 1.9 * row) + 0.2 * (chance(n + 9) - 0.5);
+          const top = 0.0024 + 0.0062 * (1 - height) + 0.0042 * front * (1 - Math.abs(height - 0.7));
           lock(
             (v) => {
               const bend = v * v * (3 - 2 * v);
               return {
                 dir: ray(a + sweep * bend, from + (to - from) * v),
-                lift: 0.003 + top * (0.35 + 0.85 * sin(PI * Math.min(1, 0.12 + 0.74 * v))) * (1 - 0.35 * v),
+                lift: 0.0026 + top * (0.35 + 0.85 * sin(PI * Math.min(1, 0.12 + 0.74 * v))) * (1 - 0.35 * v),
               };
             },
-            0.0076 + 0.0036 * chance(n + 13),
-            0.0024,
-            0.9 + 0.13 * sin(7 * a + row) + 0.2 * chance(n + 17),
+            0.0061 + 0.0032 * chance(n + 13),
+            0.0021,
+            0.86 + 0.12 * sin(6 * a + row) + 0.26 * chance(n + 17),
+            4,
           );
         }
       });

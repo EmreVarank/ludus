@@ -60,7 +60,7 @@ Emre 26 Aralık 2026'da denemeyi Rufus'tan oyuncunun gladyatörüne aldı. İş 
 
 | No | Görev | Sahibi | Durum |
 | --- | --- | --- | --- |
-| A6 | Yalnızca Cassius'un yüzünü ve başlangıç kıyafetini (zırh 0) `src/art/rufus.png` çizim kalitesine yaklaştır. Kıyafet parçaları iç içe geçmesin | Claude (Emre devretti) | sürüyor, yüz ve kumaş için Blender denemesi |
+| A6 | Yalnızca Cassius'un yüzünü ve başlangıç kıyafetini (zırh 0) `src/art/rufus.png` çizim kalitesine yaklaştır. Kıyafet parçaları iç içe geçmesin | Claude (Emre devretti) | yeni yüz `claude/gelistirme` klasöründe oyuna alındı, Emre'nin son bakışını bekliyor |
 | A7 | Emre onaylarsa aynı yöntemi Rufus dahil diğer karakterlere uygula. Çizim dilini birleştir, rakip silahlarına ayrı saldırı ver | Astra | A6 ve Emre'nin onayını bekliyor |
 
 ### 5 · Kod sağlığı

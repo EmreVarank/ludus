@@ -76,6 +76,24 @@ test('Kısa saç kafaya oturur, kaşların üstünde biter', () => {
   }
 });
 
+test('Kısa saçın kâkülü iki yanda aynı boyda biter', () => {
+  for (const style of heads) {
+    const a = model({ ...base, ...style, cut: 0 });
+    const [hair] = layers(a);
+    const p = hair.geometry.attributes.position;
+    const ends = [0, 0, 0, 0].map(() => 2);
+    for (let i = 0; i < p.count; i++) {
+      const x = p.getX(i);
+      if (p.getY(i) > -0.09 || Math.abs(x) > 0.052) continue;
+      const column = Math.min(3, Math.floor((x + 0.052) / 0.026));
+      ends[column] = Math.min(ends[column], p.getZ(i));
+    }
+    assert.ok(Math.abs(ends[0] - ends[3]) < 0.009, JSON.stringify([style, ends]));
+    assert.ok(Math.abs(ends[1] - ends[2]) < 0.009, JSON.stringify([style, ends]));
+    a.release();
+  }
+});
+
 test('Kısa saç kopuk tutamlardan oluşur ve tutam uçları incelir', () => {
   const a = model({ ...base, cut: 0, face: 0 });
   const { tips } = a.root.getObjectByName('Locks').userData;

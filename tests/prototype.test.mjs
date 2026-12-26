@@ -5,11 +5,13 @@ import { athlete, blockedTime } from '../src/arena/athlete.js';
 import { drills } from '../src/arena/motion.ts';
 
 import { bodies } from './glb-fixture.mjs';
+function jpegSize(data) {
+  let at = 2;
+  while (data[at + 1] < 0xc0 || data[at + 1] > 0xc2) at += 2 + data.readUInt16BE(at + 2);
+  return [data.readUInt16BE(at + 7), data.readUInt16BE(at + 5)];
+}
 for (const [i, { file, doc, end, asset }] of bodies.entries()) {
   const label = i ? 'Valeria · ' : 'Cassius · ';
-  const image = doc.bufferViews[doc.images[0].bufferView];
-  const offset = end + 8 + image.byteOffset;
-
   test(label + 'Prototip tek iskeletli gövde, gömülü 1024 doku ve ekipmanla bütçeye sığar', () => {
     assert.equal(file.readUInt32LE(8), file.length);
     assert.ok(file.length < 3_000_000);
@@ -19,10 +21,17 @@ for (const [i, { file, doc, end, asset }] of bodies.entries()) {
       .flatMap((m) => m.primitives)
       .reduce((sum, p) => sum + doc.accessors[p.indices].count / 3, 0);
     assert.ok(tris <= 30_000);
-    assert.equal(doc.images.length, 1);
-    assert.equal(file.readUInt32BE(offset + 16), 1024);
-    assert.equal(file.readUInt32BE(offset + 20), 1024);
-    assert.ok(doc.materials.every((m) => m.pbrMetallicRoughness.baseColorTexture.index === 0));
+    const bytes = (image) => file.subarray(end + 8 + doc.bufferViews[image.bufferView].byteOffset);
+    const png = bytes(doc.images[0]);
+    assert.equal(png.readUInt32BE(16), 1024);
+    assert.equal(png.readUInt32BE(20), 1024);
+    const [skin, ...gear] = doc.materials;
+    assert.ok(gear.every((m) => m.pbrMetallicRoughness.baseColorTexture.index === 0));
+    // Cassius has a painted skin and its relief. Valeria still shares the common texture.
+    assert.equal(doc.images.length, i ? 1 : 3);
+    assert.equal(skin.pbrMetallicRoughness.baseColorTexture.index, i ? 0 : 1);
+    assert.equal(skin.normalTexture?.index, i ? undefined : 2);
+    for (const image of doc.images.slice(1)) assert.deepEqual(jpegSize(bytes(image)), [1024, 1024]);
   });
 
   const left = athlete(asset, 0),

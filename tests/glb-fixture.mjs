@@ -8,7 +8,10 @@ export async function readModel(body) {
   const doc = JSON.parse(file.subarray(20, end));
   // Node has no image decoder. Keep the actual rig and geometry from the shipping asset.
   const data = structuredClone(doc);
-  for (const m of data.materials) delete m.pbrMetallicRoughness.baseColorTexture;
+  for (const m of data.materials) {
+    delete m.pbrMetallicRoughness.baseColorTexture;
+    delete m.normalTexture;
+  }
   const copy = Buffer.from(file);
   copy.fill(32, 20, end);
   Buffer.from(JSON.stringify(data)).copy(copy, 20);

@@ -147,7 +147,11 @@ const skinRelief = `
     vec3 q=bindPoint*620.;
     float near=1.-smoothstep(.35,1.1,length(fwidth(q)));
     float height=near*.00009*grain(q)+.00013*grain(bindPoint*150.)*(1.-smoothstep(.4,1.2,length(fwidth(bindPoint*150.))));
+    #ifndef USE_NORMALMAP
     if(cloth>0.)height=.0011*sin(bindPoint.x*88.+4.*sin(bindPoint.z*21.))*smoothstep(0.,.03,cloth);
+    #else
+    if(cloth>0.)height=0.;
+    #endif
     vec3 dx=dFdx(vViewPosition),dy=dFdy(vViewPosition);
     vec3 r1=cross(dy,normal),r2=cross(normal,dx);
     float det=dot(dx,r1);
@@ -157,6 +161,13 @@ const skinRelief = `
     slope*=1.-smoothstep(.16,.3,steep);
     normal=normalize(abs(det)*normal+slope);
   }
+`;
+
+// The baked relief also straightens the coarse skull. A rounded one has nothing to correct.
+const bareRelief = `
+  #ifdef USE_NORMALMAP
+  normal=normalize(mix(normal,nonPerturbedNormal,smoothstep(-.012,.012,crown)));
+  #endif
 `;
 
 // Vertices split along texture seams share one id. The GLB never changes, so match them once.
@@ -308,6 +319,116 @@ function unfold(g, slot, count) {
   slot.forEach((n, i) => settle.has(n) && p.setXYZ(i, points[n].x, points[n].y, points[n].z));
 }
 
+// The skull is modelled with few faces because hair covers it. Shaved, those faces show as
+// flat patches, so split them and lift each new point onto the curve between its ends.
+function roundSkull(g) {
+  const sizes = Object.entries(g.attributes).map(([name, { itemSize }]) => [name, itemSize]),
+    data = Object.fromEntries(sizes.map(([name]) => [name, Array.from(g.attributes[name].array)]));
+  let count = g.attributes.position.count,
+    index = Array.from(g.index.array),
+    middles;
+  const [a, b, na, nb, along] = Array.from({ length: 5 }, () => new T.Vector3());
+  const bare = (i) => {
+    const [x, y, z] = data.position.slice(3 * i, 3 * i + 3);
+    const ear = Math.abs(x) > 0.07 && y < 0.03 && z < 1.67;
+    return !ear && z > (y < -0.02 ? 1.64 : 1.55);
+  };
+  // Only edges where the surface visibly turns are worth more faces.
+  const turns = (i, j) => {
+    na.fromArray(data.normal, 3 * i);
+    return na.dot(nb.fromArray(data.normal, 3 * j)) < 0.9945;
+  };
+  function middle(i, j) {
+    const key = Math.min(i, j) * 65536 + Math.max(i, j);
+    if (middles.has(key)) return middles.get(key);
+    for (const [name, n] of sizes)
+      for (let k = 0; k < n; k++) data[name].push((data[name][i * n + k] + data[name][j * n + k]) / 2);
+    a.fromArray(data.position, 3 * i);
+    b.fromArray(data.position, 3 * j);
+    na.fromArray(data.normal, 3 * i);
+    nb.fromArray(data.normal, 3 * j);
+    along.subVectors(b, a);
+    const [da, db] = [na.dot(along), nb.dot(along)];
+    a.add(b).multiplyScalar(0.5).addScaledVector(nb, db / 8).addScaledVector(na, -da / 8);
+    a.toArray(data.position, 3 * count);
+    na.add(nb).addScaledVector(along, (-1.5 * (da + db)) / Math.max(along.lengthSq(), 1e-12));
+    na.normalize().toArray(data.normal, 3 * count);
+    // Bone numbers cannot be averaged. Merge both lists and keep the four strongest.
+    const bones = new Map();
+    for (let k = 0; k < 8; k++) {
+      const from = 4 * (k < 4 ? i : j) + (k % 4),
+        bone = data.skinIndex[from];
+      bones.set(bone, (bones.get(bone) ?? 0) + data.skinWeight[from]);
+    }
+    const top = [...bones].sort((x, y) => y[1] - x[1]).slice(0, 4),
+      sum = top.reduce((total, [, weight]) => total + weight, 0);
+    for (let k = 0; k < 4; k++) {
+      data.skinIndex[4 * count + k] = top[k]?.[0] ?? 0;
+      data.skinWeight[4 * count + k] = (top[k]?.[1] ?? 0) / sum;
+    }
+    middles.set(key, count);
+    return count++;
+  }
+  for (let pass = 0; pass < 2; pass++) {
+    middles = new Map();
+    const next = [];
+    for (let i = 0; i < index.length; i += 3) {
+      const v = index.slice(i, i + 3),
+        inside = v.map(bare),
+        // Both faces of an edge agree on whether it splits, so no gap opens between them.
+        m = v.map((id, k) => {
+          const to = (k + 1) % 3;
+          return inside[k] && inside[to] && turns(id, v[to]) ? middle(id, v[to]) : -1;
+        }),
+        split = m.filter((id) => id >= 0).length;
+      if (split === 3) next.push(v[0], m[0], m[2], m[0], v[1], m[1], m[2], m[1], v[2], ...m);
+      else if (split) {
+        // Start at the split edge that comes first, or at the only one.
+        const k = [0, 1, 2].find((n) => m[n] >= 0 && (split === 1 || m[(n + 1) % 3] >= 0)),
+          [from, to, far] = [0, 1, 2].map((n) => v[(k + n) % 3]),
+          second = m[(k + 1) % 3];
+        if (split === 1) next.push(from, m[k], far, m[k], to, far);
+        else next.push(m[k], to, second, from, m[k], second, from, second, far);
+      } else next.push(...v);
+    }
+    index = next;
+  }
+  settleLight();
+  // Uneven faces still leave ripples in the light. Even them out between neighbours.
+  function settleLight() {
+    const ids = new Map(),
+      slot = Array.from({ length: count }, (_, i) => {
+        const key = data.position.slice(3 * i, 3 * i + 3).map((v) => Math.round(v * 1e5)).join();
+        if (!ids.has(key)) ids.set(key, ids.size);
+        return ids.get(key);
+      });
+    const light = [],
+      near = Array.from({ length: ids.size }, () => new Set());
+    slot.forEach((n, i) => (light[n] ??= new T.Vector3().fromArray(data.normal, 3 * i)));
+    for (let i = 0; i < index.length; i += 3)
+      for (let k = 0; k < 3; k++) {
+        const [u, v] = [index[i + k], index[i + ((k + 1) % 3)]];
+        if (bare(u)) near[slot[u]].add(slot[v]);
+        if (bare(v)) near[slot[v]].add(slot[u]);
+      }
+    for (let pass = 0; pass < 12; pass++) {
+      const next = light.map((n, i) => {
+        if (!near[i].size) return n;
+        const mean = n.clone();
+        for (const k of near[i]) mean.add(light[k]);
+        return mean.normalize();
+      });
+      next.forEach((n, i) => (light[i] = n));
+    }
+    slot.forEach((n, i) => near[n].size && light[n].toArray(data.normal, 3 * i));
+  }
+  for (const [name, n] of sizes) {
+    const { array, normalized } = g.attributes[name];
+    g.setAttribute(name, new T.BufferAttribute(new array.constructor(data[name]), n, normalized));
+  }
+  g.setIndex(index);
+}
+
 // Where the chosen face shape moves a point of the skull. The eyeballs use the same fit.
 export function fitSkull(style) {
   const face = style.face ?? 0;
@@ -356,8 +477,7 @@ function shape(source, style) {
       }
     } else if (z < 0.1) tint.copy(hide);
     // Distance above the hairline. The fragment shader breaks it into short roots.
-    scalp[i] =
-      (style.cut ?? 0) === 3 ? -1 : z - 1.58 + 0.54 * (y + 0.009) - 0.017 * T.MathUtils.smoothstep(-y, 0.06, 0.125);
+    scalp[i] = z - 1.58 + 0.54 * (y + 0.009) - 0.017 * T.MathUtils.smoothstep(-y, 0.06, 0.125);
     // Interpolate distance to the neckline, armholes and hem before drawing the trim.
     fabric[i] = Math.min(1.435 - z, z - 0.707, 0.212 - ax, y + 0.207);
     if (z > 0.91 && z < 1.25 && ax < 0.22) {
@@ -382,6 +502,7 @@ function shape(source, style) {
     g.setAttribute('scalp', new T.BufferAttribute(scalp, 1));
     g.setAttribute('portraitUV', new T.BufferAttribute(uv, 3));
   }
+  if (style.cut === 3) roundSkull(g);
   return { geometry: g, canvas };
 }
 
@@ -390,11 +511,14 @@ export function fitBody(mesh, style, expression) {
   mesh.geometry = geometry.clone();
   const dye = new T.Color(style.dye);
   const root = new T.Color(style.hair || '#35201a').multiplyScalar(0.55);
+  // A shaved head keeps the shadow of its roots. Longer cuts cover fully coloured ones.
+  const shaved = style.cut === 3;
   let portrait = null;
   if (canvas) {
     portrait = new T.CanvasTexture(canvas);
     portrait.colorSpace = T.SRGBColorSpace;
     portrait.anisotropy = 4;
+    if (shaved) mesh.material.customProgramCacheKey = () => 'shaved';
     mesh.material.onBeforeCompile = (shader) => {
       ink(shader);
       // A thinner, warmer contour. The full black one cut the jaw off from the neck.
@@ -404,12 +528,14 @@ export function fitBody(mesh, style, expression) {
       shader.uniforms.expression = { value: expression };
       shader.uniforms.dye = { value: dye };
       shader.uniforms.root = { value: root };
+      shader.uniforms.rooted = { value: shaved ? 0.5 : 0.93 };
+      shader.uniforms.fade = { value: shaved ? 0.034 : 0.012 };
       shader.uniforms.portrait = { value: portrait };
       shader.vertexShader =
         'uniform vec4 expression; attribute float fabric; attribute float scalp; varying float cloth; varying float crown; varying vec3 bindPoint; attribute vec3 portraitUV; varying vec3 faceUV;\n' +
         shader.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\ncrown=scalp; bindPoint=position;\n' + faceVertex);
       shader.fragmentShader =
-        'varying float cloth; varying float crown; varying vec3 bindPoint; uniform vec3 dye; uniform vec3 root; varying vec3 faceUV; uniform sampler2D portrait;\n' +
+        'varying float cloth; varying float crown; varying vec3 bindPoint; uniform vec3 dye; uniform vec3 root; uniform float rooted; uniform float fade; varying vec3 faceUV; uniform sampler2D portrait;\n' +
         skinShader +
         shader.fragmentShader.replace(
           '#include <color_fragment>',
@@ -419,13 +545,18 @@ export function fitBody(mesh, style, expression) {
           float blotch=grain(bindPoint*70.)*.6+grain(bindPoint*190.)*.4;
           diffuseColor.rgb*=mix(vec3(.97,.93,.92),vec3(1.02,1.03,1.03),blotch);
           float roots=.011*(grain(vec3(bindPoint.x*1500.,bindPoint.y*260.,bindPoint.z*130.))-.5)+.012*(grain(bindPoint*120.)-.5);
-          diffuseColor.rgb=mix(diffuseColor.rgb,root,.93*smoothstep(-.006,.012,crown+roots));
+          diffuseColor.rgb=mix(diffuseColor.rgb,root,rooted*smoothstep(-.006,fade,crown+roots));
           if (cloth>0.) {
             vec3 linen=cloth<.005 || (cloth>.009 && cloth<.012) ? vec3(.77,.36,.065) : dye;
+            #ifdef USE_NORMALMAP
+            float weave=.97+.03*sin(bindPoint.z*2600.)*sin(bindPoint.x*2600.);
+            diffuseColor.rgb=linen*(.78+.2*sin(cloth*105.)*exp(-cloth*31.))*sampledDiffuseColor.g*sampledDiffuseColor.g*1.5*weave;
+            #else
             diffuseColor.rgb=linen*(.68+.28*sin(cloth*105.)*exp(-cloth*31.));
+            #endif
           }`,
         )
-        .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n' + skinRelief);
+        .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n' + (shaved ? bareRelief : '') + skinRelief);
     };
   }
   return portrait;
