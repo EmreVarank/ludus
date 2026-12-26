@@ -119,6 +119,81 @@ test('Savuşturma ağır saldırıyı tutar, blok ve karşı saldırı görünü
   ]);
 });
 
+const guards = ({ shots }) => shots.map((a) => [a.action ?? a.strike, a.flip, a.guard]);
+
+test('Rakibin hızlı, ağır ve delici saldırısı sahnede ayırt edilir', () => {
+  for (const [plan, strike, move] of [
+    ['l', 'quick', 'quick'],
+    ['h', 'heavy', 'heavy'],
+    ['p', 'pierce', 'quick'],
+  ]) {
+    const blow = turn(0, plan).shots[1];
+    assert.deepEqual([blow.strike, blow.move, blow.flip], [strike, move, true], plan);
+  }
+});
+
+test('Oyuncunun hızlı ve ağır saldırısı kendi türünü taşır', () => {
+  assert.equal(turn(0, 'g').shots[0].strike, 'quick');
+  assert.equal(turn(1, 'g').shots[0].strike, 'heavy');
+});
+
+test('Savuşturma çekimi karşılanan saldırının türünü taşır', () => {
+  assert.equal(turn(2, 'h').shots[0].strike, 'heavy');
+  assert.equal(turn(2, 'l').shots[0].strike, 'quick');
+  assert.equal(turn(2, 'p').shots[0].strike, 'pierce');
+});
+
+test('Savunmanın tutması, kırılması ve kaçırılması ayrı görünür', () => {
+  assert.deepEqual(guards(turn(0, 'g')), [['quick', false, 'held']]);
+  assert.deepEqual(guards(turn(1, 'g')), [['heavy', false, 'broken']]);
+  assert.deepEqual(guards(turn(2, 'h')), [['heavy', false, 'held']]);
+  assert.deepEqual(guards(turn(2, 'l')), [['quick', true, 'missed']]);
+  assert.deepEqual(guards(turn(2, 'p')), [['pierce', true, 'missed']]);
+});
+
+test('Savunmayan hedefe vurulan darbede savunma görünmez', () => {
+  for (const index of [0, 1])
+    assert.deepEqual(
+      turn(index, 'l').shots.map((a) => a.guard),
+      ['none', 'none'],
+    );
+});
+
+test('Merhem kullanılırken rakibin savunması görünür, savunmuyorsa görünmez', () => {
+  const heal = () => (s.salve = 1);
+  const guarded = turn(3, 'g', heal);
+  assert.ok(guarded.fx.healed > 0);
+  assert.deepEqual(guards(guarded), [['salve', false, 'held']]);
+  assert.deepEqual(guards(turn(3, 'l', heal)), [
+    ['salve', false, 'none'],
+    ['quick', true, 'none'],
+  ]);
+});
+
+test('Ay Işığı rakibin savunmasını aşar', () => {
+  const moon = () => (s.stat[7] = 1);
+  const guarded = turn(4, 'g', moon);
+  assert.ok(guarded.fx.hit > 0);
+  assert.deepEqual(guards(guarded), [['moon', false, 'missed']]);
+  assert.equal(turn(4, 'l', moon).shots[0].guard, 'none');
+});
+
+test('İki taraf da savununca savunma tutar', () => {
+  assert.deepEqual(guards(turn(2, 'g')), [['brace', false, 'held']]);
+});
+
+test('Merhem, büyü ve karşılıklı savunma çekimleri saldırı türü taşımaz', () => {
+  const ready = () => {
+    s.salve = 1;
+    s.stat[7] = 1;
+  };
+  for (const index of [2, 3, 4]) {
+    const [shot] = turn(index, 'g', ready).shots;
+    assert.ok(shot.action);
+    assert.ok(!('strike' in shot), shot.action);
+  }
+});
+
 test('Meydanın nüfusu gece azalır, şöhretle artar ve yürüyüş kesintisiz sürer', () => {
   const day = street(0, false, 0, false).length;
   assert.ok(street(0, true, 0, false).length < day);

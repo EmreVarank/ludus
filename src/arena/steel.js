@@ -1,89 +1,110 @@
 import * as T from 'three';
-import { bladePoint } from './choreography.js';
 import { ink } from './forge.js';
 
-// Live trail follows the two world-space blade endpoints across rendered frames.
-export function bladeLight(scene, actors) {
-  const n = 22;
-  const mesh = new T.PlaneGeometry(1, 1, 1, n);
-  const pos = mesh.attributes.position;
-  pos.setUsage(T.DynamicDrawUsage);
-  const uniforms = { power: { value: 0 }, tint: { value: new T.Color() } };
-  const ribbon = new T.Mesh(
-    mesh,
-    new T.ShaderMaterial({
-      side: T.DoubleSide,
-      uniforms,
-      transparent: true,
-      depthWrite: false,
-      blending: T.AdditiveBlending,
-      vertexShader: `varying vec2 coord;
-      void main(){coord=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
-      fragmentShader: `varying vec2 coord; uniform vec3 tint; uniform float power;
-      void main(){
-        float u=coord.x,v=coord.y;
-        float edge=smoothstep(.91,1.,u);
-        float streak=smoothstep(.88,1.,v);
-        float fade=pow(v,1.6)*smoothstep(.03,.56,u);
-        gl_FragColor=vec4(mix(tint,vec3(1.),edge*.64+streak*.31),power*fade*(.62+.8*edge+streak));
-      }`,
-    }),
-  );
-  ribbon.frustumCulled = false;
-  ribbon.renderOrder = 1;
-  scene.add(ribbon);
-  const edge = new T.Mesh(
-    new T.PlaneGeometry(1, 1),
-    new T.ShaderMaterial({
-      uniforms,
-      transparent: true,
-      depthWrite: false,
-      blending: T.AdditiveBlending,
-      side: T.DoubleSide,
-      vertexShader: `varying vec2 p;void main(){p=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
-      fragmentShader: `varying vec2 p; uniform vec3 tint; uniform float power;
-      void main(){
-        float d=abs(p.y-.5);
-        float f=exp(-8.*d)+.67*exp(-46.*d);
-        gl_FragColor=vec4(mix(tint,vec3(1.),exp(-22.*d)),f*power*smoothstep(0.,.36,p.x)*(1.-smoothstep(.83,1.,p.x)));
-      }`,
-    }),
-  );
-  edge.renderOrder = 2;
-  scene.add(edge);
-  const history = [];
-  let last;
-  return (move, t, drill, flip, exposed, critical, calm) => {
-    const event = drill.strikes.find((s) => t > s.hit - 0.39 && t < s.hit + 0.29);
-    edge.visible = ribbon.visible = !calm && !!event;
-    ink.uniforms.heat.value = 0;
-    if (!edge.visible) {
-      history.length = 0;
-      return;
-    }
-    const dt = t - event.hit,
-      dir = event.side === Number(flip) ? 1 : -1;
-    const fade = T.MathUtils.smoothstep(dt, -0.39, -0.11) * (1 - T.MathUtils.smoothstep(dt, 0.045, 0.285));
-    uniforms.power.value = fade * (critical ? 1.72 : 1.25);
-    uniforms.tint.value.set(critical ? '#ff8624' : dir > 0 ? '#ffbd47' : '#89ddff');
-    const actor = actors[dir > 0 ? 0 : 1];
-    const start = bladePoint(actor, 0.13),
-      end = bladePoint(actor);
-    if (last !== event || history[0]?.t >= t) history.length = 0;
-    last = event;
-    history.unshift({ start, end, t });
-    while (history.length > 1 && (history.length > n + 1 || history.at(-1).t < t - 0.122)) history.pop();
-    for (let k = 0; k <= n; k++) {
-      const frame = history[Math.min(k, history.length - 1)];
-      pos.setXYZ(2 * k, frame.start.x, frame.start.y, frame.start.z);
-      pos.setXYZ(2 * k + 1, frame.end.x, frame.end.y, frame.end.z);
-    }
-    edge.position.lerpVectors(start, end, 0.5);
-    edge.rotation.z = Math.atan2(end.y - start.y, end.x - start.x);
-    edge.scale.set(start.distanceTo(end), 0.23, 1);
-    ink.uniforms.hotPoint.value.lerpVectors(start, end, 0.86);
-    ink.uniforms.heat.value = fade * (0.45 + 1.65 * Math.exp(-Math.abs(dt) * 17));
-    ink.uniforms.fireColor.value.copy(uniforms.tint.value);
-    pos.needsUpdate = true;
+const n = 26,
+  rate = 100,
+  before = 0.46,
+  after = 0.27,
+  tail = 0.13;
+
+// A dry brush stroke along the real path of the blade. It thins toward its tail and carries an ink edge.
+export function slash(scene) {
+  const geometry = new T.PlaneGeometry(1, 1, 1, n);
+  const pos = geometry.attributes.position.setUsage(T.DynamicDrawUsage);
+  const pace = new T.BufferAttribute(new Float32Array(2 * (n + 1)), 1).setUsage(T.DynamicDrawUsage);
+  geometry.setAttribute('pace', pace);
+  const uniforms = {
+    power: { value: 0 },
+    core: { value: new T.Color() },
+    tint: { value: new T.Color() },
   };
+  const mesh = new T.Mesh(
+    geometry,
+    new T.ShaderMaterial({
+      side: T.DoubleSide,
+      uniforms,
+      transparent: true,
+      depthWrite: false,
+      forceSinglePass: true,
+      vertexShader: `attribute float pace; varying vec2 coord; varying float speed;
+      void main(){coord=uv;speed=pace;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+      fragmentShader: `varying vec2 coord; varying float speed; uniform vec3 tint,core; uniform float power;
+      float hash(float x){return fract(sin(x*91.7)*4373.3);}
+      void main(){
+        float u=coord.x, age=1.-coord.y;
+        float s=u*13., k=floor(s), f=smoothstep(.15,.85,fract(s));
+        float bristle=mix(hash(k),hash(k+1.),f);
+        float reach=mix(.3,1.,bristle)*mix(.55,1.,u);
+        float dry=1.-smoothstep(reach-.22,reach,age);
+        float rim=smoothstep(.93,.965,u);
+        float hot=smoothstep(.45,.88,u)*(1.-age);
+        vec3 col=mix(tint,core,hot);
+        col=mix(col,vec3(.022,.006,.006),rim);
+        float a=mix(.1,.95,pow(u,1.5))*dry;
+        a=mix(a,.8*(1.-smoothstep(.55,1.,age)),rim);
+        gl_FragColor=vec4(col,a*speed*power);
+        #include <colorspace_fragment>
+      }`,
+    }),
+  );
+  mesh.frustumCulled = false;
+  mesh.renderOrder = 1;
+  mesh.visible = false;
+  scene.add(mesh);
+
+  function record(hit, at) {
+    const start = hit - before,
+      count = Math.round((before + after) * rate);
+    const frames = Array.from({ length: count + 1 }, (_, i) => at(start + i / rate));
+    const speeds = frames.map(([, tip], i) => (i ? tip.distanceTo(frames[i - 1][1]) * rate : 0));
+    const locate = (t) => T.MathUtils.clamp((t - start) * rate, 0, count - 1e-6);
+    return {
+      sample(t, base, tip) {
+        const f = locate(t),
+          i = Math.floor(f);
+        base.lerpVectors(frames[i][0], frames[i + 1][0], f - i);
+        tip.lerpVectors(frames[i][1], frames[i + 1][1], f - i);
+        return T.MathUtils.lerp(speeds[i], speeds[i + 1], f - i);
+      },
+      /** Direction of the tip on the way in, as an angle in the picture. */
+      heading(t) {
+        const i = Math.floor(locate(t));
+        const from = frames[Math.max(0, i - 4)][1],
+          to = frames[i][1];
+        return Math.atan2(to.y - from.y, to.x - from.x);
+      },
+    };
+  }
+  const base = new T.Vector3(),
+    tip = new T.Vector3();
+  function draw(path, now, dt, { force, critical }, hero) {
+    const fade = 1 - T.MathUtils.smoothstep(dt, 0.07, 0.25);
+    mesh.visible = fade > 0;
+    uniforms.power.value = fade * Math.min(1, 0.74 + 0.3 * force);
+    uniforms.core.value.set(critical ? '#fff0c2' : hero ? '#ffd488' : '#cfe6f2');
+    uniforms.tint.value.set(critical ? '#e0561b' : hero ? '#e2701a' : '#3a7cab');
+    const root = critical ? 0.08 : 0.28;
+    const length = tail * (critical ? 1.3 : 1);
+    for (let k = 0; k <= n; k++) {
+      const age = k / n;
+      const speed = path.sample(now - age * length, base, tip);
+      pos.setXYZ(2 * k + 1, tip.x, tip.y, tip.z);
+      base.lerp(tip, root + (1 - root) * age ** 0.8 * 0.96);
+      pos.setXYZ(2 * k, base.x, base.y, base.z);
+      const seen = T.MathUtils.smoothstep(speed, 1.6, 4.5);
+      pace.setX(2 * k, seen);
+      pace.setX(2 * k + 1, seen);
+    }
+    pos.needsUpdate = pace.needsUpdate = true;
+    // The steel only catches the light, it does not burn white.
+    path.sample(now, base, tip);
+    ink.uniforms.hotPoint.value.lerpVectors(base, tip, 0.86);
+    ink.uniforms.fireColor.value.copy(uniforms.core.value);
+    ink.uniforms.heat.value = 0.5 * force * Math.exp(-Math.abs(dt) * 24) * fade;
+  }
+  function hide() {
+    mesh.visible = false;
+    ink.uniforms.heat.value = 0;
+  }
+  return { mesh, record, draw, hide };
 }

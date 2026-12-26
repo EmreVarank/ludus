@@ -25,9 +25,9 @@ Durum: `bekliyor`, `sürüyor`, `incelemede`, `bitti`. İlk üç öncelik bitene
 | --- | --- | --- | --- |
 | C1 | Ağır vuruş savunmayı kırınca (2,25 kat hasar) `exchange` blok üretiyor. Test yaz, düzelt | Claude | incelemede |
 | C2 | Savuşturma hızlı veya delici saldırıya karşı tutmayınca tam hasar alınıyor ama blok üretiliyor. Test yaz, düzelt | Claude | incelemede |
-| C3 | Delici (`p`) ve hızlı (`l`) saldırı aynı çekimi üretiyor. Ayrım veri yapısı değişikliği isterse önce öneri paylaş | Claude | Ö1 yanıtını bekliyor |
-| C4 | Merhem kullanılırken savunan rakibin savunması gösterilmiyor | Claude | Ö1 yanıtını bekliyor |
-| A1 | Savunma kırılması, tutmayan savuşturma ve delici saldırı animasyonları | Astra | Ö1 kararını bekliyor |
+| C3 | Delici (`p`) ve hızlı (`l`) saldırı aynı çekimi üretiyor. Ayrım veri yapısı değişikliği isterse önce öneri paylaş | Claude | incelemede |
+| C4 | Merhem kullanılırken savunan rakibin savunması gösterilmiyor | Claude | veri hazır, incelemede. Ekranda görünmesi A1 ile |
+| A1 | Savunma kırılması, tutmayan savuşturma ve delici saldırı animasyonları | Astra | bekliyor, Ö1 alanları `claude/gelistirme` dalında hazır |
 | A2 | Malzeme kopyalanınca `onBeforeCompile` taşınmıyor, ekipman mürekkep çizgisini kaybediyor (`gladiator.js`, `shade`). Zincir ve ahşap sette 15, lejyon setinde 12, başlangıç setinde 3 parça | Astra | bekliyor |
 | A8 | 2B yedekte (`battle.ts`, `playTurn`) kırılan savunma ve tutmayan savuşturma hâlâ blok görünüyor | Astra | bekliyor |
 
@@ -54,12 +54,14 @@ Süreler geliştirme sürümünde, Intel UHD ve 1366×768 ile bir kez ölçüld�
 
 Simülasyon durum başına 200 dövüştü. Basit bir bot kullanıldı, meslek ve talim geliri hesaba katılmadı.
 
-### 4 · Rufus kalite denemesi
+### 4 · Cassius kalite denemesi
+
+Emre 26 Aralık 2026'da denemeyi Rufus'tan oyuncunun gladyatörüne aldı. İş tarifi ve kabul ölçütleri: `HANDOFF.md`, "A6 iş tarifi".
 
 | No | Görev | Sahibi | Durum |
 | --- | --- | --- | --- |
-| A6 | Yalnızca Rufus'u `src/art/rufus.png` kalitesine yaklaştır | Astra | bekliyor |
-| A7 | Emre onaylarsa aynı yöntemi diğer karakterlere uygula. Çizim dilini birleştir, rakip silahlarına ayrı saldırı ver | Astra | A6 ve Emre'nin onayını bekliyor |
+| A6 | Yalnızca Cassius'un yüzünü ve başlangıç kıyafetini (zırh 0) `src/art/rufus.png` çizim kalitesine yaklaştır. Kıyafet parçaları iç içe geçmesin | Claude (Emre devretti) | Emre'nin görsel onayını bekliyor |
+| A7 | Emre onaylarsa aynı yöntemi Rufus dahil diğer karakterlere uygula. Çizim dilini birleştir, rakip silahlarına ayrı saldırı ver | Astra | A6 ve Emre'nin onayını bekliyor |
 
 ### 5 · Kod sağlığı
 

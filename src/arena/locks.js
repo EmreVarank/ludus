@@ -4,9 +4,78 @@ const { sin, cos, PI } = Math;
 const tau = 2 * PI;
 const vec = (...v) => new T.Vector3(...v);
 
+// Galea hangs on the head bone. This is where it sits in the bind space of the skin.
+const socket = vec(0, -0.061, 1.602);
+// Hair is measured from the middle of the skull, by bearing (0 is the face) and polar angle.
+const pivot = vec(0, 0.011, 0.035);
+
+// A small distance map of the fitted head. Without a body it falls back to an ellipsoid.
+export function skullMap(geometry) {
+  const columns = 40,
+    rows = 24;
+  const far = new Float32Array(columns * (rows + 1));
+  const p = geometry?.attributes.position;
+  const ellipsoid = (a, phi) => 1 / Math.hypot((sin(phi) * sin(a)) / 0.076, (sin(phi) * cos(a)) / 0.1, cos(phi) / 0.09);
+  if (p) {
+    const index = geometry.index;
+    const corner = [vec(), vec(), vec()],
+      q = vec();
+    for (let i = 0; i < index.count; i += 3) {
+      let skip = false;
+      for (let k = 0; k < 3; k++) {
+        const v = corner[k].fromBufferAttribute(p, index.getX(i + k));
+        // Leave the ears out. Hair lies on the skull behind them.
+        skip ||= v.z < 1.53 || (Math.abs(v.x) > 0.0745 && v.z < 1.632 && v.y > -0.075);
+        v.sub(socket).sub(pivot);
+      }
+      if (skip) continue;
+      // Sample each face, because the decimated crown has only a few vertices.
+      for (let u = 0; u <= 6; u++)
+        for (let w = 0; w <= 6 - u; w++) {
+          q.set(0, 0, 0)
+            .addScaledVector(corner[0], u / 6)
+            .addScaledVector(corner[1], w / 6)
+            .addScaledVector(corner[2], (6 - u - w) / 6);
+          const d = q.length();
+          const column = Math.round(((Math.atan2(q.x, -q.y) + PI) / tau) * columns) % columns;
+          const n = Math.round((Math.acos(q.z / d) / PI) * rows) * columns + column;
+          far[n] = Math.max(far[n], d);
+        }
+    }
+  }
+  for (let j = 0; j <= rows; j++)
+    for (let i = 0; i < columns; i++) {
+      const n = j * columns + i;
+      if (far[n]) continue;
+      let sum = 0,
+        count = 0;
+      if (p)
+        for (let dj = -2; dj <= 2; dj++)
+          for (let di = -2; di <= 2; di++) {
+            const m = far[T.MathUtils.clamp(j + dj, 0, rows) * columns + ((i + di + columns) % columns)];
+            if (m) {
+              sum += m;
+              count++;
+            }
+          }
+      far[n] = count ? sum / count : ellipsoid((i / columns) * tau - PI, (j / rows) * PI);
+    }
+  // Every bearing meets at the crown, so it needs one shared height.
+  far.fill(Math.max(...far.subarray(0, columns)), 0, columns);
+  return (a, phi) => {
+    const x = ((((a + PI) / tau) % 1) + 1) % 1 * columns,
+      y = T.MathUtils.clamp((phi / PI) * rows, 0, rows - 0.0001);
+    const i = Math.floor(x) % columns,
+      j = Math.floor(y),
+      k = (i + 1) % columns;
+    const row = (m) => T.MathUtils.lerp(far[m * columns + i], far[m * columns + k], x - Math.floor(x));
+    return T.MathUtils.lerp(row(j), row(j + 1), y - j);
+  };
+}
+
 // Coordinates are relative to Galea in the MPFB rest frame, in metres.
 // Across follows the strand width, along follows the root-to-tip direction.
-export function locks(style) {
+export function locks(style, body) {
   const cut = style.cut ?? 0;
   if (cut === 3 && style.beard !== 2) return;
   const pos = [],
@@ -50,89 +119,170 @@ export function locks(style) {
         .addScaledVector(up, depth * (sin(PI * u) - 0.26) * widthFactor);
     });
   }
-  const short = cut === 0;
+  const tips = [];
+  // Braids, bun and beard are drawn on a neutral head. Match them to the chosen face.
+  const fit = [
+    [1, 1.035, 0.95, 1.09][style.face ?? 0],
+    style.woman ? 0.94 : 1,
+    (style.woman ? 0.93 : 1) * (style.face === 2 ? 1.065 : 1),
+  ];
+  function scaled(draw) {
+    const from = pos.length;
+    draw();
+    for (let i = from; i < pos.length; i++) pos[i] *= fit[i % 3];
+  }
   if (cut !== 3) {
-    // One continuous hairline with a higher temple, a dipped nape and an off-centre part.
+    const skull = skullMap(body);
+    const ray = (a, phi) => vec(sin(phi) * sin(a), -sin(phi) * cos(a), cos(phi));
+    const place = (dir, lift) => {
+      const phi = Math.acos(T.MathUtils.clamp(dir.z, -1, 1));
+      const a = phi < 0.001 ? 0 : Math.atan2(dir.x, -dir.y);
+      return dir.clone().multiplyScalar(skull(a, phi) + lift).add(pivot);
+    };
+    // The skin paints short roots along the same line, so the edge of the cap never shows.
+    const rim = (a) => {
+      let low = 0.3,
+        high = 2.4;
+      for (let i = 0; i < 14; i++) {
+        const phi = (low + high) / 2,
+          p = place(ray(a, phi), 0).add(socket);
+        const forehead = 0.017 * T.MathUtils.smoothstep(-p.y, 0.06, 0.125);
+        if (p.z - 1.58 + 0.54 * (p.y + 0.009) - forehead > 0.006) low = phi;
+        else high = phi;
+      }
+      return low;
+    };
+    const line = Array.from({ length: 73 }, (_, i) => rim((i / 72) * tau - PI));
+    const hairline = (a) => {
+      const x = ((((a + PI) / tau) % 1) + 1) % 1 * 72;
+      return T.MathUtils.lerp(line[Math.floor(x)], line[Math.floor(x) + 1], x % 1);
+    };
     surface(
-      58,
-      17,
-      1.08,
+      36,
+      9,
+      0.5,
       (u, v) => {
         const a = u * tau - PI;
-        const theta = a + (short ? 0.51 : -0.19) * (1 - v) + 0.033 * sin(5 * a + 7 * v) * (1 - v);
-        const temple = Math.exp(-((Math.abs(a) - 1.1) ** 2) / 0.058);
-        const end = 1.79 - 0.73 * cos(a) - 0.126 * temple + 0.034 * sin(5 * a) + 0.024 * cos(11 * a);
-        const phi = 0.0001 + v * end;
-        const furrow =
-          sin(PI * v) * (0.0024 * sin(18 * a + 2 * sin(6 * v + a)) + 0.0017 * cos(9 * a - 6 * v));
-        const lift = short ? 0.012 * sin(PI * v) * (0.65 + 0.35 * cos(theta + 0.72)) : 0;
-        return vec(
-          (0.083 + furrow + lift * 0.54) * sin(theta) * sin(phi) - 0.008 * (1 - v),
-          0.009 - (0.108 + furrow + lift) * cos(theta) * sin(phi),
-          0.021 + (0.109 + lift) * cos(phi) + lift,
-        );
+        return place(ray(a, 0.0001 + v * hairline(a)), 0.0045 * (1 - 0.7 * v ** 4));
       },
-      19,
+      16,
     );
-    for (const s of [-1, 1]) {
-      for (let j = 0; j < 3; j++) {
-        const y = -0.047 + j * 0.019;
-        wave(
-          [
-            [s * 0.054, y - 0.002, 0.099],
-            [s * 0.071, y - 0.014, 0.071],
-            [s * 0.08, y + 0.007, 0.045],
-            [s * 0.077, y + 0.022, 0.025 - 0.006 * j],
-            [s * 0.072, y + 0.03, 0.022 - 0.007 * j],
-          ],
-          0.014,
-          0.006,
-          0.85 + 0.22 * j,
-          [s, -0.4, 0],
-          8,
-        );
+    // One lock: an arched ribbon that leaves the scalp, overlaps the lock below and
+    // narrows to a point. Its path is a list of bearings on the skull with a lift.
+    const lock = (path, width, body, shade, steps = 5, blunt = 0) => {
+      const points = Array.from({ length: steps + 1 }, (_, j) => {
+        const { dir, lift } = path(j / steps);
+        return { p: place(dir, lift), up: dir };
+      });
+      const base = pos.length / 3;
+      points.forEach(({ p, up }, j) => {
+        const v = j / steps;
+        const along = points[Math.min(steps, j + 1)].p.clone().sub(points[Math.max(0, j - 1)].p).normalize();
+        const across = along.clone().cross(up).normalize();
+        const w = width * Math.max(0.09, blunt + (1 - blunt) * Math.min(1, 0.55 + 1.8 * v) * (1 - v ** 2.4));
+        if (j === steps) tips.push(w);
+        for (const k of [-1, 0, 1]) {
+          const q = p
+            .clone()
+            .addScaledVector(across, k * w)
+            .addScaledVector(up, k ? -body * 0.55 * (1 - v) : body * (1 - 0.6 * v));
+          pos.push(q.x, q.y, q.z);
+          // Roots sit in the shade of the lock above, tips catch the light.
+          const l = shade * (0.68 + 0.4 * v) * (k ? 0.88 : 1.08);
+          colors.push(pigment.r * l, pigment.g * l, pigment.b * l);
+          uv.push((k + 1) / 2 + base * 0.37, v);
+        }
+        if (j)
+          for (const k of [0, 1]) {
+            const m = base + j * 3 + k;
+            indices.push(m - 3, m - 2, m + 1, m - 3, m + 1, m);
+          }
+      });
+    };
+    const chance = (n) => {
+      const x = sin(n * 127.1 + 11.7) * 43758.5453;
+      return x - Math.floor(x);
+    };
+    if (cut === 0) {
+      // Rows run from the hairline up to the crown, each lying over the one below it.
+      const rowsOf = [42, 40, 38, 33, 26, 18, 10];
+      rowsOf.forEach((count, row) => {
+        const height = 1 - row / rowsOf.length;
+        for (let i = 0; i < count; i++) {
+          const n = row * 41 + i;
+          const a = ((i + 0.5 * (row % 2) + 0.8 * (chance(n) - 0.5)) / count) * tau - PI;
+          const front = Math.max(0, cos(a)),
+            back = Math.max(0, -cos(a));
+          const edge = hairline(a);
+          const from = edge * Math.max(0.05, height * 0.93 - 0.05 + 0.12 * (chance(n + 7) - 0.5));
+          // Combed forward from the crown: long over the brow, close at the ears and nape.
+          const length = (0.5 + 0.12 * front - 0.04 * back) * (0.75 + 0.5 * chance(n + 3));
+          const to = Math.min(edge + 0.045 * back - 0.05 + 0.08 * chance(n + 5), from + length);
+          // Neighbours lean together, so the hair falls in loose clumps.
+          const sweep = 0.34 + 0.2 * front + 0.17 * sin(5 * a + 1.3 * row) + 0.14 * (chance(n + 9) - 0.5);
+          const top = 0.0035 + 0.0085 * (1 - height) + 0.0055 * front * (1 - Math.abs(height - 0.62));
+          lock(
+            (v) => {
+              const bend = v * v * (3 - 2 * v);
+              return {
+                dir: ray(a + sweep * bend, from + (to - from) * v),
+                lift: 0.003 + top * (0.35 + 0.85 * sin(PI * Math.min(1, 0.12 + 0.74 * v))) * (1 - 0.35 * v),
+              };
+            },
+            0.0076 + 0.0036 * chance(n + 13),
+            0.0024,
+            0.9 + 0.13 * sin(7 * a + row) + 0.2 * chance(n + 17),
+          );
+        }
+      });
+    } else {
+      // Combed back into the bun, or parted in the middle and drawn down to the braids.
+      const gather = (dir, target, lift, from = 0) => (v) => {
+        const t = from + (1 - from) * v;
+        const angle = dir.angleTo(target),
+          d = Math.max(0.0001, sin(angle));
+        return {
+          dir: dir
+            .clone()
+            .multiplyScalar(sin((1 - t) * angle) / d)
+            .addScaledVector(target, sin(t * angle) / d)
+            .normalize(),
+          lift: 0.0022 + lift * sin(PI * Math.min(1, 0.1 + 0.8 * v)),
+        };
+      };
+      if (cut === 1) {
+        const knot = vec(0, 0.052, 0.078).normalize();
+        for (let i = 0; i < 58; i++) {
+          const a = ((i + 0.3 * chance(i)) / 58) * tau - PI;
+          const root = ray(a, hairline(a) * (0.985 - 0.05 * chance(i + 5)));
+          lock(gather(root, knot, 0.0055 + 0.003 * chance(i + 2)), 0.0098, 0.0032, 0.9 + 0.45 * chance(i + 9), 8, 0.55);
+        }
+        for (const s of [-1, 1])
+          lock(
+            (v) => ({ dir: ray(s * (1.02 + 0.1 * v), hairline(s * 1.02) * (0.96 + 0.3 * v)), lift: 0.004 + 0.004 * sin(PI * v) }),
+            0.0042,
+            0.0016,
+            1.1,
+            6,
+          );
+      } else {
+        for (const s of [-1, 1]) {
+          const ear = vec(s * 0.06, 0.03, 0.028).normalize();
+          for (let i = 0; i < 36; i++) {
+            // Roots follow the parting from the brow to the nape, then the front hairline and the nape.
+            const v = i / 29,
+              a = i < 29 ? 0.12 + (i - 22) * 0.18 : 1.75 + (i - 29) * 0.2;
+            const root =
+              i < 22
+                ? ray(s * (v * 1.32 < 0.5 ? 0.05 : PI - 0.05), Math.abs(v * 1.32 - 0.5) * 2 * hairline(v * 1.32 < 0.5 ? 0 : PI) * 0.97)
+                : ray(s * a, hairline(s * a) * 0.98);
+            lock(gather(root, ear, 0.006 + 0.003 * chance(i + 4)), 0.0102, 0.0032, 0.88 + 0.45 * chance(i + 9), 5, 0.5);
+          }
+        }
       }
     }
-    if (short) {
-      // Stagger overlapping curls rather than ending them on a straight fringe.
-      for (let i = 0; i < 9; i++) {
-        const x = -0.056 + i * 0.013;
-        const z = 0.084 + 0.008 * sin(i * 2.6) - (0.017 * Math.abs(i - 5)) / 5;
-        const sweep = 0.017 + 0.008 * cos(i * 2.1);
-        const y = 0.00095 * (i - 4) ** 2;
-        wave(
-          [
-            [x - 0.012, -0.005, 0.119],
-            [x - 0.016, -0.046 + y, 0.136 - 0.0014 * (i - 4) ** 2],
-            [x + 0.006, -0.088 + y, 0.116 - 0.0009 * (i - 4) ** 2],
-            [x + sweep, -0.098 + y, z + 0.007],
-            [x + sweep - 0.006, -0.09 + y, z - 0.012],
-          ],
-          0.018 + 0.003 * cos(i),
-          0.011,
-          1 + 0.39 * cos(3 * i),
-          [0, -1, 0.6],
-          9,
-        );
-      }
-      for (let j = 0; j < 6; j++) {
-        const x = -0.051 + 0.016 * j;
-        wave(
-          [
-            [x + 0.014, 0.074, 0.073],
-            [x - 0.004, 0.037, 0.12],
-            [x - 0.011, -0.011, 0.144 - 0.0016 * (j - 2) ** 2],
-            [x + 0.014, -0.063, 0.125],
-            [x + 0.034, -0.068, 0.1],
-          ],
-          0.019,
-          0.009,
-          0.92 + 0.34 * sin(2 * j),
-          [0, -0.25, 1],
-          8,
-        );
-      }
-    } else if (cut === 1) {
+    scaled(() => {
+      if (cut === 1) {
       // Fold the bun back into the crown with a spiral seam.
       surface(
         32,
@@ -140,12 +290,12 @@ export function locks(style) {
         1.08,
         (u, v) => {
           const a = u * tau + v * 3.2;
-          const r = 0.055 * sin(v * PI) * (0.97 + 0.045 * cos(9 * tau * u));
-          return vec(r * sin(a), 0.062 + r * cos(a) - v * 0.022, 0.087 + v * 0.083);
+          const r = 0.05 * sin(v * PI) ** 0.8 * (0.97 + 0.045 * cos(9 * tau * u));
+          return vec(r * sin(a), 0.062 + r * cos(a) - v * 0.012, 0.118 - 0.036 * cos(v * PI));
         },
         12,
       );
-    } else {
+      } else if (cut === 2) {
       for (const s of [-1, 1]) {
         for (let n = 0; n < 3; n++) {
           surface(
@@ -179,9 +329,11 @@ export function locks(style) {
           5,
         );
       }
-    }
+      }
+    });
   }
-  if (style.beard === 2) {
+  if (style.beard === 2)
+    scaled(() => {
     surface(
       34,
       9,
@@ -197,7 +349,7 @@ export function locks(style) {
       },
       14,
     );
-  }
+    });
   const geometry = new T.BufferGeometry();
   geometry.setAttribute('position', new T.Float32BufferAttribute(pos, 3));
   geometry.setAttribute('color', new T.Float32BufferAttribute(colors, 3));
@@ -217,7 +369,7 @@ export function locks(style) {
       float u=fiber.x+.067*sin(fiber.x*4.+fiber.y*5.)+.035*sin(15.*fiber.y+fiber.x*7.);
       float fade=1.-smoothstep(.018,.09,fwidth(u));
       float thread=sin(67.*u+.7*sin(35.*u))*.16+.12*cos(96.*u);
-      float wave=.82+.21*sin(6.283*u)+.09*cos(19.*u)+fade*thread;
+      float wave=.86+.1*sin(6.283*u)+.07*cos(19.*u)+fade*thread;
       float glint=exp(-pow(abs(fiber.y-.44+.098*sin(3.*u))*8.,2.));
       float rim=abs(dot(normal,normalize(vViewPosition)));
       outgoingLight=outgoingLight*wave+vec3(.042,.021,.009)*glint*wave;
@@ -228,10 +380,6 @@ export function locks(style) {
   };
   const mesh = new T.Mesh(geometry, material);
   mesh.name = 'Locks';
-  mesh.scale.set(
-    [1, 1.035, 0.95, 1.09][style.face ?? 0],
-    style.woman ? 0.94 : 1,
-    (style.woman ? 0.93 : 1) * (style.face === 2 ? 1.065 : 1),
-  );
+  mesh.userData.tips = tips;
   return mesh;
 }

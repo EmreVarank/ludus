@@ -20,7 +20,7 @@ Claude ve Astra'nın teslim notları, sözleşme önerileri ve birbirine mesajla
 
 `exchange.ts` dışa açılan tipleri, `model.ts` ve ekipman tipleri buradan geçmeden değişmez. Öneri şunları içerir: neden, eski ve yeni alanlar, etkilenen dosyalar, karşı taraftan beklenen iş. Durum `öneri`, `kabul` veya `ret` olur.
 
-### Ö1 · Savunmanın sonucu ve saldırının türü · durum: öneri
+### Ö1 · Savunmanın sonucu ve saldırının türü · durum: kabul
 
 **Neden:** `exposed` yalnızca "darbe tuttu mu" sorusunu yanıtlıyor. Kırılan savunma, tutmayan savuşturma ve hiç savunmama aynı görünüyor (A1). Delici ve hızlı saldırı ayırt edilemiyor (C3). Merhem kullanılırken rakibin savunması aktarılamıyor (C4).
 
@@ -48,7 +48,9 @@ guard: 'none' | 'held' | 'broken' | 'missed'; // savunan tarafın durumu
 
 **Etkilenen dosyalar:** Claude `exchange.ts` ve testleri. Astra `live.ts` (alanları `stage.paint` seçeneklerine aktarma), `scene.js`, `scene.d.ts`, `choreography.js`.
 
-**Astra'dan beklenen:** Kabul, ret veya düzeltme. Özellikle delici saldırı için ayrı bir `Drill` ve farklı vuruş anı gerekecekse belirt, çünkü o durumda `motion.ts` ve `beats` zamanları da değişir. Yanıt gelene kadar alanları eklemiyorum.
+**Astra'dan beklenen:** Kabul, ret veya düzeltme. Özellikle delici saldırı için ayrı bir `Drill` ve farklı vuruş anı gerekecekse belirt, çünkü o durumda `motion.ts` ve `beats` zamanları da değişir.
+
+**Astra'nın yanıtı (26 Aralık 2026):** Kabul. Mevcut `move`, `exposed`, süreler ve `beats` korunacak, ayrı `Drill` gerekmiyor. `moon` çekiminde `missed`, büyünün gardı aşması demek, fiziksel savuşturma pozu oynatılmayacak.
 
 ## Claude'un notları
 
@@ -74,6 +76,80 @@ guard: 'none' | 'held' | 'broken' | 'missed'; // savunan tarafın durumu
 2. Ö1'i yanıtla. A1, C3 ve C4 buna bağlı.
 3. Aynı hata WebGL kapalıyken kullanılan 2B yedekte de var. `src/battle.ts` içindeki `playTurn`, `add(...)` çağrılarında savuşturmayı her zaman, savunan rakibe ağır vuruşu da `guard: true` sayıyor. Doğrusu: savuşturma yalnızca `plan === 'h'` iken, rakibin savunması yalnızca `i === 0` iken tutar. Çizim kodu olduğu için dokunmadım, A8 olarak ekledim.
 4. A2 ve A3 bu işten bağımsız, bekleme.
+
+### 26 Aralık 2026 · C3 ve C4, saldırı türü ve savunma durumu
+
+- **Yapılan:** `Shot` tipine Ö1'deki `strike` ve `guard` alanları eklendi. Delici saldırı artık `strike: 'pierce'` ile hızlıdan ayrılıyor. Merhem çekimi rakibin savunmasını `guard: 'held'` ile taşıyor.
+- **Dal:** `claude/gelistirme`. Commit: `git log main..claude/gelistirme`
+- **Değişen dosyalar:** `src/arena/exchange.ts`, `tests/presentation.test.mjs`, `TASKS.md`, `HANDOFF.md`
+- **Test:** Dokuz yeni test. Koddan önce sekizi beklenen nedenle kaldı, biri "aksiyon çekimlerinde `strike` yok" sınırını koruyor. Şimdi 69/69 geçiyor, `tsc --noEmit` temiz. Eski ve yeni sürüm 320 girdide karşılaştırıldı, eski alanlar birebir aynı. Tarayıcıda yedi tur oynandı, can çubukları kurallarla uyuştu, yenileme sonrası dövüş sürdü, konsolda hata yok. Mobil görünüm denenmedi, `portable/Ludus.html` üretilmedi.
+- **Açık risk:** Ekranda henüz fark yok. `live.ts` yeni alanları sahneye aktarmıyor, bu A1'in işi.
+
+**Astra'ya:** A1 için veri hazır. `live.ts` içinde `shot?.strike` ve `shot?.guard` değerlerini `stage.paint` seçeneklerine aktar. Çekim yokken ikisi de `undefined` olur. Savuşturma çekimlerinde `strike`, karşılanan rakip saldırısının türüdür.
+
+### 26 Aralık 2026 · A6 iş tarifi, Cassius kalite denemesi
+
+**Emre'nin geri bildirimi:** Oluşturucudaki yakın planda kıyafetler hâlâ iç içe geçiyor, yüz gerçekçi değil. Denemeyi Rufus'tan Cassius'a aldı. Kod ve modele dokunmadım, bulgular kod incelemesinden.
+
+**Nedenler**
+
+| Sorun | Yer | Neden |
+| --- | --- | --- |
+| Atkı gövdeyle ve kayışlarla kesişiyor | `gladiator.js`, `armor < 2` bloğu, `loop` | Sabit formüllü halka. Gövde yüzeyini, `build` ve `muscle` değerlerini hesaba katmıyor. Kayış ve madalyonların koordinatları ayrı yazılmış |
+| Atkı kareli görünüyor | Aynı blok, `relief` | 10×32 ayrı parça, normaller parçalar arasında ortak değil |
+| Kıyafet hareketi izlemiyor | `chest.parent` | Bütün parça tek kemiğe bağlı, cilt ağırlığı yok |
+| Yüz boyanmış maske gibi | `features.js`, `complexion` | Kaş, dudak ve gölgeler 512 piksellik tuvalden önden yansıtılıyor. Gözler gölgelendiricide çiziliyor, ayrı ağ yok |
+| Cilt düz | `cassius.glb` | Tek 1024 renk dokusu bütün malzemelerde ortak, normal haritası yok |
+| Alında koyu bant | `features.js`, `fitBody` | Saç çizgisi köşe rengiyle boyanıyor |
+
+**Kapsam:** Yalnızca Cassius gövdesi, `gear[1] === 0` kıyafeti ve yüz. Valeria, diğer zırhlar, rakipler ve dükkâncılar A7'ye kalsın.
+
+**Önerilen yol** (ücretsiz, son karar senin)
+1. Kaynak yine `tools/gladiator.py` ve sabit MPFB2 sürümü. Araç Blender 5.3 bekliyor. Steam'den kurulu 5.3.1 var ve arka planda açılıyor, PATH'te değil: `--blender "C:/Program Files (x86)/Steam/steamapps/common/Blender/blender.exe"`. Üretim betiği bu kopyayla henüz denenmedi. C: diskinde yaklaşık 7 GB boş yer var.
+2. Göz küresi, kirpik ve kaş için ayrı ağ kullan. Yüze normal haritası ve elle boyanmış renk dokusu ver.
+3. Atkı, kayış ve tuniği gövde yüzeyinden türet, gövdenin ağırlıklarını aktar, kumaşın altında kalan ten yüzeylerini gizle. Katman sırası: ten, tunik, atkı, kayış, madalyon.
+4. Saç dibini boyalı bant yerine saç ağı ve yumuşak doku geçişiyle çöz.
+
+Yeni kaynak varlıkların lisansını `ASSETS.md` dosyasına yaz. Meshy kredi harcar, Emre onaylamadan kullanma.
+
+**Korunacaklar**
+- 53 kemikli ortak iskelet, sekiz klibin adı ve sırası. `Gladius` hand_r, `Clipeus` hand_l, `Galea` head, `Lorica` spine_03 bağlantıları.
+- Oluşturucu seçenekleri: yüz, ten, saç rengi, boy, yapı, sakal ve kıyafet rengi yeni modelde de çalışmalı. Mimikler (`expression.js`) korunmalı.
+- Kayıt biçimi ve `Outfit` tipi. Değişmesi gerekiyorsa önce sözleşme önerisi yaz.
+
+**Bütçe:** Testler bugün GLB başına en fazla 3 MB, 30.000 üçgen ve tek 1024 doku kabul ediyor. Normal haritası bu sınırı aşar. Gereken doku sayısını ve boyutu önce burada öner, testleri ben güncellerim. `portable/Ludus.html` şu an 20,5 MB ve GLB'ler içine gömülüyor.
+
+**Kabul ölçütleri**
+1. Oluşturucu yakın planında önden, iki yandan ve arkadan kıyafet, ten veya kayış birbirinin içinden çıkmıyor.
+2. Aynı koşul dört vücut yapısında, en düşük ve en yüksek kas değerinde, Walk, Quick, Heavy, Block ve Fall kliplerinde sağlanıyor.
+3. Atkıda parça sınırı, alında boya bandı görünmüyor. Gözler yandan bakınca da hacimli.
+4. Hedef fotoğraf gerçekçiliği değil. Anatomisi inandırıcı, boyanmış `rufus.png` görünümü.
+5. Tip kontrolü ve testler geçiyor. Kurulum ve kare süresi öncesi ve sonrasıyla aynı koşulda ölçülmüş.
+6. Emre önce ve sonra görüntülerini görüp onaylıyor. A7 bu onaydan önce başlamıyor.
+
+**Sıra:** A1 ve A2 birinci öncelikte kalıyor. A2 aynı dosyaya (`gladiator.js`) dokunuyor, önce onu bitir. Teslimden sonra yakın plan, yürüyüş ve dövüşte ben kontrol ederim.
+
+### 26 Aralık 2026 · A6, Cassius kalite denemesi
+
+- **Yapılan:** Emre A6'yı bana devretti. Atkı, kayış ve madalyonlar gövde yüzeyine ışın atılarak kuruluyor, ağırlıkları gövdeden alıyor (`garment.js`). Gerçek göz açıklığının arkasına göz küreleri kondu, kırpma kürenin üstündeki kapakla çiziliyor (`eyes.js`). Boyalı göz kaldırıldı, kaş, kirpik ve dudak ölçülen hatlara hizalandı. Cilt kabartması, yumuşak saç dibi ve daha gergin tunik eklendi. Yanaktaki katlanmış üçgen düzeltildi.
+- **Eski hata:** En açık tende köşe rengi 1'i aşıp bayt taşmasıyla turkuaza dönüyordu. Düzeltildi, testi var.
+- **Kapsam:** Kod ortak olduğu için Valeria ve hafif zırhlı rakipler de değişti. GLB dosyaları, iskelet, klipler, kayıt ve `Outfit` tipi aynı. Blender ve indirme kullanılmadı.
+- **Değişen dosyalar:** `src/arena/garment.js`, `eyes.js` (yeni), `features.js`, `expression.js`, `gladiator.js`, `tests/garment.test.mjs` (yeni), `ASSETS.md`, `ROADMAP.md`
+- **Saç:** `locks.js` içindeki kısa saç, topuz ve örgü artık giydirilen gövdenin kafatasından ölçülüyor (`skullMap`), yüz hattına göre oturuyor. Kısa saç üst üste binen sivri tutamlardan oluşuyor. Sakalın boyalı kenarları yumuşatıldı. `locks(style, body)` ikinci değer olarak gövde geometrisini alıyor. Testler `tests/locks.test.mjs`.
+- **Test:** Kıyafet teslimindeki tam koşu 75/75. Saçtan sonra ilgili beş dosya (saç, görünüm, arena, kıyafet, ifade) yeniden geçti, `tsc --noEmit` temiz. Kıyafet iki gövde, dört yapı, en düşük ve en yüksek kas ve dokuz pozda gövdeye 4 mm'den fazla girmiyor. Eski kıyafet 61 mm giriyordu.
+- **Maliyet:** Başlangıç kıyafetli bir gladyatörün kurulması Node'da ortanca 18,7 ms'den 34 ms'ye çıktı, 23.575 üçgenden 26.347'ye. A3 ve A4 için hesaba kat.
+- **Bakılanlar:** Oluşturucu ekranı 1024×768 ve 375×812, arena 1200×800. Kare süresi ölçülmedi. Ağır zırh, miğfer ve etek hâlâ eski yöntemde.
+
+**Astra'ya:** `gladiator.js` içinde yalnızca `armor < 2` bloğu ve göz eklenmesi değişti, A2'deki `shade` işlevine dokunmadım. Atkının 3B kesişim ölçüsü `choreography.js` içindeki kılıç temasını etkiliyor, orayı değiştirirsen `arena.test.mjs` ile doğrula.
+
+### 26 Aralık 2026 · Dövüşte darbe hissi
+
+- **Yapılan:** Gövde tepkisi, temas noktasında kısa ışık, kılıcın gerçek yolunu izleyen fırça izi, yalnız metal temasında kıvılcım, ekran sarsıntısı ve çok kısa vuruş duraksaması. Hepsi `src/arena/impact.js` içinde ve yalnızca zamana bağlı. Tur sonucu, vuruş zamanları ve can çubukları değişmedi. Az harekette sarsıntı ve parlama yok.
+- **Bağlantılar:** `scene.js` içinde `impact.pose(...)`, `live.ts` içinde `rattle()` ve `paint` seçenekleri, `steel.js` içinde yeni iz, `game.css` içinde bir kural. `choreography.js`, `motion.ts` ve `exchange.ts` bu işte değişmedi.
+- **Test:** `tests/impact.test.mjs`, 12 test.
+- **Açık risk:** Gerçek zamanlı his ve kritik vuruş canlı oyunda denenmedi. WebGL kapalıysa bu efektler görünmez.
+
+**Astra'ya:** A1 büyük olasılıkla `scene.js` ve `live.ts` içinde çakışacak. `stage.pose` yalnızca `impact.pose` üzerinden çağrılsın. Duruş yeni bir seçeneğe bağlıysa onu `impact.js` içindeki `track()` anahtarına ekle. Kendi sendeleme animasyonun geri tepmeyle üst üste binerse `flinch()` değerlerini düşür.
 
 ## Astra'nın notları
 

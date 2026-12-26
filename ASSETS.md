@@ -23,6 +23,7 @@ Hareket eşlemesi sırasıyla Idle → Sword_Idle, Quick → Punch_Jab (ayna ve 
 | `arena/cassius.glb` ve `arena/valeria.glb` | Yukarıdaki sabit MPFB2 sürümünün MakeHuman temel ağı, şekil hedefleri ve oyun iskeleti. İkinci gövde ayrı kadın şekil hedefleri ile üretildi, ortak iskelete oturtuldu. Altı dövüş hareketi aynı Quaternius kaynağından. | CC0 1.0, işlenmiş modeller depoda ve çevrimdışı HTML'de yeniden dağıtılabilir. |
 | Display, Walk | Ludus için `tools/gladiator.py` içinde yazılmış pozlar ve ters kinematik. İki GLB içine gömülü. | CC0 1.0 |
 | Saç tutamları, sakal, yüz boyası, pelerin, kanat ve bilek süsü | Ludus için `src/arena/locks.js`, `features.js` ve `gladiator.js` içinde oluşturulan yeni görsel öğeler. | Yeni görsel öğeler CC0 1.0. Önceden var olan kodun ve görsellerin lisansı değişmez. |
+| Göz küreleri, yün atkı, göğüs kayışları ve madalyonlar | Ludus için `src/arena/eyes.js` ve `src/arena/garment.js` ile çalışma anında, gövde yüzeyinden üretilir. Dış varlık yok. | Üretilen görsel öğeler CC0 1.0. |
 | Katmanlı saç, örgü, topuz, sakal dokusu, göz ve mimikler | Ludus için `src/arena/locks.js`, `src/arena/features.js` ve `src/arena/expression.js` ile çalışma anında üretilir. | Üretilen görsel öğeler CC0 1.0. |
 
 Kılıç çeşitleri ve aslan kabartması oyunun mevcut `src/arena/forge.js` dosyasından yeni iskelete uyarlandı. Dışarıdan başka doku, ses veya model alınmadı.

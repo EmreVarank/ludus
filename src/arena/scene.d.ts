@@ -1,4 +1,5 @@
 import type { Drill } from './motion';
+import type { Shot } from './exchange';
 export interface Outfit {
   dye: string;
   metal: string;
@@ -25,6 +26,9 @@ export interface Direction {
   loser?: number;
   fall?: number;
   critical?: boolean;
+  shot?: Shot;
+  strike?: Shot['strike'];
+  guard?: Shot['guard'];
   floor?: number;
   crown?: number;
   occupancy?: number;

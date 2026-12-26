@@ -132,6 +132,7 @@ Kaynak kapsamı `README.md`, giriş ve yapılandırma, `src/` altındaki 12 Type
 - [x] **25 Aralık 2026.** Altı yuvanın modelleri ve gladyatörün görünümü çantada, profilde, şehirde ve arenada aynı kaynaktan okunuyor. Çanta ve profilde sürükleyerek döndürme, nefes, bakış, kılıç inceleme ve ağırlık aktarımı var. Güç, canlılık ve çeviklik vücut oranlarını veya duruşu değiştiriyor.
 - [x] **25 Aralık 2026.** Göğüs kayışları gövde kesitine göre dış yüzeye yerleştiriliyor. Zırhsız ve hafif zırhlı oyuncu/rakip modellerinde kayışların altına keten tunik ekleniyor; ağır göğüs zırhları korunuyor.
 - [x] Altı rakibe ayrı donanım ve vücut oranları verildi. Hamle bilgisi ve karşı hamle ipucu kaldırıldı. Eylem tuşları temel değerleri gösteriyor. Eski devam kayıtlarındaki hamleler gizli kalıyor.
+- [x] **26 Aralık 2026.** Başlangıç kıyafeti gövde yüzeyinden türetiliyor ve iskelete bağlı. Yüzde boyalı göz yerine göz küreleri var, kaş ve dudak boyası modele hizalandı. Emre'nin görsel onayı bekleniyor. Saç, seçilen yüzün kafatasından ölçülerek kurulan tutamlardan oluşuyor. Miğfer ve ağır zırhlar henüz eski yöntemde.
 - [ ] WebGL 2 olmayan cihazlardaki eski çizimler için ayrıntılı görünüm desteğini genişlet.
 
 ### P1 · Şehir, mobil ve performans

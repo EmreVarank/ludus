@@ -2592,3 +2592,5 @@ dialog.character {
   .fight:has(.combatants) .tip { top: 12%; }
 }
 .fight:has(.combatants) { isolation: isolate; }
+/* Clip the shaking picture, or phones widen the page for its zoomed edges. */
+body:has(> .fight) { position: relative; }

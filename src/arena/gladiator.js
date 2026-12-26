@@ -1,7 +1,9 @@
 import * as T from 'three';
 import { athlete } from './athlete.js';
 import { expressionAt } from './expression.js';
-import { fitBody } from './features.js';
+import { fitBody, fitSkull } from './features.js';
+import { eyes } from './eyes.js';
+import { harness } from './garment.js';
 import { locks } from './locks.js';
 import { weaponMesh, insignia, sculpt } from './forge.js';
 
@@ -26,11 +28,13 @@ export function gladiator(asset, style, side = 0) {
   const owned = new Set();
   const expression = new T.Vector4(0, 0, 0, 0);
   const portrait = fitBody(body, style, expression);
+  const gaze = eyes(body, style, expression, fitSkull(style));
+  body.parent.add(gaze);
   function pose(name, t, weight = 1, clock = t) {
     actor.pose(name, t, weight);
     expressionAt(name, t, clock, style.face ?? 0, expression);
   }
-  owned.add(body.geometry);
+  owned.add(body.geometry).add(gaze.geometry).add(gaze.material);
   const add = (mesh) => {
     if (mesh) {
       owned.add(mesh.geometry);
@@ -80,7 +84,7 @@ export function gladiator(asset, style, side = 0) {
   if (guard === 3) shield.scale.set(1, 1, 1.41);
   helmet.visible = !!helm;
   if (!helm) {
-    const hair = add(locks(style));
+    const hair = add(locks(style, body.geometry));
     if (hair) {
       owned.add(hair.material);
       hair.position.copy(helmet.position);
@@ -117,65 +121,9 @@ export function gladiator(asset, style, side = 0) {
     lion.rotation.z = -Math.PI / 2;
   }
   if (armor < 2) {
-    const straps = add(
-      sculpt(chest.parent, ({ trim, bead, relief }) => {
-        for (const s of [-1, 1]) {
-          const path = [
-            [0.116 * s, -0.053, 1.421],
-            [0.118 * s, -0.121, 1.36],
-            [0.067 * s, -0.16, 1.3],
-            [0, -0.163, 1.235],
-            [-0.089 * s, -0.137, 1.152],
-            [-0.132 * s, -0.116, 1.085],
-          ];
-          trim('#623323', path, 0.023);
-          trim(
-            '#f0ad54',
-            path.map(([x, y, z]) => [x, y - 0.022, z]),
-            0.002,
-          );
-          bead('#e9ac53', path[1], [0.022, 0.029, 0.022]);
-          trim(
-            '#44221a',
-            [
-              [s * 0.124, -0.034, 1.424],
-              [s * 0.134, 0.044, 1.388],
-              [s * 0.065, 0.091, 1.231],
-              [0, 0.099, 1.115],
-            ],
-            0.021,
-          );
-        }
-        // A short, folded wool mantle ties the shoulder straps into the neckline.
-        const wool = new T.Color(style.dye);
-        const loop = (a, t) => [
-          (0.079 + 0.113 * t) * Math.sin(a),
-          -0.043 - (0.076 + 0.069 * t) * Math.cos(a),
-          1.482 -
-            0.106 * t -
-            0.063 * t * Math.cos(a) -
-            0.015 * Math.sin(a) * t +
-            0.005 * Math.sin(t * 15 + a * 2),
-        ];
-        const colors = [1.14, 0.9, 0.69, 1.1, 0.9, 0.66, 1.08, 0.81, 0.64];
-        for (let j = 0; j < 10; j++) {
-          for (let k = 0; k < 32; k++) {
-            const a = (Math.PI * k) / 16,
-              b = (Math.PI * (k + 1)) / 16;
-            const tint = j === 9 ? style.gold : wool.clone().multiplyScalar(colors[j]);
-            relief(tint, [loop(a, j / 10), loop(a, (j + 1) / 10), loop(b, (j + 1) / 10), loop(b, j / 10)]);
-          }
-        }
-        bead(style.gold, [-0.133, -0.136, 1.39], [0.048, 0.022, 0.048]);
-        bead('#9c4622', [-0.133, -0.152, 1.39], [0.037, 0.013, 0.037]);
-        bead('#ffd579', [-0.133, -0.165, 1.39], [0.024, 0.009, 0.024]);
-        bead(style.gold, [0, -0.19, 1.235], [0.036, 0.016, 0.036]);
-        bead('#862c17', [0, -0.204, 1.235], [0.021, 0.008, 0.021]);
-      }),
-    );
-    straps.name = 'Harness';
-    straps.position.copy(chest.position);
-    straps.quaternion.copy(chest.quaternion);
+    const outfit = harness(body, style);
+    for (const layer of outfit.children) owned.add(layer.geometry).add(layer.material);
+    body.parent.add(outfit);
   }
   for (const s of ['l', 'r']) {
     const arm = get('Manica_' + s),

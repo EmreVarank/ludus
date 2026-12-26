@@ -4,7 +4,8 @@ import { playerOutfit, rivalOutfit } from '../appearance';
 import { loaded } from './bodies.js';
 import { mount } from './scene.js';
 import { drills } from './motion';
-import { exchange, type Beat } from './exchange';
+import { exchange, type Beat, type Shot } from './exchange';
+import { tremor } from './impact.js';
 
 let stage: ReturnType<typeof mount>;
 let screen: HTMLCanvasElement;
@@ -76,6 +77,7 @@ export function startLive(state: Scene, finish: () => void) {
   active = undefined;
   if (unavailable) return false;
   const { el, c, calm } = state;
+  const arena = el.parentElement!;
   const look = [playerOutfit(s), rivalOutfit(state.enemy - 3)],
     key = JSON.stringify(look);
   if (!look.every(loaded)) return false;
@@ -117,7 +119,15 @@ export function startLive(state: Scene, finish: () => void) {
     }
   });
   ob.observe(el);
+  // The whole picture shakes together, so the feet never slide over the painted sand.
+  function rattle(shot?: Shot, time = 0) {
+    const { x, y, scale } = tremor(shot?.move ?? 'quick', time, { shot }, calm || !shot);
+    const size = Math.min(state.w, state.h);
+    const next = scale === 1 ? '' : `translate(${x * size}px, ${y * size}px) scale(${scale})`;
+    if (arena.style.transform !== next) arena.style.transform = next;
+  }
   function stop() {
+    rattle();
     ob.disconnect();
     state.ob?.disconnect();
   }
@@ -133,6 +143,8 @@ export function startLive(state: Scene, finish: () => void) {
     prev = performance.now();
   }
   function draw(now: number) {
+    // Measure the layout at rest.
+    rattle();
     const shot = seq?.shots.find((a) => elapsed < a.start + a.length) ?? seq?.shots.at(-1);
     const move = shot?.move ?? 'quick';
     const time = shot ? Math.min(1, (elapsed - shot.start) / shot.length) * drills[move].duration : 0;
@@ -150,7 +162,9 @@ export function startLive(state: Scene, finish: () => void) {
       exposed: shot?.exposed,
       flip: shot?.flip,
       action: shot?.action,
-      critical: shot?.beats.some((b) => b.critical && Math.abs(elapsed - b.at) < 0.32),
+      strike: shot?.strike,
+      guard: shot?.guard,
+      shot,
       loser,
       fall: loser < 0 ? 0 : Math.min(1, Math.max(0, since / 1.35)),
     });
@@ -160,6 +174,7 @@ export function startLive(state: Scene, finish: () => void) {
         const dt = elapsed - beat.at;
         if (dt >= -0.42 && dt <= 0.55) accent(state, beat, dt);
       }
+    rattle(shot, time);
   }
   function loop(now: number) {
     if (!el.isConnected || active?.scene !== state) {
