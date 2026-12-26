@@ -1,0 +1,468 @@
+/* The town screen: signs over the buildings, the two strips on top and the menu.
+   No blur and nothing that keeps moving, because the city behind is drawn every frame. */
+.town {
+  --ink: rgb(24 14 10 / 0.78);
+  --quiet: #d9c39a;
+}
+.town button:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 3px;
+  border-radius: 0.5em;
+}
+
+/* Signs */
+.town .place {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  z-index: 1;
+  white-space: nowrap;
+}
+.town .place:before {
+  content: '';
+  position: absolute;
+  inset: -0.6em -0.4em;
+}
+.town .sign {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.45em;
+  padding: 0.32em 0.8em 0.32em 0.5em;
+  border: 1px solid transparent;
+  border-radius: 0.5em;
+  background: var(--ink);
+  line-height: 1.25;
+  transition:
+    background 0.16s,
+    border-color 0.16s;
+}
+.town .sign > span {
+  display: grid;
+  justify-items: start;
+}
+.town .sign .icon {
+  width: 1.65em;
+  height: 1.65em;
+}
+.town .sign small {
+  display: grid;
+  grid-template-rows: 0fr;
+  font: 0.82em/1.3 Georgia, 'Times New Roman', serif;
+  color: var(--quiet);
+  transition: grid-template-rows 0.16s;
+}
+.town .sign em {
+  overflow: hidden;
+  font-style: normal;
+}
+.town .place:hover,
+.town .place:focus-visible {
+  z-index: 3;
+}
+.town .place:hover .sign,
+.town .place:focus-visible .sign {
+  background: #2b1a14;
+  border-color: var(--gold);
+}
+.town .place:hover small,
+.town .place:focus-visible small {
+  grid-template-rows: 1fr;
+}
+.town .arena {
+  font-size: 1.38em;
+}
+.town .arena .sign {
+  padding: 0.36em 0.8em 0.36em 0.55em;
+  background: rgb(134 26 20 / 0.92);
+}
+.town .arena:hover .sign,
+.town .arena:focus-visible .sign {
+  background: #8c1715;
+}
+.town .arena small {
+  font-size: 0.62em;
+  color: #ffd9b0;
+}
+.town .square:before {
+  inset: -0.75em;
+}
+.town .square > span {
+  display: grid;
+  place-items: center;
+  width: 1.7em;
+  height: 1.7em;
+  border-radius: 50%;
+  background: var(--gold);
+  color: #3a1d0c;
+  font-size: 1.12em;
+  font-weight: bold;
+}
+.town .square:hover > span {
+  background: #ffe3a3;
+}
+
+/* Top strips */
+.town > header {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 2;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  padding: 1em 1.25em;
+  pointer-events: none;
+}
+.town > header button {
+  pointer-events: auto;
+}
+.town .profile {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto auto;
+  align-items: center;
+  gap: 0.36em 0.75em;
+  padding: 0.44em 5.4em 0.44em 0.44em;
+  border-radius: 0.75em;
+  background: var(--ink);
+  text-align: left;
+}
+.town .portrait {
+  position: relative;
+  grid-row: 1 / 4;
+  width: 3.65em;
+  height: 3.65em;
+  border-radius: 50%;
+  background: radial-gradient(#ffcc6e, #7c261c 70%);
+  overflow: hidden;
+}
+.town .portrait .sprite {
+  position: absolute;
+  width: 215%;
+  height: 250%;
+  top: 0;
+  left: -72%;
+}
+.town .lvl {
+  position: absolute;
+  left: 3.85em;
+  bottom: 0.2em;
+  min-width: 1.6em;
+  height: 1.6em;
+  display: grid;
+  place-items: center;
+  border-radius: 0.8em;
+  background: #b32e23;
+  box-shadow: 0 0 0 2px #20130f;
+  font-size: 0.82em;
+  font-weight: bold;
+}
+.town .name {
+  font-size: 1.06em;
+  letter-spacing: 0;
+  line-height: 1.15;
+}
+.town .bar {
+  width: 7.25em;
+  height: 0.38em;
+  border: 0;
+  border-radius: 0.2em;
+  background: rgb(255 240 199 / 0.18);
+  box-shadow: none;
+  overflow: visible;
+}
+.town .bar div {
+  border-radius: inherit;
+  background: #e2453a;
+}
+.town .bar.blue div {
+  background: #3fb4dd;
+}
+.town .bar b {
+  inset: 50% auto auto 100%;
+  display: block;
+  margin-left: 0.7em;
+  transform: translateY(-50%);
+  font: 0.82em/1 Georgia, 'Times New Roman', serif;
+  color: var(--cream);
+  text-shadow: none;
+  white-space: nowrap;
+}
+.town .resources {
+  display: flex;
+  align-items: stretch;
+  gap: 0;
+  height: 2.9em;
+  border-radius: 0.75em;
+  background: var(--ink);
+}
+.town .badge,
+.town .badge:last-child {
+  position: relative;
+  width: auto;
+  min-width: 0;
+  min-height: 0;
+  padding: 0 0.95em;
+  gap: 0.45em;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  font-size: 1em;
+  text-shadow: none;
+  white-space: nowrap;
+}
+.town .badge + .badge:before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 28%;
+  bottom: 28%;
+  width: 1px;
+  background: rgb(249 203 118 / 0.26);
+}
+.town .badge .icon {
+  width: 1.6em;
+  height: 1.6em;
+}
+.town .badge:hover {
+  color: var(--gold);
+}
+
+/* Menu */
+.town nav {
+  position: absolute;
+  left: 50%;
+  bottom: 1.1em;
+  z-index: 2;
+  display: flex;
+  transform: translateX(-50%);
+  padding: 0 0.5em;
+  border-radius: 0.9em;
+  background: var(--ink);
+}
+.town nav button {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25em;
+  width: 6.7em;
+  height: 4.7em;
+  font-size: 0.88em;
+  line-height: 1.1;
+  color: var(--quiet);
+}
+.town nav .icon {
+  width: 1.9em;
+  height: 1.9em;
+}
+.town nav button:hover {
+  color: var(--gold);
+}
+.town nav .current {
+  color: var(--gold);
+  font-weight: bold;
+}
+.town nav .current:after {
+  content: '';
+  position: absolute;
+  inset: auto 1.5em 0;
+  height: 3px;
+  border-radius: 3px 3px 0 0;
+  background: var(--gold);
+}
+.town nav em {
+  position: absolute;
+  top: 0.35em;
+  left: 56%;
+  min-width: 1.6em;
+  height: 1.6em;
+  display: grid;
+  place-items: center;
+  border-radius: 0.8em;
+  background: #b32e23;
+  color: #fff;
+  font-size: 0.86em;
+  font-style: normal;
+  font-weight: bold;
+}
+
+/* Tall screens: the strips become solid bars above and below the map. */
+@media (max-aspect-ratio: 1/1) {
+  .town {
+    font-size: clamp(13px, 3.75vw, 18px);
+  }
+  .town .map {
+    top: 7.4em;
+    bottom: 5.3em;
+  }
+  .town > header {
+    display: block;
+    height: 7.4em;
+    padding: 0;
+    background: #20130f;
+  }
+  .town .profile,
+  .town .resources,
+  .town nav {
+    border-radius: 0;
+    background: none;
+  }
+  .town .profile {
+    width: calc(100% - 3.6em);
+    grid-template-columns: auto 1fr 1fr;
+    gap: 0.3em 0.8em;
+    padding: 0.55em 0 0 0.85em;
+  }
+  .town .portrait {
+    grid-row: 1 / 3;
+    width: 3.2em;
+    height: 3.2em;
+  }
+  .town .lvl {
+    bottom: 0;
+  }
+  .town .name {
+    grid-column: 2 / 4;
+    align-self: end;
+    font-size: 1.12em;
+  }
+  .town .bar {
+    align-self: start;
+    width: auto;
+    margin: 0.35em 4.9em 0 0;
+  }
+  .town .bar.blue {
+    margin-right: 2.9em;
+  }
+  .town .bar b {
+    margin-left: 0.45em;
+    font-size: 0.86em;
+  }
+  .town .resources {
+    height: 3.25em;
+    padding: 0 0.15em;
+  }
+  .town .badge {
+    padding: 0 0.85em;
+  }
+  .town .badge:last-child {
+    position: absolute;
+    top: 0.3em;
+    right: 0;
+    width: 3.3em;
+    height: 3.3em;
+    padding: 0;
+  }
+  .town .badge:last-child:before {
+    display: none;
+  }
+  .town .place {
+    font-size: 1em;
+  }
+  .town .place:before {
+    inset: -0.5em -0.3em;
+  }
+  .town .square:before {
+    inset: -0.75em;
+  }
+  .town .sign {
+    gap: 0.35em;
+    padding: 0.28em 0.65em 0.28em 0.4em;
+  }
+  .town .arena {
+    top: 21% !important;
+    font-size: 1.32em;
+  }
+  .town .weapon {
+    left: 17% !important;
+  }
+  .town .tavern {
+    left: 82% !important;
+  }
+  .town .square {
+    left: 76% !important;
+    top: 45% !important;
+  }
+  .town nav {
+    inset: auto 0 0;
+    height: 5.3em;
+    transform: none;
+    padding: 0;
+    background: #20130f;
+  }
+  .town nav button {
+    flex: 1;
+    width: auto;
+    height: 100%;
+    font-size: 0.86em;
+  }
+  .town nav .current:after {
+    inset: 0 0.9em auto;
+    border-radius: 0 0 3px 3px;
+  }
+}
+
+/* Phones on their side: a low menu, so it leaves the lower shops uncovered. */
+@media (max-height: 520px) and (min-aspect-ratio: 1/1) {
+  .town {
+    font-size: 14px;
+  }
+  .town > header {
+    padding: 0.45em 0.7em;
+  }
+  .town .profile {
+    gap: 0.45em 0.65em;
+    padding-block: 0.4em;
+  }
+  .town .portrait {
+    width: 2.9em;
+    height: 2.9em;
+  }
+  .town .lvl {
+    left: 3em;
+    bottom: 0.1em;
+  }
+  .town .bar {
+    width: 6em;
+  }
+  .town .resources {
+    height: 3.15em;
+  }
+  .town .badge {
+    padding: 0 0.8em;
+  }
+  .town .place {
+    font-size: 1em;
+  }
+  .town .sign {
+    padding: 0.2em 0.65em 0.2em 0.4em;
+  }
+  .town .arena {
+    font-size: 1.28em;
+  }
+  .town nav {
+    bottom: 0.35em;
+  }
+  .town nav button {
+    flex-direction: row;
+    gap: 0.4em;
+    width: auto;
+    height: 3.35em;
+    padding: 0 0.8em;
+    font-size: 0.94em;
+  }
+  .town nav .icon {
+    width: 1.6em;
+    height: 1.6em;
+  }
+  .town nav em {
+    position: static;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .town .sign,
+  .town .sign small {
+    transition: none;
+  }
+}

@@ -234,6 +234,20 @@ A7 bekliyor: Emre önce Cassius'un yeni hâlini görecek.
 - **Seçimler:** Taverna ve meydanda düğme yalnızca hemen ödenecek bedeli yazar (`cost`: altın, merhem, enerji). Kazanç ve halk sevgisi karardan sonra görünür.
 - **Test:** `tests/visit.test.mjs`. Tarayıcıda ikinci ve üçüncü giriş, konuşma sırasında bağlam kaybı ve meydan denendi.
 
+### 26 Aralık 2026 · A6, Cassius'un Blender yüzü
+
+- **Yapılan:** Yüz, ten ve tunik kıvrımları `tools/portrait.py` ile üretilip `arena/cassius.glb` içine kondu. Hareketler, iskelet ve donanım bayt bayt aynı. Göz kapakları indirildi, dudaklar kapandı (`eyes.js`). Kısa saç iki yana eşit, kısa kesim oldu (`locks.js`, bu saçı kullanan rakiplerde de değişir).
+- **Kazıtılmış saç:** `roundSkull` yalnız bu saçta kafatasını inceltir ve ışığı düzler, saç dibi gölgesi kalır. İki gövdede de geçerli.
+- **Bütçe:** Gövde 16.250 üçgen. En ayrıntılı donanımla 30.000 sınırı korunuyor.
+- **Değişen test beklentisi:** Cassius'ta artık üç görsel var (donanım, ten, kabartma). `tests/prototype.test.mjs` buna göre güncellendi.
+- **Açık:** Valeria eski yüzünde. Emre onaylarsa aynı yöntem A7'de uygulanır.
+
+### 26 Aralık 2026 · Sade şehir ekranı
+
+- **Yapılan:** Emre'nin onayladığı örnek oyuna alındı. Tabelalar küçük simge ve ad gösterir, üstüne gelince dükkâncının adı açılır. Kalın altın çerçeveler yarı saydam koyu şerit oldu. Gün, altın, şöhret ve ayarlar tek şeritte.
+- **Dosya:** Şehre özel kurallar `game.css` içinden silinip `src/hud.css` dosyasına taşındı. Hepsi `.town` altında, taverna ve dövüş etkilenmez.
+- **Kural:** Bu ekranda bulanıklık (`backdrop-filter`) ve sürekli dönen CSS animasyonu kullanma, arkadaki şehir her kare çiziliyor.
+
 ## Teslim notu şablonu
 
 ```

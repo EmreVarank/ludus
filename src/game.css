@@ -112,12 +112,7 @@ main {
   overflow: hidden;
   filter: drop-shadow(0 4px 2px #15070355);
 }
-.town > header,
 .resources,
-.profile,
-.place span,
-nav,
-nav button,
 .badge,
 .btn,
 footer,
@@ -137,22 +132,7 @@ aside {
   display: flex;
   align-items: center;
 }
-.town > header {
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  pointer-events: none;
-  padding: 1.25em 1.6em;
-  justify-content: space-between;
-  align-items: flex-start;
-}
-.town > header button {
-  pointer-events: auto;
-}
-.profile,
 .badge,
-nav,
 .duelHUD section,
 .report,
 .tip,
@@ -163,16 +143,6 @@ nav,
   border-radius: 0.6em;
   text-shadow: 0 2px 2px #130906;
 }
-.profile {
-  position: relative;
-  flex-direction: column;
-  align-items: stretch;
-  margin: 0.15em 0 0 2.25em;
-  padding: 0.43em 0.9em 0.68em 3.35em;
-  gap: 0.25em;
-  min-width: 14.9em;
-  text-align: left;
-}
 .name {
   font-size: 1.15em;
   font-weight: bold;
@@ -182,42 +152,6 @@ nav,
   max-width: 10em;
   overflow: hidden;
   text-overflow: ellipsis;
-}
-.portrait,
-.lvl {
-  display: grid;
-  place-items: center;
-  position: absolute;
-  border-radius: 50%;
-  border: 2px solid #f5c366;
-  box-shadow: var(--frame);
-}
-.portrait {
-  width: 5.85em;
-  height: 5.85em;
-  left: -2.9em;
-  top: 50%;
-  transform: translateY(-50%);
-  background: radial-gradient(#ffcc6e, #7c261c 70%);
-  overflow: hidden;
-}
-.portrait .sprite {
-  position: absolute;
-  width: 215%;
-  height: 250%;
-  top: 0;
-  left: -72%;
-}
-.lvl {
-  left: 0.78em;
-  bottom: -0.52em;
-  background: linear-gradient(#b32e23, #660e11);
-  width: 1.7em;
-  height: 1.7em;
-  font-weight: bold;
-  box-shadow:
-    0 0 0 2px #381c0d,
-    0 2px 3px #190e0c;
 }
 .bar {
   height: 1.04em;
@@ -275,118 +209,6 @@ nav,
 .badge .icon {
   width: 1.7em;
   height: 1.7em;
-}
-.place {
-  position: absolute;
-  transform: translate(-50%, -50%);
-  filter: drop-shadow(0 4px 3px #240d09a3);
-  white-space: nowrap;
-  font-size: 1.15em;
-  font-weight: bold;
-  text-shadow: 0 2px 2px #140a03;
-  z-index: 1;
-}
-.place span {
-  gap: 0.45em;
-  padding: 0.27em 0.86em 0.29em 0.59em;
-  min-height: 2.25em;
-  background: linear-gradient(#533328, #281918 60%, #372116);
-  border: 2px solid #f2c372;
-  box-shadow:
-    0 0 0 2px #411e0e,
-    inset 0 0 0 2px #381c0d,
-    inset 0 0 0 3px #976335;
-  border-radius: 0.39em;
-  position: relative;
-}
-.place:after {
-  content: '';
-  position: absolute;
-  bottom: -0.68em;
-  left: 50%;
-  width: 0.56em;
-  height: 0.56em;
-  background: linear-gradient(135deg, #fff3a0, #d78b21);
-  border: 1px solid #592704;
-  box-shadow: 0 0 0 1px #ffdb88;
-  transform: translateX(-50%) rotate(45deg);
-  z-index: -1;
-}
-.place:before {
-  content: '';
-  position: absolute;
-  inset: -1.5em -1em -2.6em;
-}
-.place:not(:disabled):hover {
-  filter: drop-shadow(0 0 9px #ffcf57) brightness(1.15);
-  transform: translate(-50%, -58%) scale(1.04);
-  z-index: 3;
-}
-.arena {
-  font-size: 1.45em;
-}
-.arena span {
-  background: linear-gradient(#c83d29, #8c1715 55%, #751612);
-  border-color: #ffda7f;
-  box-shadow:
-    0 0 0 2px #522108,
-    inset 0 0 0 2px #5a160f,
-    inset 0 0 0 3px #e39a41;
-  padding-inline: 0.8em 1em;
-}
-.arena .icon {
-  width: 1.7em;
-  height: 1.7em;
-}
-nav {
-  position: absolute;
-  bottom: 1.35em;
-  left: 50%;
-  transform: translateX(-50%);
-  padding: 0.33em 0.5em;
-  justify-content: center;
-  border-radius: 0.65em;
-  background: linear-gradient(#513324, #271813 50%, #201510);
-}
-nav button {
-  position: relative;
-  flex-direction: column;
-  justify-content: center;
-  gap: 0.17em;
-  line-height: 1.1;
-  font-weight: bold;
-  width: 7.1em;
-  padding: 0.27em;
-  font-size: 0.94em;
-  letter-spacing: 0.015em;
-  text-shadow: 0 2px 2px #0e0500;
-}
-nav button + button {
-  border-left: 1px solid #885b37;
-  box-shadow: -1px 0 #100906;
-}
-nav .icon {
-  height: 2.25em;
-  width: 2.25em;
-  transition: transform 0.2s;
-}
-nav button:hover .icon {
-  transform: translateY(-3px);
-}
-nav .current {
-  background: linear-gradient(#b2783344, #e5983475);
-  color: #ffda80;
-  box-shadow: inset 0 -3px #ffca55;
-}
-nav em {
-  position: absolute;
-  right: 0.5em;
-  top: 0.1em;
-  background: #ab291a;
-  border: 1px solid gold;
-  border-radius: 40%;
-  padding: 0.15em 0.35em;
-  font-style: normal;
 }
 dialog,
 .outcome {
@@ -853,12 +675,6 @@ input {
   }
 }
 @media (max-width: 1000px) {
-  nav {
-    bottom: 0.8em;
-  }
-  .town > header {
-    padding: 1.1em 1.4em;
-  }
   .move {
     min-width: 0;
   }
@@ -867,12 +683,6 @@ input {
   .map {
     top: 13%;
     bottom: 11%;
-  }
-  .town > header {
-    background: var(--wood);
-    height: 13%;
-    align-items: center;
-    box-shadow: 0 2px 0 var(--edge);
   }
   .resources {
     display: grid;
@@ -886,33 +696,6 @@ input {
   }
   .badge:last-child {
     width: auto;
-  }
-  nav {
-    height: 11%;
-    bottom: 0;
-    width: 100%;
-    border-radius: 0;
-    justify-content: space-evenly;
-  }
-  nav button {
-    width: 20%;
-    height: 100%;
-  }
-  .place {
-    font-size: clamp(13px, 2.5vw, 19px);
-  }
-  .arena {
-    top: 21% !important;
-    font-size: 1.35em;
-  }
-  .place:before {
-    inset: -1em -0.3em;
-  }
-  .place.weapon {
-    left: 17% !important;
-  }
-  .place.tavern {
-    left: 82% !important;
   }
   .fight {
     background-size: auto 100%;
@@ -951,30 +734,6 @@ input {
   }
 }
 @media (max-width: 600px) {
-  .town > header {
-    font-size: clamp(10px, 2.8vw, 14px);
-    padding: 0.7em 1.2em;
-  }
-  .profile {
-    min-width: 14.2em;
-  }
-  .place span {
-    padding: 0.38em 0.5em;
-    gap: 0.25em;
-  }
-  .place {
-    font-size: clamp(12px, 3.5vw, 16px);
-  }
-  .arena {
-    font-size: 1.28em;
-  }
-  nav {
-    padding: 0.3em 0.08em;
-  }
-  nav button {
-    font-size: 0.93em;
-    gap: 0.45em;
-  }
   .row {
     gap: 0.55rem;
   }
@@ -1031,24 +790,8 @@ input {
   :root {
     --ui: clamp(10px, 2.55vh, 13px);
   }
-  .profile,
   .resources {
     font-size: 0.9em;
-  }
-  nav {
-    bottom: 0.6em;
-  }
-  nav button {
-    flex-direction: row;
-    gap: 0.48em;
-    width: 8.8em;
-    font-size: 1.1em;
-  }
-  .place {
-    font-size: 1.36em;
-  }
-  .arena {
-    font-size: 1.6em;
   }
   .move {
     font-size: 1.23em;
@@ -1372,10 +1115,6 @@ input {
   height:100%;
   pointer-events:none;
 }
-.night.town .square span {
-  background:linear-gradient(#ffeda8,#db8421);
-  box-shadow:0 0 17px #ffac31;
-}
 #life {
   position: absolute;
   width: 100%;
@@ -1385,41 +1124,6 @@ input {
 }
 .map:after {
   display: none;
-}
-nav button {
-  width: 6.85em;
-}
-.town .place:before {
-  inset: -1.25em -0.75em -1.5em;
-}
-.town .place {
-  pointer-events: auto;
-}
-.town .square span {
-  display: grid;
-  place-items: center;
-  background: linear-gradient(#ffea98, #da8623);
-  color: #4a240b;
-  border-radius: 50%;
-  border-color: #ffe792;
-  min-height: 0;
-  width: 1.76em;
-  height: 1.76em;
-  padding: 0;
-  font-size: 1.1em;
-  text-shadow: none;
-  box-shadow:
-    0 0 0 2px #6d3f22,
-    inset 0 0 0 2px #cc7d2c,
-    0 0 14px #ffcb54;
-}
-.town .square {
-  animation: floatMark 2s ease-in-out infinite;
-}
-@keyframes floatMark {
-  50% {
-    translate: 0 -4px;
-  }
 }
 .postcard {
   border: 1px solid #a9723a;
@@ -1433,14 +1137,6 @@ nav button {
   height: 4.5em;
   width: 4.5em;
   filter: drop-shadow(0 4px 4px #35150d);
-}
-.town .place .icon {
-  height: 1.53em;
-  width: 1.53em;
-}
-.town .arena .icon {
-  height: 1.76em;
-  width: 1.76em;
 }
 /* Equipment */
 dialog.wide {
@@ -1897,24 +1593,6 @@ dialog.wide {
   .forgeHero footer {
     margin-top: 0.85em;
   }
-  .town .place:before {
-    inset: -0.65em -0.3em;
-  }
-  .town .resources {
-    gap: 0.55em;
-    grid-template-columns: 1.65fr 1fr;
-  }
-  .town .badge {
-    padding: 0.22em 0.35em;
-    gap: 0.22em;
-  }
-  nav button {
-    font-size: clamp(11px, 3vw, 16px);
-    width: 16.5%;
-  }
-  .town > header {
-    font-size: clamp(9.5px, 2.68vw, 14px);
-  }
 }
 @media (max-width: 540px) {
   .offer > div {
@@ -1969,15 +1647,6 @@ dialog.wide {
   .tile {
     font-size: 0.94em;
   }
-  .town .name {
-    font-size: 1.3em;
-  }
-  .town .bar {
-    height: 1.25em;
-  }
-  .town .bar b {
-    font-size: 0.92em;
-  }
 }
 @media (max-height: 520px) and (orientation: landscape) {
   .createBox {
@@ -1995,9 +1664,6 @@ dialog.wide {
   }
   .desk .primary {
     margin-top: 0.35rem;
-  }
-  nav button {
-    width: 8em;
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -2017,25 +1683,10 @@ dialog.wide {
 .night .map {
   background-image: var(--nightArt);
 }
-.night .place span {
-  background: linear-gradient(#413130, #1a151d);
-  border-color: #e5ae5e;
-}
-.night .arena span {
-  background: linear-gradient(#992e26, #530d19);
-}
 .moon {
   font: normal 1.7em/1 Georgia;
   color: #fffadc;
   text-shadow: 0 0 0.3em #85bfff;
-}
-@media (min-aspect-ratio: 1/1) {
-  .night .profile {
-    font-size: min(1vw, 1em);
-  }
-  .night > header {
-    padding-left: 1.1vw;
-  }
 }
 /* Merchants */
 dialog.inside,
@@ -2553,7 +2204,6 @@ dialog.character {
     left: 50%;
     transform: translateX(-50%);
   }
-  .town .square { left: 76% !important; top: 46% !important; }
   .fight:has(.combatants), .fight:has(.combatants) .stands > div {
     background-size: auto var(--arena-height, 100%);
     background-position: center bottom;

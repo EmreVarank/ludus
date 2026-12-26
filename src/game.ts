@@ -50,6 +50,7 @@ import { playerOutfit, rivalOutfit } from './appearance';
 import { prepareBodies } from './arena/bodies.js';
 import { afterPortraits, preview } from './arena/preview.js';
 import './game.css';
+import './hud.css';
 import { savePanelOpen, transfer, warnSave } from './save-panel';
 import './identity.css';
 
@@ -213,10 +214,13 @@ function town() {
           id +
           '" data-do="visit:' +
           i +
-          '"><span>' +
+          '"><span class="sign">' +
           icon(i) +
+          '<span><b>' +
           name +
-          '</span></button>',
+          '</b><small><em>' +
+          (venues[id]?.[1] ?? league() + '. Lig') +
+          '</em></small></span></span></button>',
       )
       .join('') +
     '</div>' +
