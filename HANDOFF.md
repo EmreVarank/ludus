@@ -207,7 +207,7 @@ Yeni kaynak varlıkların lisansını `ASSETS.md` dosyasına yaz. Meshy kredi ha
 - **Maliyet:** Çizim sayısı aynı. Yürürken poz hesabı Node'da kare başına yaklaşık 0,02 ms'den 0,04 ms'ye çıktı. Ekran kartında kare süresi ölçülmedi.
 - **Emre'nin bilgisayarında ölçüldü** (Intel UHD, 1280×800, gece dokuz müşteri, eski ve yeni sırayla): yürürken ikisi de yaklaşık 25 ms. Şehir dururken 140, yürürken 66–87 kare/sn. Panel gizliyken tarayıcı sayfayı 3–4 kareye düşürür, o sırada ölçme.
 - **Taverna duruşu:** `strider(actor, { relaxed: true })` ve `resting()`: kollar aşağıda, dizler düz, eller gevşek, hafif nefes. Yürürken kollar `Walk` klibinden gelmez: klip kılıç ve kalkan taşıyan kollar içindir (yaklaşık 85° salınım, kırık sol bilek, yumruk). Boş kollar omuzdan, karşı bacakla sallanır. Yalnızca taverna kullanır.
-- **Açık risk:** Şehirde yolculuk uzadı: ortanca yaklaşık 2,1 sn, en uzun 3,2 sn (önceden en çok 1,4 sn). Ayar `stroll.ts` içindeki `cruise` ve `haste`. Haritada yukarı ve aşağı giderken perspektif yüzünden az da olsa ayak kayması kalır. Şehirde dururken `Idle` klibi gard duruşu olarak kaldı.
+- **Açık risk:** Şehirde yolculuk eski yürüyüşten uzun (o en çok 1,4 sn idi). Emre isteyince biraz hızlandı: ortanca 2,1 sn'den 1,9 sn'ye, en uzun 3,2 sn'den 2,9 sn'ye indi. Ayar `stroll.ts` içindeki `cruise` ve `haste`. Haritada yukarı ve aşağı giderken perspektif yüzünden az da olsa ayak kayması kalır. Şehirde dururken `Idle` klibi gard duruşu olarak kaldı.
 
 ### 26 Aralık 2026 · Astra'ya paslanan işler
 

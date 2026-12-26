@@ -71,7 +71,7 @@ test('Basan ayak yerinden oynamaz, yürürken bir ayak hep yerdedir', () => {
   }
 });
 test('Basan ayak bacağın yetişeceği yerde kalır', () => {
-  for (const cruise of [1.55, 3, 7]) {
+  for (const cruise of [1.55, 3, 7, 10]) {
     const w = ready();
     w.go([{ x: 0, z: 0 }, { x: 0, z: 14 }], null, { cruise });
     for (const f of play(w))
