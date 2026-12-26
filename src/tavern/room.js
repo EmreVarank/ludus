@@ -2,7 +2,7 @@ import * as T from 'three';
 import { playable } from '../arena/bodies.js';
 import { furnish, flames } from './furniture.js';
 import { strider } from '../arena/stride.js';
-import { rounded, standing, walker } from '../gait.ts';
+import { resting, rounded, walker } from '../gait.ts';
 import { bar, blocked, eye, seats } from './layout.ts';
 import { guest, host, looks } from './people.js';
 import morning from '../art/city-morning.webp';
@@ -356,8 +356,9 @@ async function build(lost) {
         o.castShadow = false;
       });
       scene.add(hero.root);
-      rig = strider(hero);
-      body = walker({ stance: standing(outfit.build) });
+      // Nobody waits for a drink with raised fists.
+      rig = strider(hero, { relaxed: true });
+      body = walker({ stance: resting(outfit.build) });
       body.place(place, -Math.PI / 2);
       last = 0;
       stale = true;

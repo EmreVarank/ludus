@@ -12,7 +12,8 @@ const degrees = Math.PI / 180;
 // The clip turns the hips against the leading leg. These are its angles for the four spine bones.
 const clipYaw = [10, 4, -2, -8];
 
-export function strider(actor) {
+/** With `relaxed` the body waits with its arms down. Without it, it waits in the guard of the Idle clip. */
+export function strider(actor, { relaxed = false } = {}) {
   const { root } = actor,
     breadth = actor.style.build;
   const bone = (name) => root.getObjectByName(name);
@@ -43,7 +44,7 @@ export function strider(actor) {
   };
   const sides = ['l', 'r'].map((s) => ({
     thigh: bone('thigh_' + s), calf: bone('calf_' + s), foot: bone('foot_' + s),
-    arm: bone('upperarm_' + s), clavicle: bone('clavicle_' + s), sign: s === 'l' ? 1 : -1,
+    arm: bone('upperarm_' + s), forearm: bone('lowerarm_' + s), clavicle: bone('clavicle_' + s), sign: s === 'l' ? 1 : -1,
   }));
   // Learn the rest of the skeleton from the two clips: hinge axes, flat feet and the standing place.
   actor.pose('Walk', 0);
@@ -70,8 +71,31 @@ export function strider(actor) {
     return { x: ankle.x * breadth, z: ankle.z, yaw: s.turnOut };
   });
 
-  const touched = [...spine, ...neck, ...sides.flatMap((s) => [s.arm, s.thigh, s.calf, s.foot])],
-    kept = touched.map(() => new T.Quaternion()),
+  const touched = [...spine, ...neck, ...sides.flatMap((s) => [s.arm, s.thigh, s.calf, s.foot])];
+  // At ease the arms hang as they do when they pass the body in the middle of a step.
+  const eased = [],
+    ease = [],
+    limb = [],
+    easePlace = new T.Vector3();
+  if (relaxed) {
+    root.traverse((o) => o.isBone && eased.push(o));
+    touched.push(...eased.filter((o) => !touched.includes(o)));
+    actor.pose('Walk', 0.25);
+    ease.push(...eased.map((o) => o.quaternion.clone()));
+    easePlace.copy(pelvis.position);
+    // The clip carries a sword and a shield. Empty hands follow the bare model: a straight wrist
+    // and fingers that are half open.
+    const { bones, boneInverses } = skeletonOf(root);
+    eased.forEach((o, i) => {
+      limb[i] = /^(clavicle|upperarm|lowerarm|hand|thumb|index|middle|ring|pinky)_/.test(o.name);
+      if (!/^(hand|index|middle|ring|pinky)_/.test(o.name)) return;
+      const own = boneInverses[bones.indexOf(o)].clone().invert();
+      own.premultiply(boneInverses[bones.indexOf(o.parent)]);
+      ease[i].slerp(new T.Quaternion().setFromRotationMatrix(own), o.name.startsWith('hand') ? 1 : 0.6);
+    });
+    for (const s of sides) s.turnOut = 0.105 * s.sign;
+  }
+  const kept = touched.map(() => new T.Quaternion()),
     keptPlace = new T.Vector3();
   let changed = false;
   // The mixer writes only values that differ from its last frame, so it must find its own again.
@@ -108,13 +132,21 @@ export function strider(actor) {
 
   function pose(state, t) {
     restore();
-    if (state.home) return actor.pose('Idle', t % breath, 1, t);
-    actor.pose('Walk', state.clip, state.swing, t, t % breath);
+    if (state.home && !relaxed) return actor.pose('Idle', t % breath, 1, t);
+    actor.pose('Walk', state.clip, relaxed ? 1 : state.swing, t, t % breath);
     touched.forEach((o, i) => kept[i].copy(o.quaternion));
     keptPlace.copy(pelvis.position);
     changed = true;
 
     const { swing, run, lean } = state;
+    // Slow breath and a little weight from side to side, gone in a full walk.
+    const still = relaxed ? 1 - swing : 0,
+      air = still * Math.sin(t * 1.7),
+      drift = still * Math.sin(t * 0.55);
+    if (relaxed) {
+      eased.forEach((o, i) => (limb[i] ? o.quaternion.copy(ease[i]) : o.quaternion.slerp(ease[i], still)));
+      pelvis.position.lerp(easePlace, still);
+    }
     const beat = Math.cos(2 * Math.PI * state.clip) * swing,
       over = Math.sin(2 * Math.PI * state.clip) * swing;
     // Hips lead with the front leg and drop over the free one. The chest answers the other way.
@@ -123,12 +155,20 @@ export function strider(actor) {
     let before = 0;
     spine.forEach((o, k) => {
       const wanted = (yaws[k] - clipYaw[k]) * degrees * beat;
-      twist(o, turn(lean * (k ? 0.22 : 0.34), wanted - before, (k ? -1.1 : 3.4) * degrees * over));
+      twist(o, turn(lean * (k ? 0.22 : 0.34) - (k > 1 ? 0.009 * air : 0), wanted - before, (k ? -1.1 : 3.4) * degrees * over));
       before = wanted;
       if (!k) hips.copy(parent);
     });
     chest.copy(parent);
     neck.forEach((o) => twist(o, turn(-lean * 0.4, state.look * 0.34 - before / 2)));
+    if (relaxed)
+      for (const s of sides) {
+        // Loose arms swing from the shoulder against the legs. The elbow gives way on the way forward.
+        const ahead = -s.sign * beat;
+        parent.copy(chest).multiply(s.clavicle.quaternion);
+        twist(s.arm, turn(0.2 - 0.25 * ahead, 0, (0.06 * ahead - 0.1) * s.sign));
+        twist(s.forearm, turn(-0.04 * swing - 0.07 * Math.max(0, ahead + 0.4 * swing), 0));
+      }
     if (run > 0.001)
       for (const s of sides) {
         parent.copy(chest).multiply(s.clavicle.quaternion);
@@ -158,8 +198,9 @@ export function strider(actor) {
     // The clip rises and sinks for a walk. A run is lowest over the planted foot.
     centre.copy(pelvis.position).applyMatrix4(base);
     const twice = Math.cos(4 * Math.PI * state.clip) * swing;
-    centre.x += state.sway / breadth - 0.023 * over;
-    centre.y += 0.018 * swing + twice * (0.006 + 0.045 * run) - 0.053 * run;
+    centre.x += state.sway / breadth - 0.023 * over + 0.007 * drift;
+    // Standing at ease the legs are nearly straight. The limit below keeps the feet down.
+    centre.y += 0.09 * still + 0.018 * swing + twice * (0.006 + 0.045 * run) - 0.053 * run;
     // Sink as far as the legs need, so a planted foot is never pulled along.
     let sink = 0;
     sides.forEach((s, i) => {
@@ -200,6 +241,11 @@ export function strider(actor) {
     });
   }
   return { stance, pose };
+}
+function skeletonOf(root) {
+  let found;
+  root.traverse((o) => o.isSkinnedMesh && (found ??= o.skeleton));
+  return found;
 }
 const x = new T.Vector3(),
   y = new T.Vector3(),

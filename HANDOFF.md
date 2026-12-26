@@ -205,8 +205,9 @@ Yeni kaynak varlıkların lisansını `ASSETS.md` dosyasına yaz. Meshy kredi ha
 - **Test:** `gait`, `stride`, `stroll`.
 - **Tarayıcı:** Chromium, yazılımsal çizim: tavernada giriş ve Livia'ya yürüyüş, yatay mobil ölçü, az hareket, şehirde hamama koşu. Çevrimdışı HTML'de gece, yolda hedef değiştirme ve taverna. Konsolda hata yok. WebGL'siz 2B yedek oynanmadı.
 - **Maliyet:** Çizim sayısı aynı. Yürürken poz hesabı Node'da kare başına yaklaşık 0,02 ms'den 0,04 ms'ye çıktı. Ekran kartında kare süresi ölçülmedi.
-- **Emre'nin bilgisayarında ölçülecek:** 1280×800 tavernada gündüz ve gece dokuz müşteriyle yürürken kare süresi (önceki 21 ve 25 ms).
-- **Açık risk:** Şehirde yolculuk uzadı: ortanca yaklaşık 2,1 sn, en uzun 3,2 sn (önceden en çok 1,4 sn). Ayar `stroll.ts` içindeki `cruise` ve `haste`. Haritada yukarı ve aşağı giderken perspektif yüzünden az da olsa ayak kayması kalır. Dururken `Idle` klibi hâlâ gard duruşu, tavernada da öyle.
+- **Emre'nin bilgisayarında ölçüldü** (Intel UHD, 1280×800, gece dokuz müşteri, eski ve yeni sırayla): yürürken ikisi de yaklaşık 25 ms. Şehir dururken 140, yürürken 66–87 kare/sn. Panel gizliyken tarayıcı sayfayı 3–4 kareye düşürür, o sırada ölçme.
+- **Taverna duruşu:** `strider(actor, { relaxed: true })` ve `resting()`: kollar aşağıda, dizler düz, eller gevşek, hafif nefes. Yürürken kollar `Walk` klibinden gelmez: klip kılıç ve kalkan taşıyan kollar içindir (yaklaşık 85° salınım, kırık sol bilek, yumruk). Boş kollar omuzdan, karşı bacakla sallanır. Yalnızca taverna kullanır.
+- **Açık risk:** Şehirde yolculuk uzadı: ortanca yaklaşık 2,1 sn, en uzun 3,2 sn (önceden en çok 1,4 sn). Ayar `stroll.ts` içindeki `cruise` ve `haste`. Haritada yukarı ve aşağı giderken perspektif yüzünden az da olsa ayak kayması kalır. Şehirde dururken `Idle` klibi gard duruşu olarak kaldı.
 
 ## Teslim notu şablonu
 

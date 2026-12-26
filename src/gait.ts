@@ -122,6 +122,12 @@ export const standing = (build = 1): Stand[] => [
   { x: -0.211 * build, z: -0.184, yaw: -0.5934 },
 ];
 
+/** Feet of someone who waits at ease, close together with the weight on the right leg. */
+export const resting = (build = 1): Stand[] => [
+  { x: 0.125 * build, z: 0.06, yaw: 0.26 },
+  { x: -0.115 * build, z: -0.03, yaw: -0.2 },
+];
+
 export function walker({ stance = standing() }: { stance?: Stand[] } = {}) {
   const foot = (): Foot => ({ x: 0, z: 0, yaw: 0, planted: true, lift: 0, pitch: 0, steps: 0 });
   const state: Gait = {
