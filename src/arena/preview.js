@@ -13,6 +13,20 @@ export const afterPortraits = (job) => line(line, job);
 // Reuse one WebGL context for all the inspection views and roster thumbnails.
 // An open wardrobe or creator owns a single live rig. Thumbnails hold only pixels.
 let active;
+// The visible canvases are 2D copies. The shared offscreen renderer is the
+// only one that receives context loss, including while portraits are queued.
+const originals = new WeakMap();
+function disablePreviews() {
+  unavailable = true;
+  active?.dispose();
+  cache.clear();
+  for (const canvas of document.querySelectorAll('canvas.model-view')) {
+    const fallback = originals.get(canvas);
+    if (fallback) canvas.parentElement.replaceChildren(...fallback);
+  }
+  renderer?.dispose();
+  renderer = undefined;
+}
 function controls(host, canvas, rotate) {
   const nav = document.createElement('div');
   nav.className = 'orbit';
@@ -49,6 +63,8 @@ export function preview(host, style, mode = 'body', angle = 0, animated = false)
     close = face || small;
   const key = JSON.stringify([style, mode, angle]);
   const canvas = document.createElement('canvas');
+  const fallback = originals.get(host.querySelector('canvas.model-view')) ?? [...host.childNodes];
+  originals.set(canvas, fallback);
   canvas.className = 'model-view';
   canvas.setAttribute('aria-hidden', 'true');
   const size = wardrobe ? 576 : interactive ? 760 : small ? 196 : mode === 'mini' ? 176 : 420;
@@ -61,7 +77,6 @@ export function preview(host, style, mode = 'body', angle = 0, animated = false)
   }
   if (interactive) return render();
   // Hold the place now and draw in turn. The illustration comes back if WebGL fails.
-  const fallback = [...host.childNodes];
   host.replaceChildren(canvas);
   line(host, () => {
     if (!host.isConnected || !host.contains(canvas)) return;
@@ -84,6 +99,7 @@ export function preview(host, style, mode = 'body', angle = 0, animated = false)
     try {
       if (!renderer) {
         renderer = new T.WebGLRenderer({ antialias: true, alpha: true });
+        renderer.domElement.addEventListener('webglcontextlost', disablePreviews, { once: true });
         renderer.toneMapping = T.ACESFilmicToneMapping;
         renderer.toneMappingExposure = 1.07;
       }
@@ -152,7 +168,7 @@ export function preview(host, style, mode = 'body', angle = 0, animated = false)
       }
     } catch (e) {
       dispose();
-      unavailable = true;
+      disablePreviews();
       console.warn('Karakterin çizimi kullanılıyor.', e);
     }
   }
