@@ -334,6 +334,9 @@ const payoff = (r: Reward) =>
   Object.entries(r)
     .map(([k, v]) => signed(v) + ' ' + namesOf[k])
     .join(' · ');
+/** What a choice takes at once. Gains and moral consequences stay hidden until it is made. */
+const cost = (r: Reward) =>
+  payoff(Object.fromEntries(Object.entries(r).filter(([k, v]) => v < 0 && ['gold', 'salve', 'energy'].includes(k))));
 const possible = (r: Reward) =>
   Object.entries(r).every(([k, v]) => v >= 0 || k === 'love' || s[k as keyof Reward] + v >= 0);
 /** Adds a choice's effect to the save. Returns true when it brings a new level. */
@@ -374,6 +377,7 @@ export {
   gatePay,
   signed,
   payoff,
+  cost,
   possible,
   applyReward,
   habit,

@@ -5,12 +5,13 @@ import { playerOutfit } from '../appearance';
 import { loaded } from '../arena/bodies.js';
 import { musicScene } from '../music/player';
 import { counter, door, route, seats, spotBy, type Point } from './layout';
-import { answer, idle, mealPrice, patrons, scene, seatGuests, type Guest } from './patrons';
+import { answer, idle, mealPrice, patrons, scene, guestsOfDay, type Guest } from './patrons';
 import { openRoom, type Room } from './room.js';
 
 let root: HTMLElement | undefined,
   room: Room | undefined,
   guests: Guest[] = [],
+  today = 0,
   person = 0,
   reply: ReturnType<typeof answer> = null,
   unavailable = false,
@@ -36,7 +37,8 @@ export function enterTavern() {
   root = visit;
   world.className = 'tavern';
   world.replaceChildren(visit);
-  guests = seatGuests(crowd());
+  guests = guestsOfDay(crowd());
+  today = s.day;
   refreshTavern();
   // Let the message appear before the room is built.
   setTimeout(async () => {
@@ -62,8 +64,9 @@ export function enterTavern() {
 }
 function fail(visit: HTMLElement, reason: unknown) {
   console.warn('Taverna panel olarak açıldı.', reason);
-  unavailable = true;
+  // A loss between two visits is harmless. The next one builds the room again.
   if (root !== visit || !visit.isConnected) return;
+  unavailable = true;
   leaveTavern();
   town();
   openPanel('tavern');
@@ -128,8 +131,9 @@ export function refreshTavern() {
     '</div>';
   if (!room) return;
   // People arrive in the evening. Those who already sit stay where they are.
-  if (guests.length < crowd()) {
-    guests = seatGuests(crowd(), guests);
+  if (guests.length < crowd() || today !== s.day) {
+    guests = guestsOfDay(crowd());
+    today = s.day;
     room.setGuests(guests);
   }
   room.setHour(hour());
@@ -179,7 +183,7 @@ export function guestPanel() {
           .map(
             (c, i) =>
               '<button class="tile" data-do="answer:' + i + '" ' + (c.possible ? '' : 'disabled') + '><strong>' +
-              c.label + '</strong><small>' + c.change + ' · -1 enerji</small></button>',
+              c.label + '</strong><small>' + c.cost + '</small></button>',
           )
           .join('') +
         '</div>'

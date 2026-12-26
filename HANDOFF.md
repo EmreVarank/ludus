@@ -209,6 +209,31 @@ Yeni kaynak varlıkların lisansını `ASSETS.md` dosyasına yaz. Meshy kredi ha
 - **Taverna duruşu:** `strider(actor, { relaxed: true })` ve `resting()`: kollar aşağıda, dizler düz, eller gevşek, hafif nefes. Yürürken kollar `Walk` klibinden gelmez: klip kılıç ve kalkan taşıyan kollar içindir (yaklaşık 85° salınım, kırık sol bilek, yumruk). Boş kollar omuzdan, karşı bacakla sallanır. Yalnızca taverna kullanır.
 - **Açık risk:** Şehirde yolculuk uzadı: ortanca yaklaşık 2,1 sn, en uzun 3,2 sn (önceden en çok 1,4 sn). Ayar `stroll.ts` içindeki `cruise` ve `haste`. Haritada yukarı ve aşağı giderken perspektif yüzünden az da olsa ayak kayması kalır. Şehirde dururken `Idle` klibi gard duruşu olarak kaldı.
 
+### 26 Aralık 2026 · Astra'ya paslanan işler
+
+PR 1 `main` ile birleşti (`d266687`). Astra'nın A1 ve A2 işleri de içinde.
+
+**Başlangıç:** `git fetch origin`, sonra `origin/main` üzerinden yeni bir dal. `Ludos` klasöründeki yerel `main` geride. Klasörde commit edilmemiş değişiklik varsa silme, önce Emre'ye bildir.
+
+**Dokunma:** Claude Cassius'un Blender denemesinde. `arena/*.glb`, `tools/gladiator.py`, `tools/build_gladiator.py`, `src/arena/` içindeki `features.js`, `eyes.js`, `garment.js`, `gladiator.js` ve `fitted.js` onda.
+
+**Sıra**
+1. **A8 · 2B yedekte savunma.** `src/battle.ts`, WebGL 2 yokken kullanılır. `events` içindeki `guard` yalnızca doğru veya yanlış. `exchange.ts` artık `none`, `held`, `broken`, `missed` veriyor (sözleşme Ö1). Kırılan savunma ve tutmayan savuşturma blok gibi durmasın, 3B ile aynı anlamı taşısın. Tur sonucu, hasar ve süreler değişmez. Önce başarısız olan testi yaz.
+2. **A5 · Çizim bağlamı kaybı.** `src/arena/scene.js` ve `src/arena/preview.js` içinde `webglcontextlost` dinleyicisi yok. Beklenen: dövüşte aynı tur 2B yedekle sürer, sonuç ve kayıt değişmez. Portrelerde çizim resme döner. Örnek: `src/city/citizens.js`, `src/tavern/room.js`. `WEBGL_lose_context` ile dene.
+3. **A4 · Donmalar.** Önce bugünkü sürümde yeniden ölç: "Şehre gir", ilk dövüşün açılışı, arena kartının ilk açılışı (son ölçüm 145–310 ms). Önce ve sonra aynı koşulda, panel görünürken ölç. Görüntü kalitesi düşmesin.
+4. **Bağımsız kontrol.** Yapıldı, bulgular aşağıda düzeltildi.
+
+A7 bekliyor: Emre önce Cassius'un yeni hâlini görecek.
+
+**Teslim:** Kendi dalında commit, aşağıdaki şablonla not. Birleştirme ve push yalnızca Emre isteyince.
+
+### 26 Aralık 2026 · Astra'nın incelemesinden düzeltmeler
+
+- **Bağlam kaybı:** Taverna odası bir kez kurulduğu için kopma haberi hep ilk ziyarete gidiyordu. `src/tavern/shared.ts` haberi o anki ziyarete verir. İki ziyaret arasında kopan bağlam yedek panele düşürmez, sonraki girişte oda yeniden kurulur.
+- **Müşteriler:** `guestsOfDay` seçimi güne ve oyuncunun adına bağlar. Aynı gün çıkıp girmek kimseyi değiştirmez, akşam yalnızca yenileri eklenir. Kayıt biçimi aynı.
+- **Seçimler:** Taverna ve meydanda düğme yalnızca hemen ödenecek bedeli yazar (`cost`: altın, merhem, enerji). Kazanç ve halk sevgisi karardan sonra görünür.
+- **Test:** `tests/visit.test.mjs`. Tarayıcıda ikinci ve üçüncü giriş, konuşma sırasında bağlam kaybı ve meydan denendi.
+
 ## Teslim notu şablonu
 
 ```

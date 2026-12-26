@@ -1,5 +1,6 @@
 import * as T from 'three';
 import { playable } from '../arena/bodies.js';
+import { shared } from './shared.ts';
 import { furnish, flames } from './furniture.js';
 import { strider } from '../arena/stride.js';
 import { resting, rounded, walker } from '../gait.ts';
@@ -75,17 +76,8 @@ function free(node) {
 }
 const screenVertex = 'varying vec2 p;void main(){p=uv;gl_Position=vec4(position.xy,0.,1.);}';
 
-let ready;
 /** The room is built once. Later visits reuse the furniture and the WebGL context. */
-export function openRoom(lost) {
-  return (ready ??= build(() => {
-    ready = undefined;
-    lost();
-  }).catch((error) => {
-    ready = undefined;
-    throw error;
-  }));
-}
+export const openRoom = shared(build);
 async function build(lost) {
   const canvas = document.createElement('canvas');
   canvas.setAttribute('aria-hidden', 'true');
