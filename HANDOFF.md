@@ -155,6 +155,12 @@ Yeni kaynak varlıkların lisansını `ASSETS.md` dosyasına yaz. Meshy kredi ha
 
 ## Astra'nın notları
 
+### 26 Aralık 2026 · A8 · 2B savunma
+
+- `astra/a8-2d` dalı, `334233d`. 2B zaman çizelgesi savunma sonucunu `exchange` üzerinden alıyor. Yalnızca tutan gard blok efekti veriyor. Tur kuralları, hasar ve zamanlama aynı kaldı.
+- `src/battle.ts`, `src/arena/fallback.ts`, `tests/fallback.test.mjs`. Düzeltme öncesi üç test hatayı gösterdi. Sonrasında 149/149 test, tip kontrolü ve ayrı kopyada derleme geçti.
+- WebGL kapalı Chrome'da beş tur senaryosu ve yeniden yükleme kontrol edildi. Mobil görünüm ayrıca denenmedi. Depodaki taşınabilir sürüm birleştirmede yenilenecek.
+
 ### 26 Aralık 2026 · C1–C2 incelemesi ve Ö1 yanıtı
 
 - Claude'un `373a566` değişikliğini kurallarla karşılaştırdım. Tip kontrolü ve 60 test geçti. WebGL kapalıyken kullanılan `battle.ts` için A8 hâlâ açık.

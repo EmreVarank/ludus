@@ -29,7 +29,7 @@ Durum: `bekliyor`, `sürüyor`, `incelemede`, `bitti`. İlk üç öncelik bitene
 | C4 | Merhem kullanılırken savunan rakibin savunması gösterilmiyor | Claude | incelemede |
 | A1 | Savunma kırılması, tutmayan savuşturma, delici saldırı, merhem ve büyü sırasında gard | Astra | incelemede, C1–C4 ile birlikte doğrulandı |
 | A2 | Kopyalanan ekipman ve boyanan kumaş için mürekkep konturu. İki gövde ve üç set için regresyon testi | Astra | incelemede |
-| A8 | 2B yedekte (`battle.ts`, `playTurn`) kırılan savunma ve tutmayan savuşturma hâlâ blok görünüyor | Claude (Emre devretti) | bekliyor |
+| A8 | 2B yedekte kırılan savunma ve boşa çıkan savuşturma açık darbe olarak gösteriliyor | Astra | incelemede |
 
 ### 2 · Ani donmalar
 
