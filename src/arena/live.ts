@@ -156,6 +156,7 @@ export function startLive(state: Scene, finish: () => void) {
     const crown = Math.min(floor - 0.28, state.tip.getBoundingClientRect().bottom / state.h - 0.025);
     const since = elapsed - (seq?.beats.at(-1)?.at ?? 0);
     stage.paint(move, time, now / 1000, 0, calm, {
+      ...shot,
       floor,
       crown,
       occupancy: crowd,

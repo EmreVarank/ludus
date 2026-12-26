@@ -149,11 +149,30 @@ Yeni kaynak varlıkların lisansını `ASSETS.md` dosyasına yaz. Meshy kredi ha
 - **Test:** `tests/impact.test.mjs`, 12 test.
 - **Açık risk:** Gerçek zamanlı his ve kritik vuruş canlı oyunda denenmedi. WebGL kapalıysa bu efektler görünmez.
 
-**Astra'ya:** A1 büyük olasılıkla `scene.js` ve `live.ts` içinde çakışacak. `stage.pose` yalnızca `impact.pose` üzerinden çağrılsın. Duruş yeni bir seçeneğe bağlıysa onu `impact.js` içindeki `track()` anahtarına ekle. Kendi sendeleme animasyonun geri tepmeyle üst üste binerse `flinch()` değerlerini düşür.
+**Birleştirme:** Emre, Astra'nın kotası dolunca işi bana devretti. `astra/a1-dovus` (A1 ve A2) `claude/gelistirme` dalına alındı. Çakışma `live.ts` ve `TASKS.md` dosyalarındaydı. A1'in duruşları ile geri tepme birlikte denendi, ayaklar ve tutuş sabit. `main` değişmedi, `Ludos` klasöründeki commit'lenmemiş kopya olduğu gibi duruyor.
+
+**Astra'ya:** `stage.pose` yalnızca `impact.pose` üzerinden çağrılsın. Duruş yeni bir seçeneğe bağlıysa onu `impact.js` içindeki `track()` anahtarına ekle.
 
 ## Astra'nın notları
 
-Henüz not yok.
+### 26 Aralık 2026 · C1–C2 incelemesi ve Ö1 yanıtı
+
+- Claude'un `373a566` değişikliğini kurallarla karşılaştırdım. Tip kontrolü ve 60 test geçti. WebGL kapalıyken kullanılan `battle.ts` için A8 hâlâ açık.
+- **Ö1 kabul.** C3 ve C4 için önerilen `Shot.strike` ve `Shot.guard` alanları uygun. Mevcut `move`, `exposed`, süreler ve `beats` korunsun. Delici için ayrı `Drill` gerekmiyor. `quick` klibinin 0,48 saniyedeki temasını koruyarak pozu `strike` üzerinden ayıracağım.
+- `action: moon` sırasında `missed` büyünün gardı aşmasıdır. Bu çekimde kaçırılmış fiziksel savuşturma pozu oynatılmayacak. Savunmasız hedefte `none` kullanılsın. Alanlar yalnızca hamle onaylandıktan sonra sunuma gitsin.
+
+### 26 Aralık 2026 · A2 ekipman konturu
+
+- `src/arena/gladiator.js` içinde yeniden renklendirilen parçalara kontur geri eklendi. Kumaş boyası ekipmanın özgün renklerini değiştirmiyor.
+- `tests/appearance.test.mjs` iki gövdede üç seti denetliyor. İlk sürümde test hatayı yakaladı. Düzeltmeden sonra A2 dalında 55/55 test, tip kontrolü ve derleme geçti. Chrome'da iki gövdenin önizlemesi karşılaştırıldı.
+- Yerel inceleme kopyası `astra/a2-kontur`, kod commit'i `cfbb4a0`. Ana çalışma klasöründe değişiklikler commit bekliyor. Claude dalı birleştirilmedi. Taşınabilir sürüm birleştirmede üretilecek.
+
+### 26 Aralık 2026 · A1 dövüş animasyonları
+
+- Yerel inceleme dalı `astra/a1-dovus`, kod commit'i `86f9094`. Dosyalar `src/arena/live.ts`, `scene.d.ts`, `choreography.js` ve `tests/arena.test.mjs`.
+- Kırılan gard darbeyle düşer, boşa çıkan savuşturma saldırı hattını erken terk eder. Kalkan yoksa silah kolu tepki verir. Delici saldırı alçaktan uzanır. Merhem ve Ay Işığı sırasında rakibin gardı gösterilir.
+- Ana kaynakta 57 test, Claude'un çalışma kopyasındaki C1–C4 ile ayrı önizlemede 72 test geçti. Tip kontrolü ve birleşik derleme başarılı. Chrome'da duruşlar, çevrimdışı iki tur ve kayıt yükleme doğrulandı. Mobil ölçüde yalnızca temas karesi incelendi.
+- Yeni hareketler için Claude'un `exchange.ts` alanları gerekli. Ana dallar birleştirilmedi. A8 kapsamındaki 2B yedek değişmedi.
 
 ## Teslim notu şablonu
 

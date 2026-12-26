@@ -7,6 +7,71 @@ import { playerOutfit, rivalOutfit } from '../src/appearance.ts';
 import { newGame } from '../src/rules.ts';
 import { model } from './glb-fixture.mjs';
 
+test('Kırılan gard ve boşa çıkan savuşturma iki yönde de darbe anını, tutuşu ve ayakları korur', () => {
+  for (const shield of [0, 1]) {
+    const pair = [0, 1].map((side) => {
+      const hero = newGame();
+      hero.look = side;
+      hero.gear[5] = shield;
+      return model(playerOutfit(hero), side);
+    });
+    const stage = duel(pair);
+    for (const flip of [true, false]) {
+      const attacker = pair[+flip],
+        defender = pair[+!flip];
+      const joint = (name) => defender.root.getObjectByName(name).getWorldPosition(new Vector3());
+      const guardPoint = () => (shield ? joint('hand_l') : bladePoint(defender));
+      const grip = attacker.blade.matrix.clone();
+      for (const [move, guard, strike] of [
+        ['heavy', 'broken', 'heavy'],
+        ['quick', 'missed', 'quick'],
+        ['quick', 'missed', 'pierce'],
+      ]) {
+        const event = drills[move].strikes[0];
+        const at = (delta) => stage.pose(move, event.hit + delta, 0, { flip, guard, strike });
+        at(-0.25);
+        const raised = guardPoint();
+        const feet = ['foot_l', 'foot_r'].map(joint);
+        for (const delta of [-0.15, -0.05, 0, 0.11, 0.4]) {
+          at(delta);
+          for (const [i, foot] of ['foot_l', 'foot_r'].entries())
+            assert.ok(feet[i].distanceTo(joint(foot)) < 0.005);
+          assert.ok(grip.equals(attacker.blade.matrix));
+          if (delta === 0) {
+            assert.ok(bladePoint(attacker).distanceTo(stage.contacts.get(event)) < 0.012);
+            if (guard === 'missed') assert.ok(guardPoint().y > raised.y + 0.035);
+          }
+          if (guard === 'broken' && delta === 0.11) assert.ok(guardPoint().y < raised.y - 0.15);
+        }
+      }
+      const height = (strike) => {
+        stage.pose('quick', 0.28, 0, { flip, strike, guard: 'none' });
+        return bladePoint(attacker).y;
+      };
+      const high = height('quick');
+      assert.ok(high - height('pierce') > 0.45);
+      assert.equal(height('quick'), high);
+    }
+    pair.forEach((a) => a.release());
+  }
+});
+
+test('Merhem sırasında rakip gard alabilir, büyü gardı aşınca darbe alır', () => {
+  const pair = [model(playerOutfit(newGame())), model(rivalOutfit(3), 1)];
+  const stage = duel(pair);
+  const hand = () => pair[1].root.getObjectByName('hand_l').getWorldPosition(new Vector3());
+  stage.pose('quick', 0.66, 0, { action: 'salve', guard: 'none' });
+  const rest = hand();
+  stage.pose('quick', 0.66, 0, { action: 'salve', guard: 'held' });
+  assert.ok(rest.distanceTo(hand()) > 0.12);
+  stage.pose('quick', 0.47, 0, { action: 'moon', guard: 'missed' });
+  assert.ok(rest.distanceTo(hand()) > 0.12);
+  stage.pose('quick', 0.94, 0, { action: 'moon', guard: 'missed' });
+  assert.ok(pair[1].expression.x > 0.9);
+  assert.equal(stage.contacts.size, 0);
+  pair.forEach((a) => a.release());
+});
+
 for (const [name, seq] of Object.entries(drills)) {
   test('Arena · ' + name + ' · altı rakibe karşı iki yönde temas ve sabit tutuş', () => {
     for (let i = 0; i < 6; i++)

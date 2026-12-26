@@ -15,6 +15,9 @@ const quick = shotOf(0, 'q');
 const block = shotOf(0, 'g');
 const heavy = shotOf(1, 'q');
 const critical = shotOf(1, 'q', { critical: true });
+const broken = shotOf(1, 'g');
+const missed = shotOf(2, 'l', { hit: 0 });
+const pierced = shotOf(2, 'p', { hit: 0 });
 const parry = shotOf(2, 'h');
 const moon = shotOf(4, 'q', { healed: 8 });
 const salve = shotOf(3, 'q', { healed: 45 });
@@ -188,7 +191,7 @@ test('Kılıç izi saldıranın gerçek kılıç ucunda biter', () => {
 test('İrkilen dövüşçünün ayakları sabit, kemik boyları ve silah tutuşu değişmez', () => {
   for (const gear of [undefined, [4, 4, 2, 2, 2, 2]]) {
     const r = ring(gear);
-    for (const shot of [block, quick, critical, parry, moon])
+    for (const shot of [block, quick, critical, broken, missed, pierced, parry, moon])
       for (const flip of shot.action || shot === parry ? [false] : [false, true]) {
         const s = { ...shot, flip };
         const target = r.actors[flip ? 0 : shot === parry ? 0 : 1];

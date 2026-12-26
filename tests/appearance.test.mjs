@@ -3,6 +3,49 @@ import assert from 'node:assert/strict';
 import { s, begin, options, resetSave, resolveTurn, gear, foes, newGame } from '../src/rules.ts';
 import { playerOutfit, rivalOutfit, normalizeFeatures } from '../src/appearance.ts';
 import { model, bodies } from './glb-fixture.mjs';
+import { ink } from '../src/arena/athlete.js';
+
+test('İki gövdede ekipman konturu korunur, kumaş boyası ayrı renklendirilen parçalara taşmaz', () => {
+  const base = '#include <color_fragment>\n#include <opaque_fragment>';
+  const reference = { fragmentShader: '#include <opaque_fragment>' };
+  ink(reference);
+  const contour = reference.fragmentShader;
+  for (const look of [0, 1]) {
+    for (const gear of [
+      [0, 0, 0, 0, 0, 0],
+      [2, 2, 3, 1, 1, 1],
+      [2, 3, 2, 1, 1, 1],
+    ]) {
+      const actor = model(playerOutfit({ ...newGame(), look, gear }));
+      try {
+        const missing = [];
+        const originals = new Set(actor.materials.values());
+        let fabrics = 0,
+          recolored = 0;
+        actor.root.traverseVisible((mesh) => {
+          if (!mesh.isMesh || !['Leather', 'Bronze', 'Steel', 'Vermilion'].includes(mesh.material.name))
+            return;
+          const shader = { fragmentShader: base };
+          mesh.material.onBeforeCompile(shader);
+          if (!originals.has(mesh.material)) {
+            recolored++;
+            assert.ok(shader.fragmentShader.includes('#include <color_fragment>'), mesh.name);
+          } else if (mesh.material.name === 'Vermilion') {
+            fabrics++;
+            assert.match(shader.fragmentShader, /vColor\.rrr/, mesh.name);
+          }
+          if (!shader.fragmentShader.endsWith(contour)) missing.push(mesh.name);
+        });
+        assert.ok(fabrics > 0);
+        if (gear[1]) assert.ok(recolored > 0);
+        assert.deepEqual(missing, []);
+      } finally {
+        actor.release();
+      }
+    }
+  }
+});
+
 test('Titus odak verir, yeni dövüşte önceden görülebilen hamle yoktur', () => {
   resetSave();
   s.bonds[2] = 3;

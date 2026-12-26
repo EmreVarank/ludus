@@ -26,9 +26,9 @@ Durum: `bekliyor`, `sürüyor`, `incelemede`, `bitti`. İlk üç öncelik bitene
 | C1 | Ağır vuruş savunmayı kırınca (2,25 kat hasar) `exchange` blok üretiyor. Test yaz, düzelt | Claude | incelemede |
 | C2 | Savuşturma hızlı veya delici saldırıya karşı tutmayınca tam hasar alınıyor ama blok üretiliyor. Test yaz, düzelt | Claude | incelemede |
 | C3 | Delici (`p`) ve hızlı (`l`) saldırı aynı çekimi üretiyor. Ayrım veri yapısı değişikliği isterse önce öneri paylaş | Claude | incelemede |
-| C4 | Merhem kullanılırken savunan rakibin savunması gösterilmiyor | Claude | veri hazır, incelemede. Ekranda görünmesi A1 ile |
-| A1 | Savunma kırılması, tutmayan savuşturma ve delici saldırı animasyonları | Astra | bekliyor, Ö1 alanları `claude/gelistirme` dalında hazır |
-| A2 | Malzeme kopyalanınca `onBeforeCompile` taşınmıyor, ekipman mürekkep çizgisini kaybediyor (`gladiator.js`, `shade`). Zincir ve ahşap sette 15, lejyon setinde 12, başlangıç setinde 3 parça | Astra | bekliyor |
+| C4 | Merhem kullanılırken savunan rakibin savunması gösterilmiyor | Claude | incelemede |
+| A1 | Savunma kırılması, tutmayan savuşturma, delici saldırı, merhem ve büyü sırasında gard | Astra | incelemede, C1–C4 ile birlikte doğrulandı |
+| A2 | Kopyalanan ekipman ve boyanan kumaş için mürekkep konturu. İki gövde ve üç set için regresyon testi | Astra | incelemede |
 | A8 | 2B yedekte (`battle.ts`, `playTurn`) kırılan savunma ve tutmayan savuşturma hâlâ blok görünüyor | Astra | bekliyor |
 
 ### 2 · Ani donmalar
