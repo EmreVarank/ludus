@@ -144,12 +144,10 @@ export function startLive(state: Scene, finish: () => void) {
     const crown = Math.min(floor - 0.28, state.tip.getBoundingClientRect().bottom / state.h - 0.025);
     const since = elapsed - (seq?.beats.at(-1)?.at ?? 0);
     stage.paint(move, time, now / 1000, 0, calm, {
+      ...shot,
       floor,
       crown,
       occupancy: crowd,
-      exposed: shot?.exposed,
-      flip: shot?.flip,
-      action: shot?.action,
       critical: shot?.beats.some((b) => b.critical && Math.abs(elapsed - b.at) < 0.32),
       loser,
       fall: loser < 0 ? 0 : Math.min(1, Math.max(0, since / 1.35)),

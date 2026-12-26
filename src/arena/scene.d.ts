@@ -19,6 +19,8 @@ export interface Outfit {
   cut?: number;
 }
 export interface Direction {
+  guard?: 'none' | 'held' | 'broken' | 'missed';
+  strike?: 'quick' | 'heavy' | 'pierce';
   flip?: boolean;
   exposed?: boolean;
   action?: string;
