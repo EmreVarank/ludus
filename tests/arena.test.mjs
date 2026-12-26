@@ -7,6 +7,23 @@ import { playerOutfit, rivalOutfit } from '../src/appearance.ts';
 import { newGame } from '../src/rules.ts';
 import { model } from './glb-fixture.mjs';
 
+test('Vuruşun iki ucunda iki kılıç da aynı bekleme hareketini sürdürür', () => {
+  const pair = [model(playerOutfit(newGame()), 0), model(rivalOutfit(0), 1)];
+  const stage = duel(pair);
+  const clock = 1.24;
+  stage.pose('quick', 0, clock);
+  const rest = pair.map(actor => bladePoint(actor));
+  for (const [move, { duration }] of Object.entries(drills)) {
+    for (const flip of [false, true]) {
+      for (const time of [0.001, duration - 0.001]) {
+        stage.pose(move, time, clock, { flip });
+        pair.forEach((actor, i) => assert.ok(bladePoint(actor).distanceTo(rest[i]) < 0.002, move + ' ' + time));
+      }
+    }
+  }
+  pair.forEach(actor => actor.release());
+});
+
 test('Kırılan gard ve boşa çıkan savuşturma iki yönde de darbe anını, tutuşu ve ayakları korur', () => {
   for (const shield of [0, 1]) {
     const pair = [0, 1].map((side) => {

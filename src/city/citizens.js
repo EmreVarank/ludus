@@ -396,6 +396,15 @@ function merge(root) {
   root.traverse((node) => nodes.push(node));
   return { geometry, bones: bones.map((bone) => nodes.indexOf(bone)) };
 }
+// Build each distinct citizen once. The creator can lend the city idle frames
+// before entry. Going straight to the city still uses the same model builder.
+const cache = new Map();
+export function prepareCitizen(kind) {
+  if (!cache.has(kind)) {
+    const model = citizen(kind);
+    cache.set(kind, { ...model, ...merge(model.root) });
+  }
+}
 export function population(lost) {
   const scene = new T.Scene();
   lighting(scene);
@@ -417,7 +426,6 @@ export function population(lost) {
   const cloth = streetMaterial(),
     shadow = castShadow(),
     heroShadow = castShadow();
-  const cache = new Map();
   // Keep identical outfits on shared geometry even when the plaza fills up.
   function get(kind, index) {
     if (people[index]?.kind === kind) return people[index];
@@ -425,10 +433,7 @@ export function population(lost) {
       scene.remove(people[index].node);
       people[index].skeleton.dispose();
     }
-    if (!cache.has(kind)) {
-      const model = citizen(kind);
-      cache.set(kind, { ...model, ...merge(model.root) });
-    }
+    prepareCitizen(kind);
     const model = cache.get(kind);
     const node = new T.Group(),
       figure = new T.Group();
@@ -491,11 +496,10 @@ export function population(lost) {
       if(!champion)throw new Error('Şehir modeli yüklenemedi');
       rig = strider(champion);
       scene.add(champion.root);
+      champion.root.traverse((part) => part.layers.set(2));
       identity = id;
     }
     const node = champion.root;
-    // Weapons and armour can be attached later, so keep the whole figure on its layer.
-    node.traverse((part) => part.layers.set(2));
     rig.pose(hero.state, t);
     node.position.set(hero.x - 793, 496 - hero.y, 2 * (hero.y - 550) + 8);
     const scale = scaleAt(hero.y);
@@ -519,9 +523,10 @@ export function population(lost) {
     sky.color.setRGB(...look.ambient.map((v) => Math.min(1, v * (night ? 1.6 : 1))));
   }
   return function paint(layer, walkers, clock, hero, time) {
-    if (canvas.previousSibling !== layer) layer.after(canvas);
-    const w = layer.clientWidth,
-      h = layer.clientHeight;
+    if (layer && canvas.previousSibling !== layer) layer.after(canvas);
+    // The creator's idle pass uploads buffers at thumbnail size, off screen.
+    const w = layer?.clientWidth ?? 64,
+      h = layer?.clientHeight ?? 40;
     if (!w || !h) return;
     if (w !== width || h !== height) {
       width = w;

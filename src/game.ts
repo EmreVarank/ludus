@@ -1,4 +1,4 @@
-import { stopTrip, livingTown, startWalk, trip } from './plaza';
+import { stopTrip, livingTown, startWalk, trip, warmTown } from './plaza';
 import {
   s,
   isNight,
@@ -72,7 +72,23 @@ function clearTravel() {
 }
 function finishBattle() {
   locked = false;
-  render();
+  const f = s.fight;
+  if (!f || s.result) return render();
+  // Keep the live region, focused button, scenery and canvas nodes mounted.
+  world.querySelector('.duelHUD > b').textContent = 'Tur ' + f.turn;
+  world.querySelectorAll('.focus i').forEach((gem, i) => gem.classList.toggle('lit', i < f.focus));
+  world.querySelector('.report').textContent = f.words;
+  const choices = options();
+  world.querySelectorAll<HTMLButtonElement>('.moves .move').forEach((button, i) => {
+    button.disabled = moveDisabled(i, choices[i][1]);
+    if (i === 3 && f.used) button.querySelector('small').previousSibling.textContent = choices[i][0] + ' × ' + s.salve;
+    if ((i === 3 && f.used) || (i === 4 && f.cast)) button.querySelector('small').textContent = 'Kullanıldı';
+  });
+  world.classList.remove('busy');
+}
+function moveDisabled(i: number, cost: number) {
+  const f = s.fight;
+  return f.focus < cost || (i === 4 && f.cast) || (i === 3 && (f.used || !s.salve || s.hp === maxHp()));
 }
 let active = '',
   locked = false,
@@ -722,11 +738,14 @@ function hearts(i: number) {
   );
 }
 
-function close() {
+function dismissPanel() {
   panel.querySelector('video')?.pause();
   document.body.append(notice);
   panel.close();
   active = '';
+}
+function close() {
+  dismissPanel();
   town();
 }
 function arena() {
@@ -784,7 +803,7 @@ function arena() {
                   ' odak') +
             '</small></span>',
           'move:' + idx,
-          f.focus < c || (idx === 4 && f.cast) || (idx === 3 && (f.used || !s.salve || s.hp === maxHp())),
+          moveDisabled(idx, c),
           'move',
         ),
       )
@@ -889,7 +908,7 @@ function act(input: string) {
     case 'city':
       return close();
     case 'begin':
-      close();
+      dismissPanel();
       begin();
       save();
       return render();
@@ -1039,6 +1058,7 @@ document.addEventListener('keydown', (e) => {
 onSaveFailure(warnSave);
 prepareBodies().catch(error => console.warn('2D çizime geçildi.', error)).finally(() => {
   render();
+  if (!s.created) afterPortraits(warmTown);
   warnSave();
 });
 

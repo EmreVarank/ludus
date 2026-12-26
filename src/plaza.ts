@@ -3,7 +3,7 @@ import { $, openPanel, places, panel } from './game';
 import { heroOnRoad, artCache } from './battle';
 
 import { loaded } from './arena/bodies.js';
-import { population } from './city/citizens.js';
+import { population, prepareCitizen } from './city/citizens.js';
 import { street, type Citizen } from './city/life';
 import { scaleAt, stroller } from './city/stroll';
 import { pigeons } from './city/pigeons';
@@ -12,6 +12,39 @@ import { flicker, lamps } from './city/grounds';
 let drawPeople: ReturnType<typeof population> | undefined,
   unavailable = false;
 const quiet = () => s.calm || matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+function ensurePopulation() {
+  if (unavailable || drawPeople) return;
+  try {
+    drawPeople = population(() => {
+      drawPeople = undefined;
+      unavailable = true;
+      if ($('life')) livingTown();
+    });
+  } catch (e) {
+    unavailable = true;
+    console.warn('Şehir 2D olarak açıldı.', e);
+  }
+}
+export function warmTown() {
+  if (!window.requestIdleCallback || !loaded(playerOutfit(s))) return;
+  const crowd = street(0, isNight(), s.fame, s.met !== s.day);
+  const kinds = [...new Set(crowd.map(p => p.kind))];
+  function next() {
+    if (s.created || unavailable) return;
+    if (kinds.length) {
+      prepareCitizen(kinds.pop()!);
+      requestIdleCallback(next);
+      return;
+    }
+    ensurePopulation();
+    const outfit = playerOutfit(s);
+    const walker = stroller(outfit.build);
+    walker.rest(at);
+    drawPeople?.(null, crowd, 0, { x: 793, y: 550, state: walker.state, outfit, key: JSON.stringify(outfit) }, period());
+  }
+  requestIdleCallback(next);
+}
 
 let at = 8,
   frame = 0,
@@ -125,18 +158,7 @@ function livingTown() {
   }
   const calm = quiet();
   const birds = pigeons();
-  if (!unavailable && !drawPeople && loaded(outfit)) {
-    try {
-      drawPeople = population(() => {
-        drawPeople = undefined;
-        unavailable = true;
-        if (canvas.isConnected) livingTown();
-      });
-    } catch (e) {
-      unavailable = true;
-      console.warn('Şehir 2D olarak açıldı.', e);
-    }
-  }
+  if (loaded(outfit)) ensurePopulation();
   function draw(now: number) {
     if (!canvas.isConnected) return;
     if (!calm) frame = requestAnimationFrame(draw);
