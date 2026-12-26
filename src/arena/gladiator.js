@@ -1,5 +1,5 @@
 import * as T from 'three';
-import { athlete } from './athlete.js';
+import { athlete, ink } from './athlete.js';
 import { expressionAt } from './expression.js';
 import { fitBody } from './features.js';
 import { locks } from './locks.js';
@@ -42,7 +42,10 @@ export function gladiator(asset, style, side = 0) {
   const shade = (node, color) => {
     node.traverse((o) => {
       if (!o.isMesh) return;
+      // clone() drops shader callbacks. Reapply ink only: equipment keeps
+      // its painted vertex colors instead of inheriting the tunic dye.
       o.material = o.material.clone();
+      o.material.onBeforeCompile = ink;
       o.material.color.set(color);
       owned.add(o.material);
     });
@@ -51,6 +54,7 @@ export function gladiator(asset, style, side = 0) {
     if (m.name === 'Vermilion') {
       m.color.set(style.dye).multiplyScalar(2.4);
       m.onBeforeCompile = (shader) => {
+        ink(shader);
         // Use the hand-painted red channel as a value map, even for blue and green cloth.
         shader.fragmentShader = shader.fragmentShader.replace(
           '#include <color_fragment>',
