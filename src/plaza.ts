@@ -1,10 +1,11 @@
 import { s, isNight, period } from './rules';
 import { $, openPanel, places, panel } from './game';
-import { heroOnRoad, ease, artCache } from './battle';
+import { heroOnRoad, artCache } from './battle';
 
 import { loaded } from './arena/bodies.js';
 import { population } from './city/citizens.js';
 import { street, type Citizen } from './city/life';
+import { scaleAt, stroller } from './city/stroll';
 import { pigeons } from './city/pigeons';
 import { flame, pennant } from './air';
 import { flicker, lamps } from './city/grounds';
@@ -12,67 +13,34 @@ let drawPeople: ReturnType<typeof population> | undefined,
   unavailable = false;
 const quiet = () => s.calm || matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-// Coordinates are in the original town painting's 1586 x 992 space.
-const stops = [
-  [792, 447],
-  [512, 490],
-  [1030, 469],
-  [510, 610],
-  [670, 660],
-  [1050, 607],
-  [907, 673],
-  [941, 632],
-  [790, 693],
-];
 let at = 8,
   frame = 0,
   clock = 0,
   lastFrame = 0,
-  trip: { path: number[][]; dist: number[]; dest: number; start: number; duration: number } | null = null;
-const route = [
-  [497, 564],
-  [552, 511],
-  [675, 478],
-  [790, 465],
-  [905, 478],
-  [1020, 510],
-  [1060, 579],
-  [1018, 620],
-  [923, 648],
-  [792, 666],
-  [650, 646],
-  [529, 615],
-];
-const road = (n: number) => {
-  let r = ((n % 12) + 12) % 12,
-    i = Math.floor(r),
-    p = route[i],
-    q = route[(i + 1) % 12];
-  return p.map((x, j) => x + (q[j] - x) * (r - i));
-};
+  /** The stop the player is walking to. */
+  trip: number | null = null,
+  body = stroller();
 function startWalk(dest: number) {
   if (
     quiet() ||
     !$('life') ||
-    at === dest ||
+    (at === dest && trip === null) ||
     typeof requestAnimationFrame === 'undefined' ||
     document.hidden
   ) {
+    stopTrip();
     at = dest;
+    body.rest(at);
     openPanel(places[dest][0]);
     return;
   }
-  const anchors = [3, 1, 5, 11, 10, 7, 8, 8, 9];
-  const a = anchors[at],
-    b = anchors[dest],
-    delta = ((b - a + 18) % 12) - 6;
-  const path = [stops[at], road(a)];
-  for (let i = 1; i <= Math.abs(delta); i++) path.push(road(a + i * Math.sign(delta)));
-  path.push(stops[dest]);
-  const dist = [0];
-  for (let i = 1; i < path.length; i++)
-    dist.push(dist[i - 1] + Math.hypot(...path[i].map((x, j) => x - path[i - 1][j])));
-  trip = { path, dist, dest, start: performance.now(), duration: Math.min(1430, 260 + dist.at(-1) * 1.52) };
+  if (trip === dest) return;
+  trip = dest;
+  body.go(dest, () => {
+    at = dest;
+    trip = null;
+    openPanel(places[at][0]);
+  });
 }
 import { playerOutfit } from './appearance';
 function livingTown() {
@@ -80,6 +48,8 @@ function livingTown() {
     key = JSON.stringify(outfit);
   cancelAnimationFrame(frame);
   trip = null;
+  body = stroller(outfit.build);
+  body.rest(at);
   const canvas = $('life');
   if (!canvas) return;
   const c = canvas.getContext('2d');
@@ -170,8 +140,11 @@ function livingTown() {
   function draw(now: number) {
     if (!canvas.isConnected) return;
     if (!calm) frame = requestAnimationFrame(draw);
-    if (!trip && lastFrame && (panel.open || document.hidden || now - lastFrame < 12)) return;
-    clock += Math.min(0.06, (now - lastFrame) / 1000);
+    // The last step ends even behind an open panel, so nobody waits on one leg.
+    if (!body.state.active && lastFrame && (panel.open || document.hidden || now - lastFrame < 12)) return;
+    const dt = (now - lastFrame) / 1000;
+    clock += Math.min(0.06, dt);
+    body.step(Math.min(0.1, dt));
     lastFrame = now;
     const t = clock;
     c.clearRect(0, 0, 1586, 992);
@@ -209,29 +182,8 @@ function livingTown() {
         for (let d of [-1, 1]) line(x, y, x + d * 6, y - wing - 2, 1.7, '#523e36');
       }
     const crowd = street(t, dusk, s.fame, s.met !== s.day);
-    let loc = stops[at],
-      dir = at === 5 || at === 6 ? -1 : 1,
-      stride = 0;
-    if (trip) {
-      const { dist, path, start, duration, dest } = trip,
-        q = Math.min(1, (now - start) / duration),
-        length = dist.at(-1) * (0.32 * q + 0.68 * ease(q));
-      if (q >= 1) {
-        at = dest;
-        trip = null;
-        loc = stops[at];
-        openPanel(places[at][0]);
-      } else {
-        stride = length * 0.054;
-        let k = dist.findIndex((x) => x > length);
-        if (k > 0) {
-          let p = path[k - 1],
-            end = path[k];
-          dir = Math.sign(end[0] - p[0]) || 1;
-          loc = p.map((x, j) => x + ((end[j] - x) * (length - dist[k - 1])) / (dist[k] - dist[k - 1]));
-        }
-      }
-    }
+    const loc = body.at(),
+      { state } = body;
     // Small changing reflections on the harbour, and wind along the arena steps.
     if (!dusk) {
       for (let i = 0; i < 53; i++) {
@@ -246,19 +198,19 @@ function livingTown() {
     }
     for (const x of [676, 915]) flame(c, x, 296, 15, t);
     flame(c, 263, 580, 24, t);
-    if (!dusk) birds(c, t, loc, !!trip);
+    if (!dusk) birds(c, t, loc, state.speed > 0);
     if (drawPeople && loaded(outfit)) {
       // Only the contact under the feet. The cast shadow is drawn with the figure.
       for (const { x, y, size } of crowd) dot(x, y, size * 0.13, '#2e110f64', size * 0.035);
       const [x, y] = loc;
-      const scale = (y + 245) * 0.063;
+      const scale = scaleAt(y);
       dot(x, y, scale * 0.42, '#1f0e1770', scale * 0.09);
       c.strokeStyle = '#ffdd83';
       c.lineWidth = 2;
       c.beginPath();
       c.ellipse(x, y, scale * 0.86, scale * 0.19, 0, 0, Math.PI * 2);
       c.stroke();
-      drawPeople(canvas, crowd, t, { x, y, dir, stride, walking: !!trip, outfit, key }, time);
+      drawPeople(canvas, crowd, t, { x, y, state, outfit, key }, time);
       const textY = y - 2.04 * outfit.height * scale - 5;
       c.font = 'bold 19px Georgia';
       c.textAlign = 'center';
@@ -270,7 +222,8 @@ function livingTown() {
       c.fillText(s.name, x, textY);
     } else {
       crowd.sort((a, b) => a.y - b.y).forEach(pedestrian);
-      heroOnRoad(c, loc[0], loc[1], dir, stride, !!trip, t);
+      // The drawing has only two sides and one pair of legs.
+      heroOnRoad(c, loc[0], loc[1], Math.sin(state.heading) < 0 ? -1 : 1, state.phase * 2 * Math.PI, state.speed > 0.1, t);
     }
     // Petals on the wind; only the gardens and the near edge of the square.
     for (let i = 0; i < (dusk ? 8 : 27); i++) {
@@ -341,5 +294,6 @@ function livingTown() {
 function stopTrip(home = false) {
   trip = null;
   if (home) at = 8;
+  body.rest(at);
 }
 export { stopTrip, livingTown, startWalk, trip };

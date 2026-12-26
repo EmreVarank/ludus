@@ -196,14 +196,17 @@ Yeni kaynak varlıkların lisansını `ASSETS.md` dosyasına yaz. Meshy kredi ha
 - `scripts/portable.mjs`: hem CSS'in hem JS'in kullandığı görsel pakete bir kez gömülür.
 - Test: `citylight`, `shops`, `tavern`.
 
-### Sıradaki iş · Yürüyüş
+### 26 Aralık 2026 · Yürüyüş
 
-Emre tavernayı beğendi, yürüyüşün gelişmesini istedi. Yürüyüş `src/tavern/room.js` içinde sabit hızla (`speed` 1,55) çalışır, birden başlar ve birden durur. `Walk` klibi 1 sn, basan ayak bir turda 0,96 m yol alır (`stride`). Hız değişirse klip hızı da buna göre değişmeli, yoksa ayak kayar.
-
-- Kalkış, duruş ve dönüşlere hazırlık ve ivme ekle. Duruşta ayaklar yerine otursun.
-- Kalça, omuz ve kol salınımıyla ağırlık aktarımı ver. Esnetme ve ezme kullanma.
-- Şehirdeki yürüyüşü de aynı gözle kontrol et. Dövüş klipleri ve sonuçları değişmesin.
-- Kare süresi artmasın. Emre'nin bilgisayarında taverna gündüz 21 ms, gece 25 ms.
+- **Eski kusurlar:** Hız birden başlayıp bitiyordu. `Walk` klibinde kalça ve omuz ters dönüyordu (sol ayak öndeyken sol kalça geride). Tavernada dakikada yaklaşık 194 adım atılıyordu. Şehirde ayaklar iki kattan fazla kayıyordu, yön aynalanarak değişiyordu, yolda başka durak seçilince karakter eski durağa ışınlanıyordu.
+- **Yapılan:** `src/gait.ts` hareket kuralı: önce ağırlık bir ayağa geçer, sonra ivmelenir, köşede yavaşlar, keskin dönüşte önce adımla döner, duruşta ayaklarını yerleştirir. Basan ayak dünyada sabittir. Adım boyu ve sıklığı hızdan çıkar.
+- `src/arena/stride.js` bunu iskelete uygular: kollar `Walk` klibinden gelir, kalça, göğüs ve bacaklar kemik boyu değişmeden hesaplanır. GLB ve klipler aynı. Dövüş bu dosyayı kullanmaz. `athlete.pose` ve `gladiator.pose` isteğe bağlı `rest` değeri aldı, varsayılanı eski davranıştır.
+- Şehir (`src/city/stroll.ts`): kısa yol yürünür, uzun yol koşulur. Vatandaşların yürüyüşü kontrol edildi, adım boyları tutarlı, değişmedi.
+- **Test:** `gait`, `stride`, `stroll`.
+- **Tarayıcı:** Chromium, yazılımsal çizim: tavernada giriş ve Livia'ya yürüyüş, yatay mobil ölçü, az hareket, şehirde hamama koşu. Çevrimdışı HTML'de gece, yolda hedef değiştirme ve taverna. Konsolda hata yok. WebGL'siz 2B yedek oynanmadı.
+- **Maliyet:** Çizim sayısı aynı. Yürürken poz hesabı Node'da kare başına yaklaşık 0,02 ms'den 0,04 ms'ye çıktı. Ekran kartında kare süresi ölçülmedi.
+- **Emre'nin bilgisayarında ölçülecek:** 1280×800 tavernada gündüz ve gece dokuz müşteriyle yürürken kare süresi (önceki 21 ve 25 ms).
+- **Açık risk:** Şehirde yolculuk uzadı: ortanca yaklaşık 2,1 sn, en uzun 3,2 sn (önceden en çok 1,4 sn). Ayar `stroll.ts` içindeki `cruise` ve `haste`. Haritada yukarı ve aşağı giderken perspektif yüzünden az da olsa ayak kayması kalır. Dururken `Idle` klibi hâlâ gard duruşu, tavernada da öyle.
 
 ## Teslim notu şablonu
 

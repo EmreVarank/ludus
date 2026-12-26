@@ -60,9 +60,10 @@ export function athlete(asset, side, custom = false) {
     actions[clip.name] = action;
   }
   const blade = root.getObjectByName('Gladius');
-  function pose(name, t, weight = 1) {
+  /** `rest` is the moment of the Idle clip that shows through a lighter pose. */
+  function pose(name, t, weight = 1, rest = 0) {
     for (const [id, a] of Object.entries(actions)) {
-      a.time = id === 'Idle' && name !== 'Idle' ? 0 : T.MathUtils.clamp(t, 0, a.getClip().duration);
+      a.time = id === 'Idle' && name !== 'Idle' ? rest : T.MathUtils.clamp(t, 0, a.getClip().duration);
       a.setEffectiveWeight(id === name ? weight : id === 'Idle' ? 1 - weight : 0);
     }
     mixer.update(0);

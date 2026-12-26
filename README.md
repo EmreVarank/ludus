@@ -82,6 +82,7 @@ Taverna içine girilen bir oda. Zemine tıklayınca gladyatör yürür, müşter
 - `src/identity.ts`, `src/growth.ts` karakter oluşturma ve gelişim
 - `src/appearance.ts`, `src/arena/preview.js` gladyatörlerin vücut oranları, giyilebilir ekipman ve hareketli önizleme
 - `src/plaza.ts`, `src/city/` şehir, vatandaşlar ve rotalar
+- `src/gait.ts`, `src/arena/stride.js` oyuncunun yürüyüş kuralı ve iskelete uygulanması
 - `src/battle.ts`, `src/arena/` dövüş sahneleri, pozlar ve temas efektleri
 - `src/shops/` dükkânlardaki 3D karakterler, eşya modelleri, hareketler ve ışıklar
 - `src/tavern/` içinde yürünen taverna odası, müşteriler ve konuşmaları

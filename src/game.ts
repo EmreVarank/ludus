@@ -1031,7 +1031,7 @@ document.addEventListener('keydown', (e) => {
     return;
   }
   if (s.fight && /^[1-5]$/.test(e.key) && !e.repeat) act('move:' + (Number(e.key) - 1));
-  if (e.key === 'Escape' && !panel.open && !trip && !s.fight && !s.result) {
+  if (e.key === 'Escape' && !panel.open && trip === null && !s.fight && !s.result) {
     e.preventDefault();
     openPanel('settings');
   }

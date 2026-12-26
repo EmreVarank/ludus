@@ -1,7 +1,9 @@
 import * as T from 'three';
 import { playable } from '../arena/bodies.js';
 import { furnish, flames } from './furniture.js';
-import { bar, eye, seats } from './layout.ts';
+import { strider } from '../arena/stride.js';
+import { rounded, standing, walker } from '../gait.ts';
+import { bar, blocked, eye, seats } from './layout.ts';
 import { guest, host, looks } from './people.js';
 import morning from '../art/city-morning.webp';
 import afternoon from '../art/city-afternoon.webp';
@@ -23,9 +25,6 @@ const hours = {
 };
 const still = 0,
   moving = 1;
-const speed = 1.55,
-  // Metres a planted foot travels in one cycle of the walk clip. Other values make it slide.
-  stride = 0.96;
 
 function glowMaterial(size) {
   return new T.ShaderMaterial({
@@ -228,12 +227,10 @@ async function build(lost) {
     current = '',
     guests = [],
     hero,
+    rig,
+    body = walker(),
     calm = false,
-    stale = true,
-    trip = null,
-    heading = 0,
-    aim = 0;
-  const spot = { x: 0, z: 0 };
+    stale = true;
   // The full picture is always wide. A narrow screen looks at the part around the player.
   let width = 0, height = 0, wide = 0, ratio = 1, shift = 0;
   function measure() {
@@ -270,7 +267,7 @@ async function build(lost) {
     return [wide / 2 - (at.x * f) / at.z, height / 2 + (at.y * f) / at.z, -f / at.z];
   }
   const target = () =>
-    Math.max(0, Math.min(wide - width, project(spot.x, 1, spot.z)[0] - width / 2));
+    Math.max(0, Math.min(wide - width, project(body.state.x, 1, body.state.z)[0] - width / 2));
   function bake() {
     stale = false;
     camera.clearViewOffset();
@@ -301,47 +298,23 @@ async function build(lost) {
     camera.layers.set(moving);
     if (hero) hero.root.visible = true;
   }
-  function step(dt) {
-    if (trip) {
-      trip.gone += dt * speed;
-      const { path, marks, face, done } = trip,
-        total = marks[marks.length - 1];
-      const d = Math.min(total, trip.gone);
-      let k = 1;
-      while (k < path.length - 1 && marks[k] < d) k++;
-      const a = path[k - 1],
-        b = path[k],
-        part = (d - marks[k - 1]) / Math.max(0.001, marks[k] - marks[k - 1]);
-      spot.x = a.x + (b.x - a.x) * part;
-      spot.z = a.z + (b.z - a.z) * part;
-      if (Math.hypot(b.x - a.x, b.z - a.z) > 0.01) aim = Math.atan2(b.x - a.x, b.z - a.z);
-      if (d >= total) {
-        trip = null;
-        if (face) aim = Math.atan2(face.x - spot.x, face.z - spot.z);
-        done();
-      }
-    }
-    const turn = Math.atan2(Math.sin(aim - heading), Math.cos(aim - heading));
-    heading += turn * (1 - Math.exp(-dt * 11));
-  }
   let last = 0;
   function draw(now) {
     if (!measure()) return;
     const dt = Math.min(0.1, last ? (now - last) / 1000 : 0),
       t = calm ? 3 : now / 1000;
     last = now;
-    step(dt);
-    if (calm) heading = aim;
+    if (calm && body.state.active) body.finish();
+    body.step(dt);
     livia.pose(t);
     for (const g of guests) g.pose(t);
     if (hero) {
-      const { root } = hero;
-      root.position.set(spot.x, 0, spot.z);
-      root.rotation.y = heading;
-      contact.position.x = spot.x;
-      contact.position.z = spot.z;
-      if (trip) hero.pose('Walk', (trip.gone / stride) % 1, 1, t);
-      else hero.pose('Idle', t % 2.4, 1, t);
+      const { x, z, heading } = body.state;
+      hero.root.position.set(x, 0, z);
+      hero.root.rotation.y = heading;
+      contact.position.x = x;
+      contact.position.z = z;
+      rig.pose(body.state, t);
     }
     if (stale) bake();
     const pulse = (i) => (calm ? 1 : 0.93 + 0.05 * Math.sin(t * 11 + i * 4) + 0.045 * Math.sin(t * 19.3 + i * 7));
@@ -383,9 +356,9 @@ async function build(lost) {
         o.castShadow = false;
       });
       scene.add(hero.root);
-      Object.assign(spot, place);
-      heading = aim = -Math.PI / 2;
-      trip = null;
+      rig = strider(hero);
+      body = walker({ stance: standing(outfit.build) });
+      body.place(place, -Math.PI / 2);
       last = 0;
       stale = true;
       if (width) shift = target();
@@ -434,18 +407,15 @@ async function build(lost) {
       stale = true;
     },
     walk(path, face, done) {
-      const marks = [0];
-      for (let i = 1; i < path.length; i++)
-        marks.push(marks[i - 1] + Math.hypot(path[i].x - path[i - 1].x, path[i].z - path[i - 1].z));
-      trip = { path, marks, face, done, gone: calm ? Infinity : 0 };
-      if (path.length < 2) trip = { path: [path[0], path[0]], marks: [0, 0], face, done, gone: 0 };
+      body.go(rounded(path, (x, z) => !blocked(x, z)), face, { done });
     },
-    where: () => ({ ...spot }),
+    // A new route starts where the player can stop, not in the middle of a step.
+    where: () => body.where(),
     listen(patron) {
       for (const g of guests) {
         g.listen = 0;
         if (g.patron !== patron) continue;
-        const angle = Math.atan2(spot.x - seats[g.seat].x, spot.z - seats[g.seat].z) - seats[g.seat].turn;
+        const angle = Math.atan2(body.state.x - seats[g.seat].x, body.state.z - seats[g.seat].z) - seats[g.seat].turn;
         g.listen = Math.max(-1, Math.min(1, Math.atan2(Math.sin(angle), Math.cos(angle)))) || 0.01;
       }
     },
@@ -472,8 +442,7 @@ async function build(lost) {
       guests = [];
       hero?.root.removeFromParent();
       hero?.release();
-      hero = undefined;
-      trip = null;
+      hero = rig = undefined;
       for (const x of [backdrop, firelight, picture]) x.dispose();
       width = height = 0;
     },

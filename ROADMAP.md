@@ -138,6 +138,7 @@ Kaynak kapsamı `README.md`, giriş ve yapılandırma, `src/` altındaki 12 Type
 
 ### P1 · Şehir, mobil ve performans
 
+- [x] **26 Aralık 2026.** Oyuncu yürüyüşü tavernada ve şehirde yenilendi: ivmeli kalkış ve duruş, adımla dönüş, yerinde kalan ayaklar, doğru yönde dönen kalça ve omuz. Kare süresi Emre'nin bilgisayarında ölçülmedi.
 - [x] Meydan durağı başlangıçtan ayrıldı. 3D vatandaşlara kıyafetler, sepet, testi, konuşma hareketleri ve iki yönlü yürüyüş eklendi. Oyuncu yaklaşınca güvercinler havalanır. Gece nüfus azalır. Şöhret arttıkça daha çok yaya gelir.
 - [x] Dikey haritada çizim katmanları beraber genişletildi. Gece ünlemi aydınlatıldı. Kısa ekranda arena tabanı ayaklara göre ayarlandı. Chrome'da 320×568, 360×650, 390×844, 844×390, 1366×768 ve 1920×944 görünüm örnekleri ve sekiz şehir durağı denendi.
 - [x] Önizlemede aynı 3,5 saniyelik yöntemle 1366×768 çözünürlükte gündüz/gece yaklaşık 70 çizim/sn, p95 15/17,8 ms. Arena beklemede yaklaşık 29 çizim/sn, p95 35,2 ms. Bunlar Canvas temizleme sıklıkları. Hamleler sırasında bekleme sınırı kalkar. Fiziksel telefonda ölçüm yapılmadı.

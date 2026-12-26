@@ -3,6 +3,8 @@ import { playable } from '../arena/bodies.js';
 import { lighting } from '../arena/gladiator.js';
 import { sculpt, ink } from '../arena/forge.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { strider } from '../arena/stride.js';
+import { scaleAt } from './stroll.ts';
 import { castShadow, aim } from './shadow.js';
 import { glowAt, palette } from './grounds.ts';
 
@@ -479,6 +481,7 @@ export function population(lost) {
   let width = 0,
     height = 0;
   let champion,
+    rig,
     identity = '';
   function roadHero(hero, t, glow, look) {
     const id = hero.key;
@@ -486,22 +489,23 @@ export function population(lost) {
       champion?.release();
       champion=playable(hero.outfit);
       if(!champion)throw new Error('Şehir modeli yüklenemedi');
+      rig = strider(champion);
       scene.add(champion.root);
       identity = id;
     }
     const node = champion.root;
     // Weapons and armour can be attached later, so keep the whole figure on its layer.
     node.traverse((part) => part.layers.set(2));
-    champion.pose(hero.walking?'Walk':'Idle',hero.walking ? (hero.stride/(Math.PI*2))%1 : t%2.4);
+    rig.pose(hero.state, t);
     node.position.set(hero.x - 793, 496 - hero.y, 2 * (hero.y - 550) + 8);
-    const scale = (hero.y + 245) * 0.063;
+    const scale = scaleAt(hero.y);
     const ratio = (1.6 * height) / width;
     node.scale.set(
-      hero.dir * scale * hero.outfit.build * Math.min(1.68, ratio),
+      scale * hero.outfit.build * Math.min(1.68, ratio),
       scale * hero.outfit.height * Math.min(1, 1.68 / ratio),
       scale,
     );
-    node.rotation.set(0.235, hero.dir * 1.19, 0);
+    node.rotation.set(0.235, hero.state.heading, 0);
     // By day the sun leads. At night the closest flames take its place.
     const night = look.key === 'Gece' ? 1 : 0;
     key.color.setRGB(1, night ? 0.62 : 0.84 * look.key3[1], night ? 0.3 : 0.66 * look.key3[2]);

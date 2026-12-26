@@ -33,8 +33,8 @@ export function gladiator(asset, style, side = 0) {
   body.boundingSphere = new T.Sphere(new T.Vector3(0, 0, 0.9), 4);
   const gaze = eyes(body, style, expression, fitSkull(style));
   body.parent.add(gaze);
-  function pose(name, t, weight = 1, clock = t) {
-    actor.pose(name, t, weight);
+  function pose(name, t, weight = 1, clock = t, rest = 0) {
+    actor.pose(name, t, weight, rest);
     expressionAt(name, t, clock, style.face ?? 0, expression);
   }
   owned.add(body.geometry).add(gaze.geometry).add(gaze.material);
