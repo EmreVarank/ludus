@@ -1,3 +1,4 @@
+import type { Hour } from '../model';
 import { flame, pennant, radiance } from '../air';
 function brazier(c: CanvasRenderingContext2D, x: number, y: number, d: number, t: number) {
   c.save();
@@ -85,6 +86,7 @@ export function terraces(canvas: HTMLCanvasElement) {
     floor: number,
     side: number,
     view: number,
+    hour: Hour = 'day',
   ) {
     if (previous >= 0 && t >= previous && t - previous < 0.024 && dt > 0.4) return;
     const elapsed = Math.max(0, t - previous);
@@ -95,13 +97,6 @@ export function terraces(canvas: HTMLCanvasElement) {
     } else cheer = Math.max(cheer * Math.exp(-elapsed * 2.7), dt < 0.09 ? force : 0);
     c.clearRect(0, 0, w, h);
     const unit = Math.min(w / 1060, h / 700);
-    const band = c.createLinearGradient(0, 0, 0, h);
-    band.addColorStop(0, '#140c1a89');
-    band.addColorStop(0.46, '#33191c55');
-    band.addColorStop(0.72, '#ed883412');
-    band.addColorStop(1, '#150601af');
-    c.fillStyle = band;
-    c.fillRect(0, 0, w, h);
     if (w > h) {
       // The painted crowd remains tied to fame. The front rows move in small groups.
       const rows = Math.round(occupancy * 54);
@@ -151,6 +146,24 @@ export function terraces(canvas: HTMLCanvasElement) {
           pennant(c, px, foot - len * 1.14, len, t + j * 1.6 + sign * 0.57, sign < 0);
         }
       }
+    }
+    // Waving arms and banners take the light of the hour. The shade goes under them, the fires stay bright.
+    const shade = { day: '', evening: '#a83a0c2e', night: '#10122f7a' }[hour];
+    if (shade) {
+      c.globalCompositeOperation = 'source-atop';
+      c.fillStyle = shade;
+      c.fillRect(0, 0, w, h);
+    }
+    const band = c.createLinearGradient(0, 0, 0, h);
+    band.addColorStop(0, '#140c1a89');
+    band.addColorStop(0.46, '#33191c55');
+    band.addColorStop(0.72, '#ed883412');
+    band.addColorStop(1, '#150601af');
+    c.globalCompositeOperation = 'destination-over';
+    c.fillStyle = band;
+    c.fillRect(0, 0, w, h);
+    c.globalCompositeOperation = 'source-over';
+    if (w > h) {
       for (const f of [0.118, 0.882]) brazier(c, w * f, h * Math.max(0.69, floor - 0.046), unit, t);
     }
     // A low fan of sand follows the planted front foot.

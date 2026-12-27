@@ -1989,6 +1989,15 @@ dialog.character {
 .fight {
   background-image: url(./art/seats.webp);
 }
+/* The same painting under another light. Made by tools/arena/hours.py. */
+.fight.evening {
+  --crowd: url(./art/arena-afternoon.webp);
+  background-image: url(./art/seats-afternoon.webp);
+}
+.fight.night {
+  --crowd: url(./art/arena-night.webp);
+  background-image: url(./art/seats-night.webp);
+}
 .stands,
 .stands > div {
   position: absolute;
@@ -1999,7 +2008,7 @@ dialog.character {
   z-index: -1;
 }
 .stands > div {
-  background: var(--arenaArt) center/100% 100% no-repeat;
+  background: var(--crowd, var(--arenaArt)) center/100% 100% no-repeat;
 }
 .tip {
   flex-direction: column;

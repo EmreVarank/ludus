@@ -1,5 +1,5 @@
 import type { Scene, TurnEffect } from '../model';
-import { s, seats } from '../rules';
+import { s, seats, fightHour } from '../rules';
 import { playerOutfit, rivalOutfit } from '../appearance';
 import { loaded } from './bodies.js';
 import { mount } from './scene.js';
@@ -145,7 +145,8 @@ export function startLive(state: Scene, finish: () => void, resume: () => void) 
     loser = -1,
     top = 0;
   let frame = 0;
-  const crowd = seats() / 100;
+  const crowd = seats() / 100,
+    hour = fightHour();
   const ob = new ResizeObserver(() => {
     if (el.isConnected && active?.scene === state) {
       rattle();
@@ -202,6 +203,7 @@ export function startLive(state: Scene, finish: () => void, resume: () => void) 
       floor,
       crown,
       occupancy: crowd,
+      hour,
       exposed: shot?.exposed,
       flip: shot?.flip,
       action: shot?.action,
