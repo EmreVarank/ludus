@@ -9,6 +9,23 @@ export const pace = (since: number) => (since < 0 ? 1 : 0.24 + 0.76 * smooth((si
 export const closeness = (since: number) => smooth((since + 0.34) / 0.4) * (1 - 0.35 * smooth((since - 0.6) / 0.7));
 /** The stands hold their breath at the contact and then burst out. */
 export const roar = (since: number) => (since < 0.16 ? 0 : 2.1 * smooth((since - 0.16) / 0.15));
+/** The arena falls dark around a great blow, `since` seconds after its contact. */
+export const gloom = (since: number) => smooth((since + 0.24) / 0.2) * (1 - smooth((since - 0.34) / 0.36));
+/** The name of a blow worth stopping for. Ordinary ones have none, or the effect would wear out. */
+export function feat(
+  beat: { target: number; type: string; critical: boolean; amount: number },
+  index: number,
+  plan: string,
+  finisher = false,
+  last = false,
+) {
+  if (!beat.target || !beat.amount || beat.type === 'heal' || beat.type === 'block') return '';
+  if (last) return 'Son darbe';
+  if (finisher) return 'Bitirici';
+  if (index === 2) return 'Karşı saldırı';
+  if (index === 1 && plan === 'g') return 'Gard kırıldı';
+  return beat.critical ? 'Kritik vuruş' : '';
+}
 /** Extra seconds the slow part takes. */
 export const landing = 0.1;
 

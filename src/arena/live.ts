@@ -6,7 +6,7 @@ import { mount } from './scene.js';
 import { drills } from './motion';
 import { exchange, type Beat, type Shot } from './exchange';
 import { tremor } from './impact.js';
-import { closeness, landing, pace, roar } from './finale';
+import { closeness, feat, gloom, landing, pace, roar } from './finale';
 import { applyBeat } from './bars';
 import { resumeCanvasTurn } from './fallback';
 import { soundBlow, soundLead } from '../music/player';
@@ -139,6 +139,16 @@ export function startLive(state: Scene, finish: () => void, resume: () => void) 
     el.parentElement?.querySelector('.terraces')?.remove();
     return false;
   }
+  // A shade between the stands and the fighters, and the name of a great blow above both.
+  const shade = document.createElement('div'),
+    title = document.createElement('div');
+  shade.className = 'gloom';
+  title.className = 'feat';
+  title.setAttribute('aria-hidden', 'true');
+  screen.before(shade);
+  el.after(title);
+  let great: { at: number; name: string } | undefined,
+    dark = 0;
   let seq: ReturnType<typeof exchange> | undefined;
   let turn: { index: number; plan: string; fx: TurnEffect; won: boolean } | undefined;
   let elapsed = 0,
@@ -168,7 +178,7 @@ export function startLive(state: Scene, finish: () => void, resume: () => void) 
   function rattle(shot?: Shot, time = 0) {
     const { x, y, scale } = tremor(shot?.move ?? 'quick', time, { shot }, calm || !shot);
     const size = Math.min(state.w, state.h);
-    const near = calm || !shot ? 0 : closeness(last());
+    const near = calm || !shot ? 0 : Math.max(closeness(last()), 0.24 * dark);
     const zoom = scale * (1 + 0.24 * near);
     // Lean toward the fighters. The whole picture grows, so nothing slides over the painted sand.
     const rise = near * 0.24 * (0.5 - state.floor / state.h + 0.2) * state.h;
@@ -207,6 +217,12 @@ export function startLive(state: Scene, finish: () => void, resume: () => void) 
     turn = { index, plan, fx, won: !!s.result?.win };
     seq = exchange(index, plan, fx, turn.won);
     loser = s.result ? (s.result.win ? 1 : 0) : -1;
+    great = undefined;
+    for (const b of seq.beats) {
+      const name = feat(b, index, plan, fx.finisher, turn.won && b === seq.beats.at(-1));
+      if (name) great = { at: b.at, name };
+    }
+    title.textContent = great?.name ?? '';
     if (loser >= 0) seq.duration = Math.max(seq.duration, seq.beats.at(-1)!.at + 1.48 + landing);
     prev = performance.now();
   }
@@ -250,6 +266,14 @@ export function startLive(state: Scene, finish: () => void, resume: () => void) 
         accent(state, beat, dt, top);
         marked = true;
       }
+    // Only the opacity changes, so the browser never paints these layers again.
+    const wanted = great ? gloom(elapsed - great.at) : 0;
+    if (wanted !== dark) {
+      dark = wanted;
+      shade.style.opacity = String(dark);
+      arena.classList.toggle('struck', dark > 0);
+      title.style.opacity = String(great && elapsed >= great.at ? dark : 0);
+    }
     rattle(shot, time);
   }
   function loop(now: number) {
@@ -283,7 +307,7 @@ export function startLive(state: Scene, finish: () => void, resume: () => void) 
           finish();
           return;
         }
-        seq = turn = undefined;
+        seq = turn = great = undefined;
         redress();
         elapsed = cursor = heard = lastDraw = 0;
         rattle();
@@ -302,6 +326,8 @@ export function startLive(state: Scene, finish: () => void, resume: () => void) 
     ob.disconnect();
     rattle();
     arena.style.removeProperty('--arena-height');
+    shade.remove();
+    title.remove();
     if (!el.isConnected) return;
     if (turn && seq) {
       state.turn = resumeCanvasTurn(

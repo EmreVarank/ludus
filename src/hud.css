@@ -578,7 +578,8 @@
 }
 .fight.finale .duelHUD,
 .fight.finale .tip,
-.fight.finale .actions {
+.fight.finale .actions,
+.fight.struck .actions {
   opacity: 0;
 }
 .entrance {
@@ -817,4 +818,26 @@ section:last-child > .vital {
     max-width: none;
     left: 0 !important;
   }
+}
+
+/* A great blow: the stands fall dark, the fighters stay lit and the blow gets its name. */
+.gloom,
+.feat {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+.gloom {
+  inset: 0;
+  background: radial-gradient(ellipse 46% 62% at 50% 62%, #3a0d0899, #120406eb 78%);
+  will-change: opacity;
+}
+.feat {
+  z-index: 4;
+  inset: auto 0 9%;
+  font: 800 clamp(2rem, 4.6vw, 4.4rem) / 1 Cinzel, Georgia, serif;
+  text-align: center;
+  color: #ffdf9a;
+  text-shadow: 0 0.05em 0 #7c2a12, 0 0.09em 0.06em #000, 0 0 0.6em #000;
+  will-change: opacity;
 }

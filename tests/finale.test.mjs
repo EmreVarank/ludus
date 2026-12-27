@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { model } from './glb-fixture.mjs';
-import { closeness, landing, pace, roar, tumble } from '../src/arena/finale.ts';
+import { closeness, feat, gloom, landing, pace, roar, tumble } from '../src/arena/finale.ts';
 import { playerOutfit, rivalOutfit } from '../src/appearance.ts';
 import { newGame } from '../src/rules.ts';
 
@@ -51,4 +51,20 @@ test('Miğfer çıkınca bütün kafa geri gelir, takılınca eski hâline döne
     actor.release();
     plain.release();
   }
+});
+
+test('Arena yalnızca büyük vuruşta kararır ve vuruşun adı doğru yazılır', () => {
+  const hit = { target: 1, type: 'blade', critical: false, amount: 20 };
+  assert.equal(feat(hit, 0, 'l'), '');
+  assert.equal(feat({ ...hit, critical: true }, 0, 'l'), 'Kritik vuruş');
+  assert.equal(feat(hit, 2, 'h'), 'Karşı saldırı');
+  assert.equal(feat(hit, 1, 'g'), 'Gard kırıldı');
+  assert.equal(feat(hit, 1, 's', true), 'Bitirici');
+  assert.equal(feat(hit, 1, 's', true, true), 'Son darbe');
+  // The rival's blows, blocks and salves never stop the show.
+  assert.equal(feat({ ...hit, target: 0, critical: true }, 2, 'h'), '');
+  assert.equal(feat({ ...hit, type: 'block' }, 2, 'h'), '');
+  assert.equal(gloom(-0.3), 0);
+  assert.equal(gloom(0.1), 1);
+  assert.equal(gloom(0.75), 0);
 });
