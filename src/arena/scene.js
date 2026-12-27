@@ -5,6 +5,7 @@ import { duel } from './choreography.js';
 import { drills } from './motion';
 import { impacts } from './impact.js';
 import { portico } from './portico.js';
+import { aim, home } from './eye.js';
 import { terraces } from './terraces';
 import { inker } from './ink.js';
 // Only the light changes with the hour. Every light stays in the scene, so no shader compiles again.
@@ -116,19 +117,17 @@ export function mount(canvas, styles = []) {
     const blow = impact.pose(stage, actors, name, time, clock, options, reduced);
     const { dt, force } = blow ?? { dt: 1, force: 0 };
     const push = reduced ? 0 : Math.sin((Math.PI * time) / drill.duration) ** 2;
-    const view = (floor ? Math.max(2.58 / (floor - crown), 3.98 / aspect) : span) * (1 - 0.038 * push);
-    const center = floor ? (floor - 0.5) * view : aspect <= 1 ? 0.217 * span : 0.96;
+    const rest = floor ? Math.max(2.58 / (floor - crown), 3.98 / aspect) : span;
+    const view = rest * (1 - 0.038 * push);
+    const middle = (height) => (floor ? (floor - 0.5) * height : aspect <= 1 ? 0.217 * span : 0.96);
     const side = blow?.from ? -1 : 1;
     arena.draw(clock, dt, force, occupancy, reduced, floor || 0.77, side, view, hour);
-    camera.top = view / 2;
-    camera.bottom = -view / 2;
-    camera.left = (-view * aspect) / 2;
-    camera.right = -camera.left;
-    camera.updateProjectionMatrix();
     const rot = angle + (reduced ? 0 : push * 0.065 + 0.018 * Math.sin(clock * 0.52));
-    frame((view * aspect) / (1 - 0.038 * push), view, angle);
-    camera.position.set(7 * Math.sin(rot), center + 1.07, 7 * Math.cos(rot));
-    camera.lookAt(0, center, 0);
+    frame(rest * aspect, rest, angle);
+    aim(camera, rest, aspect, middle(rest), angle);
+    home(frame.pillars, camera);
+    aim(camera, view, aspect, middle(view), rot);
+    frame.hold(camera, view / rest);
     torches.forEach((torch, i) => {
       const flicker = reduced ? 0 : 0.13 * Math.sin(clock * 9.1 + i * 4) + 0.09 * Math.sin(clock * 16.7 + i * 7);
       torch.intensity = (i ? 1.2 : 6) * light.fire * (1 + flicker);

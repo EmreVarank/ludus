@@ -1,4 +1,5 @@
 import { s, record, save, gear, price, effects } from './rules';
+import { tierOf } from './tiers';
 import {
   panel,
   notice,
@@ -296,7 +297,8 @@ function rack(t: number, bag = false) {
         const current = now === i,
           own = s.owned[t].includes(i),
           cost = price(t, i),
-          diff = v - gear[t][now][1];
+          diff = v - gear[t][now][1],
+          tier = tierOf(i);
         if ((bag && !own) || (!bag && !i)) return '';
         return (
           '<section class="goods tier' +
@@ -307,6 +309,7 @@ function rack(t: number, bag = false) {
           '<strong>' +
           name +
           '</strong>' +
+          (tier ? '<em class="metal" style="--metal:' + tier.metal + '">' + tier.name + ' · ' + i + '. seviye</em>' : '') +
           '<small>+' +
           v +
           ' ' +
