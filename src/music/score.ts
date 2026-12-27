@@ -6,7 +6,7 @@ export type Setting = 'city' | 'night' | 'arena';
 export const mixes = {
   city: { strings: 1, lead: 1, rhythm: 1 },
   night: { strings: 0.82, lead: 0.7, rhythm: 0.14 },
-  arena: { strings: 0.8, lead: 0.81, rhythm: 0.91 },
+  arena: { strings: 0.45, lead: 0.455, rhythm: 0.51 },
 };
 const voicings = {
   d: [38, 50, 57, 62, 65],
