@@ -15,6 +15,8 @@ const alloy = new Set([
   '#765041',
   '#7795a1',
 ]);
+// Beaten bronze shines less than steel. A full highlight would bleach the broad blade to wood.
+const bronze = ['#8f4a1a', '#b9702c'];
 export const ink = new T.ShaderMaterial({
   uniforms: { heat: { value: 0 }, hotPoint: { value: V() }, fireColor: { value: new T.Color() } },
   vertexColors: true,
@@ -103,7 +105,7 @@ export function sculpt(parent, build) {
     data.setAttribute(
       'polish',
       new T.BufferAttribute(
-        new Float32Array(count).fill(color === sunsteel ? 2 : alloy.has(color) ? 1 : 0),
+        new Float32Array(count).fill(color === sunsteel ? 2 : bronze.includes(color) ? 0.22 : alloy.has(color) ? 1 : 0),
         1,
       ),
     );
@@ -280,8 +282,8 @@ export function weaponMesh(root, style) {
           relief(
             weapon === 1
               ? k === 1
-                ? '#a86a34'
-                : '#d3a052'
+                ? bronze[0]
+                : bronze[1]
               : weapon === 4
                 ? sunsteel
                 : k === 1

@@ -2,8 +2,10 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { s, begin, options, resetSave, resolveTurn, gear, foes, newGame } from '../src/rules.ts';
 import { playerOutfit, rivalOutfit, normalizeFeatures } from '../src/appearance.ts';
+import * as T from 'three';
 import { model, bodies } from './glb-fixture.mjs';
 import { ink } from '../src/arena/athlete.js';
+import { sleeveLength } from '../src/arena/features.js';
 
 test('İki gövdede ekipman konturu korunur, kumaş boyası ayrı renklendirilen parçalara taşmaz', () => {
   const base = '#include <color_fragment>\n#include <opaque_fragment>';
@@ -156,4 +158,40 @@ test('En ayrıntılı saç, sakal, aslan armaları ve alevli kılıçla üçgen 
       assert.ok(tris <= 30000, String(tris));
       a.release();
     }
+});
+
+test('Kalkanın sapı iki gövdede de avucun içinde kalır, parmaklar her karede aynı kapanır', () => {
+  for (const look of [0, 1])
+    for (const guard of [1, 2]) {
+      const actor = model(playerOutfit({ ...newGame(), look, gear: [0, 0, 0, 0, 0, guard] }));
+      try {
+        const at = (name) =>
+          actor.shield.worldToLocal(actor.root.getObjectByName(name).getWorldPosition(new T.Vector3()));
+        const finger = actor.root.getObjectByName('middle_02_l');
+        const turns = [];
+        for (const [clip, t] of [['Idle', 0], ['Block', 0.6], ['Heavy', 0.9], ['Idle', 0]]) {
+          actor.pose(clip, t);
+          turns.push(finger.quaternion.toArray().map((v) => v.toFixed(4)).join());
+          // The bar runs along z. The knuckle lies on one side of it and the fingertip curls around the other.
+          const knuckle = at('middle_01_l'),
+            tip = at('middle_03_l');
+          assert.ok(Math.hypot(knuckle.x, knuckle.y) > 0.024, 'sap parmak kökünün içinden geçiyor');
+          assert.ok(Math.hypot(tip.x, tip.y) < 0.055, 'parmak sapı kavramıyor');
+          assert.ok(Math.abs(knuckle.z) < 0.03, 'el sapın ortasında değil');
+        }
+        assert.equal(new Set(turns).size, 1);
+      } finally {
+        actor.release();
+      }
+    }
+});
+
+test('Yalnız zincir gömleğin altındaki tunik kolludur', () => {
+  const sleeves = [0, 1, 2, 3, 4].map((armor) =>
+    sleeveLength(playerOutfit({ ...newGame(), gear: [0, armor, 0, 0, 0, 0] })),
+  );
+  assert.deepEqual(
+    sleeves.map((v) => v > 0),
+    [false, false, true, false, false],
+  );
 });
