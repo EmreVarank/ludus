@@ -44,7 +44,8 @@ Bu sonuçlar sınırsız ek gelir, yüksek ligler veya daha uzun döngüler içi
 
 - Özel vuruşun adı ekrana damga gibi basılır. Arena yalnız son darbede kararır, "Son darbe" 2,5 saniye kalır.
 - Tribün coşunca seçim çıkmaz. Dövüşte bir kez en çok +2 odak, odak doluysa zaferde +%25 altın kendiliğinden gelir.
-- Girişte paslı demir kapı zincirle yukarı kalkar. Arena yazıları Cinzel. Her rakibin kendi gök, toz ve kenar ışığı rengi var.
+- Girişte paslı demir kapı zincirle yukarı kalkar. Arena yazıları Cinzel.
+- Maç sonu çubuktan sarkan sancakta görünür: zafer kırmızı, yenilgi arduvaz, lig şampiyonluğu mor. Sonuç damga gibi basılır. Her rakibin kendi gök, toz ve kenar ışığı rengi var.
 - Dövüşten önce maç sözleşmesi seçilir. Zor koşul daha çok kazandırır.
 - Kalkan, Kılıç ve Kum yolu, dörder adım. Yeni hamleler: Kalkan darbesi, Kasırga, Kum savur.
 - Altı yuvanın hepsinde yedi eşya seviyesi var. Platin 2., elmas 3., tanrısal 4. ligde satışa çıkar. Yalnız zafer ödülüyle oynayan oyuncu 4. ligi gümüş ve altınla bitirir, üst seviyeler için çalışması gerekir.

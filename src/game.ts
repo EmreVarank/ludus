@@ -42,7 +42,7 @@ import {
   forget,
 } from './rules';
 import { fullCrowd, fullPoise, quirks } from './tactics';
-import { stamp } from './stamp';
+import { ink, stamp } from './stamp';
 import { entrance, skipEntrance } from './entrance';
 import { spriteArt, rack, item, hairNames, customize, draft, choose } from './identity';
 import { art, arenas } from './art';
@@ -978,38 +978,38 @@ function arena() {
   tactics();
   startBattle();
 }
-function result() {
+function result(judged = false) {
   musicScene(isNight() ? 'night' : 'city');
   const { win, xp, gold, fame, levels, boss, r, turn, msg, fate, wish, term: deal, dull } = s.result;
-  world.className = 'fight end ' + fightHour();
+  world.className = 'fight end ' + fightHour() + (s.calm ? ' calm' : '');
+  const prize = (pic: number, count: number, name: string) =>
+    count ? '<li>' + icon(pic) + '<b>+' + count + '</b><small>' + name + '</small></li>' : '';
   world.innerHTML =
-    '<section class="outcome">' +
+    // The word is struck once. Judging the beaten one leaves it where it is.
+    '<section class="outcome ' +
+    (boss ? 'crowned' : win ? 'won' : 'lost') +
+    (judged ? ' settled' : '') +
+    '">' +
+    ink +
+    '<div class="rod">' +
     icon(win ? 13 : 8) +
-    '<h1>' +
+    '</div><h1><span>' +
     (boss ? 'Lig şampiyonu!' : win ? 'Zafer!' : 'Yenilgi') +
-    '</h1><p>' +
+    '</span></h1><p class="against"><strong>' +
     r.name +
-    ' · ' +
+    '</strong><span>' +
     turn +
     ' tur' +
     (deal ? ' · ' + terms[deal].name : '') +
-    '</p><p>' +
+    '</span></p><p class="last-turn">' +
     msg +
     (dull ? ' Tribün sıkıldı, kesenin yarısı gitti.' : '') +
-    '</p><div class="loot">' +
-    coins(gold) +
-    icon(13) +
-    fame +
-    '<span>+' +
-    xp +
-    ' TP</span></div><p>' +
-    (boss
-      ? 'Altın tacı kazandın. ' + league() + '. lig seni bekliyor! '
-      : win
-        ? 'Sıradaki rakip ' + rival().name + '. '
-        : 'Hamamda dinlenip yeniden dene. ') +
-    (levels ? 'Seviye ' + s.level + ' oldun. +' + levels * 2 + ' puan!' : '') +
-    '</p>' +
+    '</p><ul class="prizes">' +
+    prize(12, gold, 'Altın') +
+    prize(13, fame, 'Şöhret') +
+    prize(0, xp, 'Tecrübe') +
+    '</ul>' +
+    (levels ? '<p class="level">Seviye ' + s.level + ' oldun. +' + levels * 2 + ' puan!</p>' : '') +
     (fate
       ? '<p class="verdict">' +
         (fate === 'ask'
@@ -1021,6 +1021,15 @@ function result() {
             : r.name + ' tribünün kahkahaları arasında çıktı. Bunu unutmayacak.') +
         '</p>'
       : '') +
+    (fate === 'ask'
+      ? ''
+      : '<p class="next">' +
+        (boss
+          ? 'Altın tacı kazandın. ' + league() + '. lig seni bekliyor!'
+          : win
+            ? 'Sıradaki rakip ' + rival().name + '.'
+            : 'Hamamda dinlenip yeniden dene.') +
+        '</p>') +
     '<footer>' +
     (fate === 'ask'
       ? btn('Elini uzat', 'fate:0') + btn('Tribüne göster · +10 altın', 'fate:1', false, 'quiet') + '</footer></section>'
@@ -1053,7 +1062,7 @@ function act(input: string) {
     return;
   }
   if (s.result) {
-    if (a === 'fate' && judge(i)) result();
+    if (a === 'fate' && judge(i)) result(true);
     if (a !== 'finish' || s.result.fate === 'ask') return;
     s.result = null;
     save();

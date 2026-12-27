@@ -5,7 +5,7 @@ interface Look {
   calm?: boolean;
 }
 // Worn edges and missing ink, drawn once. The animation moves the finished picture.
-const ink =
+export const ink =
   '<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="stamp-ink" x="-5%" y="-10%" width="110%" height="120%">' +
   '<feTurbulence type="fractalNoise" baseFrequency=".045" numOctaves="3" seed="7" result="n"/>' +
   '<feDisplacementMap in="SourceGraphic" in2="n" scale="7" xChannelSelector="R" yChannelSelector="G" result="d"/>' +

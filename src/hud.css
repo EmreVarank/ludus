@@ -1261,3 +1261,197 @@ dialog.bill {
     gap: 0.45rem;
   }
 }
+
+/* The end of a match hangs from a rod like the contracts it was fought under: crimson, slate or purple. */
+.fight .outcome {
+  --cloth: #8f1c17;
+  --deep: #4a0b0c;
+  --seal: #f0b63c;
+  --word: #3a1206;
+  width: min(92vw, 34em);
+  max-height: none;
+  /* The wreath and the rod stand above the cloth. */
+  margin-top: 1.6em;
+  padding: 0 2.6em 4.6em;
+  overflow: visible;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  font-size: clamp(11px, 2.1vh, 24px);
+  filter: drop-shadow(0 0.8em 1em #0009);
+}
+.outcome.lost {
+  --cloth: #39434f;
+  --deep: #171c24;
+  --seal: #a3160f;
+  --word: #fff0cf;
+}
+.outcome.crowned {
+  --cloth: #56247a;
+  --deep: #260c3b;
+}
+/* Gold hem, then the cloth with its folds. */
+.fight .outcome::before,
+.fight .outcome::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 3.4em), 50% 100%, 0 calc(100% - 3.4em));
+  background: linear-gradient(90deg, #a06c26, #f3cf80 50%, #a06c26);
+}
+.fight .outcome::after {
+  inset: 0 0.32em 0.36em;
+  background:
+    radial-gradient(ellipse at 50% 22%, #fff2, #0000 55%),
+    linear-gradient(90deg, #0006, #0000 14% 30%, #ffffff14 38%, #0000 48% 58%, #0003 66%, #ffffff12 78%, #0000 86%, #0006),
+    linear-gradient(var(--cloth), var(--deep));
+}
+.outcome.lost::before {
+  background: linear-gradient(90deg, #4f5358, #b3aea0 50%, #4f5358);
+}
+.outcome .rod {
+  position: relative;
+  height: 4.3em;
+}
+.outcome .rod::before {
+  content: '';
+  position: absolute;
+  inset: -0.35em -3.7em auto;
+  height: 0.8em;
+  border-radius: 0.4em;
+  background:
+    radial-gradient(circle at 0.7em 50%, #fff0b8 0.2em, #0000 0.65em),
+    radial-gradient(circle at calc(100% - 0.7em) 50%, #fff0b8 0.2em, #0000 0.65em),
+    linear-gradient(#ffe6a6, #b67a2e 55%, #5d3410);
+  box-shadow: 0 0.25em 0.4em #0008;
+}
+.outcome .rod .icon {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  font-size: 1em;
+  width: 5.8em;
+  height: 5.8em;
+  margin: 0 0 0 -2.9em;
+  filter: drop-shadow(0 0.3em 0.3em #000a);
+}
+.outcome.lost .rod .icon {
+  filter: saturate(0.55) brightness(0.85) drop-shadow(0 0.3em 0.3em #000a);
+  transform: rotate(-14deg);
+}
+.fight .outcome h1 {
+  margin: 0.22em 0 0.36em;
+  font-size: 3.5em;
+  line-height: 1;
+  text-shadow: none;
+}
+.outcome.crowned h1 {
+  font-size: 2.65em;
+}
+.outcome h1 span {
+  display: inline-block;
+  padding: 0.24em 0.55em 0.28em;
+  color: var(--word);
+  background: var(--seal);
+  outline: 0.05em solid var(--word);
+  outline-offset: -0.15em;
+  filter: url(#stamp-ink) drop-shadow(0 0.06em 0.05em #1a0504b0);
+  transform: rotate(-3deg);
+  animation: struck 0.36s both;
+}
+@keyframes struck {
+  0% {
+    opacity: 0;
+    transform: rotate(-10deg) scale(2.4);
+    animation-timing-function: cubic-bezier(0.6, 0, 1, 0.6);
+  }
+  45% {
+    opacity: 1;
+    transform: rotate(-3deg) scale(0.94);
+  }
+  70% {
+    transform: rotate(-3deg) scale(1.03);
+  }
+}
+.outcome.settled h1 span,
+.calm .outcome h1 span {
+  animation: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .outcome h1 span {
+    animation: none;
+  }
+}
+.fight .outcome p {
+  margin: 0.7em 0;
+  color: #ffeccb;
+  font-size: 1em;
+  line-height: 1.4;
+  text-shadow: 0 0.08em 0.12em #000b;
+}
+.fight .outcome .against {
+  display: flex;
+  justify-content: center;
+  align-items: baseline;
+  gap: 0.7em;
+}
+.outcome .against strong {
+  font-size: 1.5em;
+  font-weight: 900;
+  color: #ffdc8d;
+}
+.fight .outcome .last-turn {
+  font-size: 0.92em;
+  color: #ecd9bd;
+}
+.outcome .prizes {
+  display: flex;
+  justify-content: center;
+  gap: 0.7em;
+  margin: 1em 0;
+  padding: 0;
+  list-style: none;
+}
+.outcome .prizes li {
+  flex: 0 1 8.4em;
+  display: grid;
+  grid-template-columns: auto auto;
+  justify-content: center;
+  align-items: center;
+  gap: 0 0.35em;
+  padding: 0.55em 0.4em 0.5em;
+  background: #0000004d;
+  border: 1px solid #f3c66f8c;
+  border-radius: 0.3em;
+}
+.outcome .prizes .icon {
+  width: 2em;
+  height: 2em;
+}
+.outcome .prizes b {
+  font-size: 1.55em;
+  font-weight: 900;
+  line-height: 1;
+  color: #ffe6a6;
+}
+.fight .outcome .prizes small {
+  grid-column: 1 / -1;
+  margin-top: 0.3em;
+  font-size: 0.86em;
+  color: #ffeccb;
+}
+.fight .outcome .level {
+  font-size: 1.15em;
+  font-weight: 900;
+  color: #ffdc8d;
+}
+.fight .outcome footer {
+  margin-top: 1em;
+}
+.fight .outcome .btn {
+  padding: 0.55em 1.3em;
+  font-size: 1.08em;
+  font-weight: 900;
+}
