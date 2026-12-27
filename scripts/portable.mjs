@@ -5,7 +5,7 @@ const files = readdirSync('build/assets');
 const data = (f) => readFileSync('build/assets/' + f);
 const source = (suffix) => data(files.find((f) => f.endsWith(suffix))).toString();
 const assets = new Map();
-const type = { glb: 'model/gltf-binary', webp: 'image/webp', png: 'image/png', mp4: 'video/mp4' };
+const type = { glb: 'model/gltf-binary', webp: 'image/webp', png: 'image/png', mp4: 'video/mp4', mp3: 'audio/mpeg' };
 for (const f of files)
   if (type[f.split('.').pop()]) assets.set(f, [type[f.split('.').pop()], data(f).toString('base64')]);
 const css = source('.css').replace(/url\(\.\/([-\w.]+)\)/g, (_, name) => 'var(--' + name.split('.')[0] + ')');

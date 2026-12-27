@@ -1,3 +1,4 @@
+import type { Kit } from './sound/blows';
 /** Hours of the day that have their own light. */
 export type Hour = 'day' | 'evening' | 'night';
 export type Move = [name: string, cost: number, hit: number, gain: number, damage: number, icon: number];
@@ -115,6 +116,7 @@ export interface Strike {
   guard: boolean;
   critical: boolean;
   done?: boolean;
+  heard?: boolean;
 }
 export interface Scene {
   el: HTMLCanvasElement;
@@ -127,6 +129,7 @@ export interface Scene {
   actions: Element;
   tip: Element;
   calm: boolean;
+  kits: Kit[];
   ob?: ResizeObserver;
   tick?: number;
   w?: number;

@@ -7,6 +7,7 @@ import { drills } from './motion';
 import { exchange, type Beat, type Shot } from './exchange';
 import { tremor } from './impact.js';
 import { resumeCanvasTurn } from './fallback';
+import { soundBlow, soundLead } from '../music/player';
 
 let stage: ReturnType<typeof mount>;
 let screen: HTMLCanvasElement;
@@ -140,6 +141,7 @@ export function startLive(state: Scene, finish: () => void, resume: () => void) 
   let turn: { index: number; plan: string; fx: TurnEffect; won: boolean } | undefined;
   let elapsed = 0,
     cursor = 0,
+    heard = 0,
     prev = 0,
     lastDraw = 0,
     loser = -1,
@@ -234,6 +236,11 @@ export function startLive(state: Scene, finish: () => void, resume: () => void) 
     if (seq) {
       const jump = Math.max(0, (now - prev) / 1000);
       elapsed += Math.min(0.095, jump);
+      // Ask for the sound early by the delay of the sound card, so it lands with the picture.
+      // On a stalled frame the fight runs slower than the clock and an early sound would run ahead.
+      const lead = jump > 0.095 ? 0 : soundLead();
+      for (let b; (b = seq.beats[heard]) && elapsed + lead >= b.at; heard++)
+        soundBlow(b, state.kits, b.at - elapsed - lead);
       const beat = seq.beats[cursor];
       if (beat && elapsed >= beat.at) {
         elapsed = beat.at;
@@ -248,7 +255,7 @@ export function startLive(state: Scene, finish: () => void, resume: () => void) 
           return;
         }
         seq = turn = undefined;
-        elapsed = cursor = lastDraw = 0;
+        elapsed = cursor = heard = lastDraw = 0;
         rattle();
         finish();
       }

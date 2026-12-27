@@ -38,7 +38,7 @@ export function resumeCanvasTurn(
   const events = fallbackEvents(i, plan, fx, won).filter((e) => e.kind !== 'heal' || e.amount > 0);
   for (const [index, event] of events.entries()) {
     event.t = sequence.beats[index].at;
-    event.done = index < cursor;
+    event.done = event.heard = index < cursor;
   }
   return { i, plan, events, start: now - elapsed * 1000, duration: sequence.duration };
 }
