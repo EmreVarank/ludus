@@ -48,7 +48,7 @@ test('Hatalı alanlar, geçersiz indeksler ve görüntülenecek HTML reddedilir'
     { gear: [-1, 0, 0, 0, 0, 0] },
     { gear: [1, 0, 0, 0, 0, 0] },
     { owned: null },
-    { owned: [[0], [0], [0, 3], [0], [0], [0]] },
+    { owned: [[0], [0], [0, 8], [0], [0], [0]] },
     { stat: [0, 1] },
     { stat: undefined },
     { gold: '500' },

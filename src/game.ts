@@ -26,6 +26,7 @@ import {
   save,
   begin,
   price,
+  onSale,
   record,
   resetSave,
   note,
@@ -47,7 +48,7 @@ import { entrance, skipEntrance } from './entrance';
 import { spriteArt, rack, item, hairNames, customize, draft, choose } from './identity';
 import { art, arenas } from './art';
 import { encounter, square, decide } from './stories';
-import { venues, pending, reputation, sheet, tabs, paperDoll, storefront, crowdArt, assign } from './growth';
+import { equipment, venues, pending, reputation, sheet, tabs, paperDoll, storefront, crowdArt, assign } from './growth';
 import { offer, desk, guild, grade, displayDesk, pay, wages, playShift, jobAct } from './guild';
 import { presentScene } from './cinema';
 import { mealPrice } from './tavern/patrons';
@@ -964,7 +965,7 @@ function arena() {
         if (!choice) return '';
         const [, c, , , , i] = choice;
         return btn(
-          (idx === 3 ? item(10) : idx === 0 ? item(s.gear[0]) : icon(i)) +
+          (idx === 3 ? item(10) : idx === 0 ? equipment(0, s.gear[0]) : icon(i)) +
             '<span>' +
             moveLabel(choice, idx) +
             '</span>',
@@ -1159,7 +1160,7 @@ function act(input: string) {
       msg = 'Sonraki dövüşte +3 saldırı';
       break;
     case 'equip': {
-      if (!s.owned[i].includes(j) && s.gold < price(i, j)) return;
+      if (!s.owned[i].includes(j) && (s.gold < price(i, j) || !onSale(j))) return;
       if (!s.owned[i].includes(j)) {
         s.gold -= price(i, j);
         s.owned[i].push(j);

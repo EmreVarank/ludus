@@ -169,6 +169,11 @@ function assign(a: string, i: number) {
   openPanel('hero', true);
 }
 function equipment(t: number, i: number) {
+  if (i > (t < 2 ? 4 : 2)) {
+    const x = t * 240,
+      y = (i - 3) * 240;
+    return '<span class="item">' + spriteArt([x, y, x + 240, y + 240], art.finery, 1440, 1200) + '</span>';
+  }
   if (t < 2) return item(i + 5 * t);
   if (!i) return '';
   let x = (t - 2) * 443.5,

@@ -13,6 +13,9 @@ const gear: [string, number, number][][] = [
     ['Çelik gladius', 6, 155],
     ['Kartal dişi', 10, 310],
     ['Güneşin öfkesi', 15, 510],
+    ['Ay hilali', 21, 680],
+    ['Buzul dişi', 28, 900],
+    ['Jüpiter’in hükmü', 36, 1250],
   ],
   [
     ['Deri kayış', 0, 0],
@@ -20,6 +23,9 @@ const gear: [string, number, number][][] = [
     ['Zincir gömlek', 4, 140],
     ['Lejyon zırhı', 7, 255],
     ['Aslan zırhı', 10, 425],
+    ['Senato zırhı', 13, 620],
+    ['Buzul zırhı', 17, 840],
+    ['Mars’ın göğsü', 21, 1150],
   ],
 ];
 
@@ -270,7 +276,7 @@ function options(plan = ''): (Move | undefined)[] {
     weapon = s.gear[0],
     open = !!f?.stagger,
     // The curved blade flows from one quick cut into the next.
-    flow = (weapon === 1 && f?.last === 0 ? 1.2 : 1) * (knows(opener) && f?.turn === 1 ? 1.5 : 1);
+    flow = (f?.last === 0 ? ({ 1: 1.2, 5: 1.3 }[weapon] ?? 1) : 1) * (knows(opener) && f?.turn === 1 ? 1.5 : 1);
   const a = power() * fury(f?.term ?? 0, 1, false),
     attack = plan ? incoming(plan) : 0;
   const heavy = plan === 'h',
@@ -283,7 +289,7 @@ function options(plan = ''): (Move | undefined)[] {
     [
       'Savuştur',
       0,
-      heavy ? Math.ceil(a * 1.2 * (weapon === 2 ? 1.35 : 1)) + 2 * s.stat[3] : 0,
+      heavy ? Math.ceil(a * 1.2 * ({ 2: 1.35, 6: 1.5 }[weapon] ?? 1)) + 2 * s.stat[3] : 0,
       2,
       heavy ? 0 : knows(wall) ? Math.ceil(attack * 0.7) : attack,
       4,
@@ -430,23 +436,46 @@ gear.push(
     ['Boş', 0, 0],
     ['Bronz miğfer', 10, 55],
     ['Komutan miğferi', 25, 175],
+    ['Zeytin dalı miğferi', 42, 300],
+    ['Güneş miğferi', 62, 480],
+    ['Kartal miğferi', 86, 600],
+    ['Buzul tacı', 114, 760],
+    ['Olimpos tacı', 145, 980],
   ],
   [
     ['Boş', 0, 0],
     ['Deri bileklik', 1, 45],
     ['Yakut eldiven', 3, 165],
+    ['Gümüş pençe', 5, 280],
+    ['Altın kolluk', 7, 450],
+    ['Sedef kolluk', 10, 570],
+    ['Buzul kolluk', 13, 720],
+    ['Herkül’ün kavrayışı', 16, 940],
   ],
   [
     ['Boş', 0, 0],
     ['Lejyon çizmesi', 3, 60],
     ['Kanatlı çizme', 8, 170],
+    ['Ulak çizmesi', 11, 290],
+    ['Zafer çizmesi', 14, 460],
+    ['Bulut çizmesi', 17, 580],
+    ['Buzul çizmesi', 20, 740],
+    ['Merkür’ün adımı', 24, 960],
   ],
   [
     ['Boş', 0, 0],
     ['Tahta kalkan', 1, 65],
     ['Aslan kalkanı', 3, 190],
+    ['Lejyon kalkanı', 5, 310],
+    ['Güneş kalkanı', 7, 490],
+    ['Senato kalkanı', 9, 610],
+    ['Buzul kalkanı', 12, 780],
+    ['Aegis', 15, 1000],
   ],
 );
+/** Bronze to gold is always on the shelf. Each finer metal waits for the next league. */
+export const leagueOf = (level: number) => Math.max(1, level - 3);
+export const onSale = (level: number) => league() >= leagueOf(level);
 const categories = ['Silah', 'Gövde', 'Miğfer', 'Bilek', 'Çizme', 'Kalkan'];
 const effects = ['saldırı', 'savunma', 'can', 'saldırı', 'kritik', 'savunma'];
 export const saves = openSave(gear.map((slot) => slot.length));

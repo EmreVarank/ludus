@@ -167,10 +167,10 @@ function actorRig(c: CanvasRenderingContext2D, id: number, p: Pose, npc: boolean
     shine = dark ? '#d3945a' : '#ffce89',
     shade = dark ? '#492019' : '#773620',
     ink = '#321609';
-  const plate = npc ? [0, 0, 0, 0, 1, 3, 1, 2, 4][id] : s.gear[1],
-    weapon = npc ? [0, 0, 0, 0, 1, 1, 2, 2, 4][id] : s.gear[0];
-  const gauntlet = npc ? +(id >= 5) : s.gear[3],
-    boot = npc ? +(id >= 5) : s.gear[4],
+  const plate = npc ? [0, 0, 0, 0, 1, 3, 1, 2, 4][id] : Math.min(4, s.gear[1]),
+    weapon = npc ? [0, 0, 0, 0, 1, 1, 2, 2, 4][id] : Math.min(4, s.gear[0]);
+  const gauntlet = npc ? +(id >= 5) : Math.min(2, s.gear[3]),
+    boot = npc ? +(id >= 5) : Math.min(2, s.gear[4]),
     gilt = plate === 4 || id === 6 || id === 8 || gauntlet === 2;
   const metal = gilt ? '#dfa531' : '#ab7546',
     rim = gilt ? '#fff0aa' : '#ffe2a0';
@@ -416,7 +416,7 @@ function actorRig(c: CanvasRenderingContext2D, id: number, p: Pose, npc: boolean
   c.save();
   c.translate(sx, sy);
   c.rotate(-0.23 + guard * 0.22);
-  const shield = npc ? Number(id === 6 || id === 8) + 1 : s.gear[5];
+  const shield = npc ? Number(id === 6 || id === 8) + 1 : Math.min(2, s.gear[5]);
   if (split) {
     // The broken shield is gone.
   } else if (shield) {

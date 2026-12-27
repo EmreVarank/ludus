@@ -4,7 +4,8 @@ import * as T from 'three';
 import { model } from './glb-fixture.mjs';
 import { tiers, tierOf } from '../src/tiers.ts';
 import { playerOutfit } from '../src/appearance.ts';
-import { gear, newGame } from '../src/rules.ts';
+import { s, gear, newGame, onSale } from '../src/rules.ts';
+import { plating, traits } from '../src/tactics.ts';
 
 const dressed = (worn, look = 0) => model(playerOutfit({ ...newGame(), look, gear: worn }));
 const metals = (actor) => {
@@ -82,4 +83,37 @@ test('Miğferin geometrisi paylaşılır, bir dövüşçü bırakılınca öbür
   assert.ok(!dropped);
   assert.ok(new T.Box3().setFromBufferAttribute(of(b).geometry.attributes.position).max.z > 0.15);
   b.release();
+});
+test('Her yuvada yedi seviye vardır, her seviye öncekinden güçlü ve pahalıdır', () => {
+  for (const [slot, list] of gear.entries()) {
+    assert.equal(list.length, 8, String(slot));
+    assert.equal(plating[slot].length, 8);
+    for (let i = 1; i < 8; i++) {
+      assert.ok(list[i][1] > list[i - 1][1] && list[i][2] > list[i - 1][2], list[i][0]);
+      if (slot) assert.ok(plating[slot][i] > plating[slot][i - 1], list[i][0]);
+    }
+  }
+  assert.equal(traits.length, 8);
+});
+test('Platin ikinci ligde, elmas üçüncüde, tanrısal dördüncüde satışa çıkar', () => {
+  const opens = (rank) => {
+    Object.assign(s, newGame(), { rank });
+    return [1, 2, 3, 4, 5, 6, 7].filter(onSale);
+  };
+  assert.deepEqual(opens(0), [1, 2, 3, 4]);
+  assert.deepEqual(opens(6), [1, 2, 3, 4, 5]);
+  assert.deepEqual(opens(12), [1, 2, 3, 4, 5, 6]);
+  assert.deepEqual(opens(18), [1, 2, 3, 4, 5, 6, 7]);
+});
+test('Tam tanrısal takım da üçgen sınırında kalır', () => {
+  for (const look of [0, 1])
+    for (let armor = 0; armor < 8; armor++) {
+      const actor = dressed([7, armor, 7, 7, 7, 7], look);
+      let triangles = 0;
+      actor.root.traverseVisible((m) => {
+        if (m.isMesh) triangles += (m.geometry.index?.count ?? m.geometry.attributes.position.count) / 3;
+      });
+      assert.ok(triangles <= 30000, `${look} ${armor}: ${triangles}`);
+      actor.release();
+    }
 });

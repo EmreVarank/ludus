@@ -137,7 +137,7 @@ export function sculpt(parent, build) {
   }
   function trim(color, path, thickness) {
     const curve = new T.CatmullRomCurve3(path.map((p) => V(...p)));
-    add(new T.TubeGeometry(curve, Math.max(4, path.length * 2), thickness, 5, false), color);
+    add(new T.TubeGeometry(curve, Math.max(4, path.length * 2), thickness, thickness < 0.005 ? 3 : 5, false), color);
   }
   function relief(color, points) {
     const g = new T.BufferGeometry().setFromPoints(points.map((p) => V(...p)));
@@ -148,7 +148,7 @@ export function sculpt(parent, build) {
     add(g, color);
   }
   function bead(color, at, radii, rot) {
-    add(new T.SphereGeometry(1, 10, 7).scale(...radii), color, at, rot);
+    add(new T.SphereGeometry(1, ...(Math.max(...radii) < 0.02 ? [6, 4] : Math.max(...radii) < 0.06 ? [8, 6] : [10, 7])).scale(...radii), color, at, rot);
   }
   function band(color, y, rx, rz, h, dx = 0) {
     shape(color, [
@@ -187,7 +187,8 @@ export function weaponMesh(root, style) {
     bead(pommel, [0, -0.146, 0], [0.047, 0.04, 0.042]);
     bead(gold, [0, 0.101, 0], [0.096, 0.039, 0.043]);
     band(dark, 0.127, 0.077, 0.03, 0.022);
-    if (weapon === 7) {
+    const foreign = style.rival !== undefined;
+    if (foreign && weapon === 7) {
       // Aurelius carries a ceremonial falx with a garnet fuller and gilded quillons.
       for (const s of [-1, 1]) {
         const ridge = [
@@ -228,7 +229,7 @@ export function weaponMesh(root, style) {
         );
         bead('#a41625', [0, 0.113, s * 0.049], [0.04, 0.051, 0.022]);
       }
-    } else if (weapon === 5) {
+    } else if (foreign && weapon === 5) {
       shape(hide, [
         [0.13, 0.033],
         [0.6, 0.031],
@@ -258,7 +259,7 @@ export function weaponMesh(root, style) {
         [0.63, 0.05],
         [0.735, 0],
       ]);
-    } else if (weapon === 6) {
+    } else if (foreign && weapon === 6) {
       shape(hide, [
         [-0.51, 0.016],
         [0.52, 0.019],
@@ -280,8 +281,8 @@ export function weaponMesh(root, style) {
         );
     } else {
       const edge = tier ? tier.trim : weapon === 1 ? '#d3a052' : weapon === 4 ? '#f4c870' : '#e6edf0';
-      const width = [0.035, 0.068, 0.047, 0.058, 0.075][weapon];
-      const curve = weapon === 1 ? 0.089 : weapon === 3 ? -0.046 : 0;
+      const width = [0.035, 0.068, 0.047, 0.058, 0.075, 0.064, 0.058, 0.08][weapon];
+      const curve = weapon === 1 ? 0.089 : weapon === 3 ? -0.046 : weapon === 5 ? 0.07 : 0;
       for (const s of [-1, 1]) {
         for (const k of [-1, 1]) {
           const ridge = [0, 0.134, s * 0.017];
@@ -334,6 +335,30 @@ export function weaponMesh(root, style) {
           }
         }
       }
+      // Crystal shards grow out of the ice blade, tongues of gold fire out of Jupiter's.
+      if (weapon === 6 || weapon === 7)
+        for (const d of [-1, 1])
+          for (let j = 0; j < 5; j++) {
+            const y = 0.17 + j * 0.088,
+              out = (weapon === 6 ? 0.034 : 0.046) * (1 - j * 0.11),
+              root = width * (0.92 - j * 0.03);
+            relief(weapon === 7 ? sunsteel : j % 2 ? tier.trim : tier.metal, [
+              [d * root * 0.7, y, 0.004],
+              [d * (root + out), y + (weapon === 6 ? 0.075 : 0.1), 0],
+              [d * root * 0.7, y + 0.066, -0.004],
+            ]);
+          }
+      if (weapon === 5) {
+        // A crescent moon holds the blade.
+        for (const d of [-1, 1])
+          relief(d > 0 ? tier.trim : tier.metal, [
+            [d * 0.03, 0.09, 0.012],
+            [d * 0.13, 0.1, 0.006],
+            [d * 0.172, 0.215, 0],
+            [d * 0.115, 0.15, 0.008],
+            [d * 0.03, 0.142, 0.012],
+          ]);
+      }
       if (weapon >= 3) {
         for (const sign of [-1, 1]) {
           trim(
@@ -345,7 +370,7 @@ export function weaponMesh(root, style) {
             ],
             0.014,
           );
-          bead(weapon === 4 ? '#d42115' : '#006d86', [0, 0.104, 0.044 * sign], [0.03, 0.028, 0.014]);
+          bead({ 4: '#d42115', 5: '#2f9d8d', 6: '#1d5fd1', 7: '#fff0a0' }[weapon] ?? '#006d86', [0, 0.104, 0.044 * sign], [0.03, 0.028, 0.014]);
         }
         trim(
           gold,

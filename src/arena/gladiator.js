@@ -8,6 +8,7 @@ import { harness } from './garment.js';
 import { locks } from './locks.js';
 import { burnish } from './burnish.js';
 import { helmet as closedHelmet } from './helmets.js';
+import { caliga } from './caliga.js';
 import { tierOf } from '../tiers.ts';
 import { weaponMesh, insignia, sculpt } from './forge.js';
 
@@ -72,6 +73,49 @@ function hollow(geometry) {
   geometry.setIndex(kept);
 }
 
+const gems = { 2: '#bd1c13', 3: '#1f5fb8', 4: '#b3151f', 5: '#1f9b86', 6: '#1c49c9', 7: '#ffe27a' };
+/** Points around the rim of a finer shield: studs, then crystals, then the rays of the sun. */
+function rays(shield, level) {
+  const tier = tierOf(level);
+  const box = new T.Box3();
+  shield.traverse((o) => {
+    if (o.isMesh && o.material.name === 'Bronze') box.union(o.geometry.boundingBox ?? (o.geometry.computeBoundingBox(), o.geometry.boundingBox));
+  });
+  const mid = box.getCenter(new T.Vector3()),
+    wide = (box.max.x - box.min.x) / 2,
+    high = (box.max.z - box.min.z) / 2,
+    // The rim lies at the back of the bowl.
+    y = box.max.y - 0.16;
+  const n = level === 7 ? 16 : level > 4 ? 12 : 8;
+  return sculpt(shield, ({ bead, relief }) => {
+    for (let i = 0; i < n; i++) {
+      const a = (i * 2 * Math.PI) / n,
+        at = (r, d = 0) => [mid.x + wide * r * Math.sin(a + d), y, mid.z + high * r * Math.cos(a + d)];
+      if (level < 5) bead(tier.trim, at(0.9), [0.017, 0.013, 0.017]);
+      else relief(i % 2 ? tier.trim : tier.metal, [at(0.9, -0.1), at(level === 7 ? 1.2 - 0.07 * (i % 2) : 1.12), at(0.9, 0.1)]);
+    }
+  });
+}
+/** Raised plates on the shoulder: a swept wing, crystals or flames. */
+function crown(shoulder, level, side) {
+  const tier = tierOf(level);
+  // z runs down the arm, x points out from the body.
+  return sculpt(shoulder, ({ relief }) => {
+    const n = level === 5 ? 4 : 5;
+    for (let i = 0; i < n; i++) {
+      const turn = (i / (n - 1) - 0.5) * 2.1,
+        tall = (level === 7 ? 0.125 : level === 6 ? 0.1 : 0.075) * (1 - 0.2 * Math.abs(turn)),
+        at = (r, z, d = 0) => [side * r * Math.cos(turn + d), r * Math.sin(turn + d), z];
+      for (const k of [-1, 1])
+        relief(k > 0 ? tier.trim : tier.metal, [
+          at(0.112, -0.012),
+          at(0.09 + tall * (level === 5 ? 1 : 0.8), -0.05 - tall * (level === 5 ? 0.45 : 0.8)),
+          at(0.078, -0.052, k * 0.22),
+        ]);
+    }
+  });
+}
+
 export function gladiator(asset, style, side = 0) {
   const actor = athlete(asset, side, true);
   const { root, blade, materials } = actor;
@@ -117,6 +161,13 @@ export function gladiator(asset, style, side = 0) {
   };
   // Rivals keep the colours of their own story. The player's gear shows its level.
   const ranked = style.rival === undefined;
+  // The shipped boots are twelve-sided blocks. The feet carry these instead.
+  for (const s of ['l', 'r']) {
+    const [leather, metal] = caliga(s);
+    get('Caliga_' + s).traverse((o) => {
+      if (o.isMesh) o.geometry = o.material.name === 'Bronze' ? metal : leather;
+    });
+  }
   const plate = (node, level) => {
     const tier = ranked && tierOf(level);
     if (!tier) return;
@@ -176,7 +227,13 @@ export function gladiator(asset, style, side = 0) {
     const lion = add(insignia(shield, ranked ? tierOf(2).trim : style.gold, 0.113, ranked ? tierOf(2) : undefined));
     lion.position.y = -0.16;
   }
-  if (guard === 3) shield.scale.set(1, 1, 1.41);
+  if (!ranked && guard === 3) shield.scale.set(1, 1, 1.41);
+  if (ranked && guard > 2) {
+    plate(shield, guard);
+    const lion = add(insignia(shield, tierOf(guard).trim, 0.113 + 0.008 * (guard - 2), tierOf(guard)));
+    lion.position.y = -0.16;
+    add(rays(shield, guard));
+  }
   helmet.visible = !!helm;
   // In the arena a hard blow can knock the helmet off, so the head under it is kept ready.
   const whole = style.loose &&
@@ -197,7 +254,7 @@ export function gladiator(asset, style, side = 0) {
     helmet.traverse((o) => {
       if (o.isMesh) o.visible = false;
     });
-    const mesh = closedHelmet(helm === 1 ? 'secutor' : 'spaniard', helm);
+    const mesh = closedHelmet(['secutor', 'spaniard', 'provocator', 'provocator', 'secutor', 'spaniard', 'provocator'][helm - 1], helm);
     owned.add(mesh.material);
     helmet.add(mesh);
   } else if (helm) {
@@ -234,8 +291,8 @@ export function gladiator(asset, style, side = 0) {
   if (ranked) for (const name of ['Lorica', 'Cingulum', 'Balteus', 'Apron_l', 'Apron_r']) plate(get(name), armor);
   else if (armor === 2) shade(chest, '#769bc0');
   else if (armor === 3) shade(chest, '#abcbea');
-  if (armor === 4) {
-    const lion = add(insignia(chest, style.gold, 0.084, ranked ? tierOf(4) : undefined));
+  if (armor >= 4) {
+    const lion = add(insignia(chest, style.gold, 0.084, ranked ? tierOf(armor) : undefined));
     lion.position.set(0, -0.209, 1.308);
   }
   if (armor < 2) {
@@ -248,36 +305,60 @@ export function gladiator(asset, style, side = 0) {
       leg = get('Ocrea_' + s),
       shoulder = get('Pauldron_' + s);
     shoulder.visible = armor >= 3 || (s === 'r' && armor === 1);
-    if (ranked) plate(shoulder, armor);
+    if (ranked) {
+      plate(shoulder, armor);
+      if (armor >= 5) add(crown(shoulder, armor, s === 'l' ? 1 : -1));
+    }
     else if (armor === 3) shade(shoulder, '#abcbea');
     arm.visible = !!wrist;
     if (ranked) plate(arm, wrist);
     else if (wrist === 1) shade(arm, '#af7347');
-    if (wrist === 2) {
+    if (wrist >= 2) {
       const jewel = add(
         sculpt(arm.parent, ({ bead }) => {
           bead((ranked && tierOf(wrist)?.trim) || style.gold, [0, 0.19, 0.072], [0.032, 0.039, 0.019]);
-          bead('#bd1c13', [0, 0.19, 0.085], [0.022, 0.029, 0.014]);
+          bead(gems[wrist], [0, 0.19, 0.085], [0.022, 0.029, 0.014]);
         }),
       );
       jewel.name = 'Ruby';
+      if (ranked && wrist > 2) {
+        // One more fin for every level, longest at the elbow.
+        const { metal, trim } = tierOf(wrist);
+        add(
+          sculpt(arm.parent, ({ relief }) => {
+            for (let j = 0; j < wrist - 1; j++) {
+              const y = 0.155 - j * 0.024,
+                long = 0.03 + 0.004 * wrist + 0.005 * j;
+              for (const k of [-1, 1])
+                relief(k > 0 ? trim : metal, [
+                  [k * 0.021, y + 0.012, 0.058],
+                  [0, y - 0.03, 0.062 + long],
+                  [k * 0.013, y - 0.012, 0.056],
+                  [0, y + 0.012, 0.074],
+                ]);
+            }
+          }),
+        ).name = 'Fins';
+      }
     }
     leg.visible = !!boots;
     if (ranked) {
       plate(leg, boots);
       plate(get('Caliga_' + s), boots);
     } else if (boots === 1) shade(leg, '#a79887');
-    if (boots === 2) {
+    if (boots >= 2) {
       const wing = add(
         sculpt(leg, ({ relief }) => {
           const x = s === 'l' ? 0.248 : -0.248;
-          for (let j = 0; j < 4; j++) {
+          // Finer boots carry more and longer feathers.
+          const long = ranked ? 1 + 0.09 * (boots - 2) : 1;
+          for (let j = 0; j < (ranked && boots > 4 ? 5 : 4); j++) {
             const z = 0.236 + j * 0.026;
             const feather = ranked ? tierOf(boots) : { metal: style.gold, trim: '#fff2bd' };
             relief(j % 2 ? feather.metal : feather.trim, [
               [x, -0.031, z],
               [x, 0.075, z + 0.016],
-              [x, 0.131 + j * 0.01, z + 0.096],
+              [x, (0.131 + j * 0.01) * long, z + 0.096 * long],
               [x, 0.018, z + 0.046],
             ]);
           }

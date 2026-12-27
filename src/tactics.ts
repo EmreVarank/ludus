@@ -7,12 +7,12 @@ export const helmetLoss = 0.35;
 
 /** Armour points of each item by slot and level: weapon, body, helmet, wrist, boots, shield. */
 export const plating = [
-  [0, 0, 0, 0, 0],
-  [0, 6, 12, 19, 27],
-  [0, 4, 9],
-  [0, 2, 5],
-  [0, 3, 7],
-  [0, 5, 10],
+  [0, 0, 0, 0, 0, 0, 0, 0],
+  [0, 6, 12, 19, 27, 36, 46, 58],
+  [0, 4, 9, 14, 19, 25, 32, 40],
+  [0, 2, 5, 8, 11, 14, 18, 22],
+  [0, 3, 7, 10, 14, 18, 23, 28],
+  [0, 5, 10, 15, 21, 27, 34, 42],
 ];
 export const platesOf = (gear: number[]) => gear.reduce((sum, item, slot) => sum + (plating[slot][item] ?? 0), 0);
 
@@ -23,6 +23,9 @@ export const traits = [
   'Savuşturma karşılığı +%35 hasar',
   'Kritik vuruş dengeyi de sarsar',
   'Ağır vuruş dengeyi bir kat fazla sarsar',
+  'Art arda hızlı vuruş +%30 hasar',
+  'Savuşturma karşılığı +%50 hasar',
+  'Ağır ve kritik vuruş dengeyi bir kat fazla sarsar',
 ];
 /** One rule of its own for every rival. */
 export const quirks = [
@@ -45,7 +48,7 @@ export function shaken(move: number, plan: string, weapon = 0, critical = false)
   } else if (move === 1) {
     if (plan === 'g') foe = 2;
     if (fast) hero = 1;
-    if (foe && weapon === 4) foe++;
+    if (foe && (weapon === 4 || weapon === 7)) foe++;
   } else if (move === 2) {
     if (plan === 'h') foe = 2;
     if (fast) hero = 1;
@@ -54,7 +57,7 @@ export function shaken(move: number, plan: string, weapon = 0, critical = false)
   if (move === 5 && plan !== 's') foe = 2;
   if (move === 6 && plan === 'g') foe = 1;
   if (move === 7 && plan !== 's') foe = 1;
-  if (critical && weapon === 3 && plan !== 's') foe++;
+  if (critical && (weapon === 3 || weapon === 7) && plan !== 's') foe++;
   return { foe, hero };
 }
 /** The stands like variety and a well read answer, never the same blow twice. */
