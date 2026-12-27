@@ -523,7 +523,9 @@ function openPanel(id: string, keep = false) {
       head = 'Arena';
       logo = 0;
       lead = league() + '. Lig &nbsp; ◆ &nbsp; ' + (r.i + 1) + '. karşılaşma';
+      panel.className = 'bill';
       html =
+        '<div class="bout">' +
         reputation() +
         '<div class="ladder">' +
         foes
@@ -540,6 +542,13 @@ function openPanel(id: string, keep = false) {
               '</small></div>',
           )
           .join('') +
+        '</div>' +
+        contracts(r.gold, (r.i + 1) * 10) +
+        '<footer>' +
+        (s.hp < maxHp() * 0.55 ? '<span>Canın düşük.</span>' + btn('Hamama git', 'bath', false, 'quiet') : '') +
+        // Without the energy for a match the way forward is a night's sleep.
+        (low(2) ? '<span>Enerjin azaldı.</span>' + btn('Günü bitir', 'sleep', false, 'primary') : btn('Dövüşe başla &nbsp; ' + energy(2), 'begin', false, 'primary')) +
+        '</footer>' +
         '</div>' +
         '<div class="duelintro"><div class="reverse">' +
         fig(r.i + 3) +
@@ -558,11 +567,7 @@ function openPanel(id: string, keep = false) {
         r.hp +
         ' can · ' +
         r.atk +
-        ' saldırı</strong></div></div>' +
-        (s.hp < maxHp() * 0.55 ? '<footer>Canın düşük. ' + btn('Hamama git', 'bath') + '</footer>' : '') +
-        contracts(r.gold, (r.i + 1) * 10) +
-        btn('Dövüşe başla &nbsp; ' + energy(2), 'begin', low(2), 'primary') +
-        restHint(2);
+        ' saldırı</strong></div></div>';
       break;
     case 'hero':
       head = s.name;

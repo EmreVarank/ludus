@@ -132,6 +132,7 @@ Kaynak kapsamı `README.md`, giriş ve yapılandırma, `src/` altındaki 12 Type
 ### Ses efektleri
 
 - [x] **27 Aralık 2026 · Dövüş sesleri.** Kılıç, kalkan, ete isabet, erkek ve kadın bağırması temas anında çalıyor. Bağırma yalnızca isabet eden ağır vuruşta. Aynı ses düzeyini ve M kısayolunu müzikle paylaşıyor. Az harekette ve 2D yedekte de çalışıyor. Çevrimdışı pakete 0,13 MB ekledi.
+- [ ] Arena girişindeki demir kapıya zincir ve demir gıcırtısı sesi ekle. Her çekişte bir ses, sonunda ağır bir oturma. Emre sonraya bıraktı.
 - [ ] ElevenLabs koşulları (18 Aralık 2026, Ek 4) sesleri oyunun içinde kullanmaya izin veriyor, tek başına dosya olarak dağıtmayı yasaklıyor. Oyun yayımlanmadan önce deponun görünürlüğüne ve `src/sound/*.mp3` dosyalarının yerine yeniden bak. Ticari kullanım ücretli plan istiyor.
 
 ### P0 · Geri dönüş ve kayıt koruması

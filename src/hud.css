@@ -1071,3 +1071,138 @@ section:last-child > .vital {
 .herald small {
   font-size: 0.9em;
 }
+
+/* The match card. Everything up to the start button shows at once, so its parts give way to the window. */
+dialog.bill {
+  width: min(95vw, 1000px);
+  max-height: 96dvh;
+}
+.bill article {
+  display: grid;
+  grid-template-columns: minmax(0, 0.62fr) minmax(0, 1fr);
+  gap: 1.3rem;
+  padding: 1.1rem 1.3rem 1.2rem;
+}
+.bill .duelintro {
+  order: -1;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.4rem;
+  margin: 0;
+  padding: 0.8rem;
+  border: 1px solid #795132;
+  border-radius: 0.6rem;
+  background: radial-gradient(ellipse at 50% 30%, #8a4a2470, #180d0866 70%);
+}
+.bill .duelintro > div {
+  width: auto;
+  flex: none;
+  text-align: center;
+}
+.bill .duelintro .reverse {
+  height: clamp(6rem, 34dvh, 20rem);
+  aspect-ratio: 1;
+}
+.bill .reverse > * {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.bill .duelintro h2 {
+  font: 900 1.9rem/1.1 Cinzel, Georgia, serif;
+}
+.bill .duelintro p {
+  margin: 0.4rem 0;
+  line-height: 1.35;
+}
+.bill .bout {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 0.8rem;
+}
+.bill .reputation,
+.bill .contracts {
+  margin: 0;
+}
+.bill .bout footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.6rem;
+  margin: 0;
+  padding: 0;
+}
+.bill .bout .btn {
+  margin: 0;
+  white-space: nowrap;
+}
+.bill .bout .primary {
+  flex: 1;
+  width: auto;
+}
+@media (max-width: 760px) {
+  .bill article {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.7rem;
+    padding: 0.8rem;
+  }
+  .bill .duelintro {
+    flex-direction: row;
+    gap: 1rem;
+    padding: 0.4rem 0.8rem;
+  }
+  .bill .duelintro > div + div {
+    flex: 1;
+    text-align: left;
+  }
+  .bill .duelintro .reverse {
+    height: clamp(5rem, 20dvh, 11rem);
+  }
+}
+@media (max-height: 800px) {
+  .bill header {
+    padding-block: 0.6rem;
+  }
+  .bill article {
+    padding-block: 0.7rem;
+  }
+  .bill .bout {
+    gap: 0.6rem;
+  }
+  .bill .reputation section {
+    padding-block: 0.35rem;
+  }
+}
+@media (max-height: 640px) {
+  .bill .rival-view {
+    height: 2.4rem;
+  }
+  .bill .contracts button > span {
+    padding: 0.5em 0.5em 1.7em;
+    gap: 0.25em;
+  }
+  .bill .duelintro p {
+    margin: 0.2rem 0;
+    font-size: 0.9rem;
+  }
+}
+@media (max-width: 760px) and (max-height: 800px) {
+  .bill .rival-view {
+    height: 2.4rem;
+  }
+  .bill .contracts button > span {
+    padding: 0.5em 0.5em 1.8em;
+    gap: 0.25em;
+  }
+  .bill .duelintro .reverse {
+    height: 16dvh;
+  }
+  .bill .duelintro p {
+    margin: 0.2rem 0;
+    font-size: 0.92rem;
+  }
+  .bill .bout {
+    gap: 0.45rem;
+  }
+}
