@@ -161,22 +161,22 @@ const circle = (x, z, r) => (p) => hypot(abs(p[0]) - x, p[2] - z) - r;
 
 function provocator({ sheet, wire, stud }, { metal, trim }) {
   const bowl = dome(0.116, 0.137, 0.131, 0.05, 0.156);
-  sheet({ at: bowl, u: [-PI, PI], v: [0, 1], n: [34, 10], color: metal });
+  sheet({ at: bowl, u: [-PI, PI], v: [0, 1], n: [28, 8], color: metal });
   // The brim is a short ledge over the eyes that dies out behind the temples.
   sheet({
     at: (a, t) => {
       const out = t * 0.034 * step(2, 0.7, abs(a));
       return [...ring(a, 0.117 + out * 0.75, 0.138 + out, 0.132), 0.05 - 0.013 * t * step(2, 0.7, abs(a))];
     },
-    u: [-1.9, 1.9], v: [0, 1], n: [34, 3], color: trim,
+    u: [-1.9, 1.9], v: [0, 1], n: [24, 2], color: trim,
   });
-  const band = (z, r, grow) => wire(trim, Array.from({ length: 32 }, (_, i) => [...ring((i / 32) * 2 * PI, 0.116 + grow, 0.137 + grow, 0.131 + grow), z]), r, true, 40);
+  const band = (z, r, grow) => wire(trim, Array.from({ length: 32 }, (_, i) => [...ring((i / 32) * 2 * PI, 0.116 + grow, 0.137 + grow, 0.131 + grow), z]), r, true, 30, 4);
   band(0.053, 0.0042, 0.001);
   band(0.07, 0.0022, -0.001);
   const at = mask({});
   const eyes = circle(0.0475, 0.006, 0.034);
   sheet({
-    at, u: [-1.5, 1.5], v: [0.05, -0.15], n: [44, 28], color: metal,
+    at, u: [-1.5, 1.5], v: [0.05, -0.15], n: [32, 20], color: metal,
     cut: (p) => min(eyes(p), 0.9 * (p[2] + 0.143 - 0.62 * abs(p[0]) ** 1.12)),
   });
   const reach = (x, z, grow = 0) => {
@@ -187,11 +187,11 @@ function provocator({ sheet, wire, stud }, { metal, trim }) {
     return [sign(x) * p[0], p[1], z];
   };
   for (const s of [-1, 1]) {
-    wire(trim, Array.from({ length: 18 }, (_, i) => reach(s * (0.0475 + 0.0345 * cos((i * PI) / 9)), 0.006 + 0.0345 * sin((i * PI) / 9), 0.001)), 0.0036, true, 22);
+    wire(trim, Array.from({ length: 18 }, (_, i) => reach(s * (0.0475 + 0.0345 * cos((i * PI) / 9)), 0.006 + 0.0345 * sin((i * PI) / 9), 0.001)), 0.0036, true, 18, 4);
     // A chunky lattice. The eyes stay readable behind it.
     const pitch = 0.0172;
     sheet({
-      at: mask({ grow: -0.0035 }), u: s > 0 ? [0.09, 0.84] : [-0.84, -0.09], v: [0.042, -0.03], n: [25, 23],
+      at: mask({ grow: -0.0035 }), u: s > 0 ? [0.09, 0.84] : [-0.84, -0.09], v: [0.042, -0.03], n: [15, 14],
       color: '#6b4c33', worn: '#b88a55', thick: 0,
       cut: (p) => {
         const X = abs(p[0]) - 0.0475, Z = p[2] - 0.006;
@@ -206,7 +206,7 @@ function provocator({ sheet, wire, stud }, { metal, trim }) {
         const out = 0.006 + 0.05 * t ** 2.2;
         return [s * (0.113 + out), mix(-0.036, 0.05, a) + 0.012 * t, 0.044 - 0.125 * t];
       },
-      u: [0, 1], v: [0, 1], n: [8, 9], color: metal,
+      u: [0, 1], v: [0, 1], n: [7, 7], color: metal,
       cut: (p) => 0.052 - hypot((p[1] - 0.012) * 0.95, max(0, -p[2] - 0.035) * 1.05),
     });
     for (const z of [0.03, 0.012]) stud(trim, [s * 0.121, 0.006, z], 0.005);
@@ -216,12 +216,12 @@ function provocator({ sheet, wire, stud }, { metal, trim }) {
     for (let i = 0; i < 8; i++)
       for (const side of [-1, 1]) {
         const a = s * (0.24 + i * 0.215);
-        stud(trim, bowl(a, 0.41 + 0.02 * i + side * 0.075), [0.0128, 0.003, 0.0046], [0, s * (-0.12 - side * 0.55), a], [6, 4]);
+        stud(trim, bowl(a, 0.41 + 0.02 * i + side * 0.075), [0.0128, 0.003, 0.0046], [0, s * (-0.12 - side * 0.55), a], [5, 3]);
       }
     for (const [x, z] of [[0.092, -0.05], [0.066, -0.075], [0.04, -0.095]]) stud(trim, reach(s * x * 0.86, z), 0.0034);
   }
   stud(trim, bowl(0, 0.4), [0.0135, 0.006, 0.0135], [0, 0, 0], [10, 6]);
-  sheet({ at: nape({}), u: [1.42, 2 * PI - 1.42], v: [0.05, -0.105], n: [24, 9], color: metal });
+  sheet({ at: nape({}), u: [1.42, 2 * PI - 1.42], v: [0.05, -0.105], n: [20, 6], color: metal });
 }
 
 function secutor({ sheet, wire, stud }, { metal, trim }) {
@@ -324,6 +324,47 @@ function spaniard({ sheet, wire, stud }, { metal, trim }) {
     });
 }
 
+/** What sets the finer helmets apart from afar. All of it sits on the bowl, clear of the face. */
+function regalia({ sheet, stud }, { metal, trim }, level) {
+  const blade = (color, from, to, wide, lean = 0) =>
+    // A flat feather from `from` to `to`, pointed at the end.
+    sheet({
+      at: (u, v) => {
+        const w = wide * (1 - v ** 1.7) * (0.55 + 0.45 * sin(PI * min(1, v * 1.6 + 0.2)));
+        // Lean 1 spreads across the brow. Otherwise the feather is broad seen from the side.
+        const y = to[1] - from[1], z = to[2] - from[2], l = hypot(y, z);
+        return [mix(from[0], to[0], v) + lean * u * w, mix(from[1], to[1], v) - (1 - lean) * u * w * (z / l), mix(from[2], to[2], v) + (1 - lean) * u * w * (y / l)];
+      },
+      u: [-1, 1], v: [0, 1], n: [2, 4], color, worn: trim, thick: 0,
+    });
+  if (level === 4 || level === 7) {
+    // A fan of sun rays over the brow.
+    const n = level === 7 ? 11 : 7;
+    for (let i = 0; i < n; i++) {
+      const a = (i / (n - 1) - 0.5) * (level === 7 ? 2.5 : 1.9),
+        long = (level === 7 ? 0.125 : 0.075) * (i % 2 ? 0.72 : 1);
+      const r = 0.1;
+      blade(i % 2 ? metal : trim, [r * sin(a), -0.062, 0.045 + r * cos(a)], [(r + long) * sin(a), -0.036, 0.045 + (r + long) * cos(a)], 0.013, 1);
+    }
+  }
+  if (level === 5 || level === 7)
+    // Eagle wings swept back from the temples.
+    for (const s of [-1, 1])
+      for (let i = 0; i < 5; i++)
+        blade(i % 2 ? trim : metal, [s * (0.121 + 0.002 * i), -0.01 + i * 0.004, 0.022 + i * 0.011], [s * (0.158 + 0.006 * i), 0.15 - 0.012 * i, 0.055 + 0.045 * i], 0.027);
+  if (level === 6)
+    // A row of ice along the crown.
+    for (let i = 0; i < 7; i++) {
+      const f = 0.75 + i * 0.27,
+        y = -0.134 * cos(f),
+        z = 0.045 + 0.112 * sin(f),
+        long = 0.055 + 0.06 * sin((PI * (i + 0.6)) / 7);
+      for (const s of i % 2 ? [-1, 1] : [0])
+        blade(i % 2 ? metal : trim, [s * 0.03, y, z - 0.008], [s * 0.058, y * 1.12 + 0.02, z + long * (s ? 0.75 : 1)], 0.015);
+    }
+  if (level === 7) stud('#fff0a0', [0, -0.139, 0.078], [0.014, 0.009, 0.018], [0, 0, 0], [10, 7]);
+}
+
 const designs = { provocator, secutor, spaniard };
 const cast = new Map();
 
@@ -371,6 +412,7 @@ export function helmet(name, level) {
   if (!cast.has(key)) {
     const tools = forge();
     designs[name](tools, { metal, trim });
+    if (level > 3) regalia(tools, { metal, trim }, level);
     cast.set(key, tools.finish());
   }
   const material = new T.MeshStandardMaterial({

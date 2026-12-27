@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="tr">
+  <meta charset="utf-8" />
+  <title>Üst seviye eşya çizimleri</title>
+  <style>
+    body { margin: 24px; font: 18px Georgia, serif; background: #201310; color: #ffe7a0; }
+    img { display: block; max-width: 100%; margin: 8px 0 28px; }
+    a { color: inherit; }
+  </style>
+  <h1>Üst seviye eşya çizimleri</h1>
+  <p>Oyundaki 3B modellerden çizilir. <code>finery.webp</code> dosyasını <code>src/art/</code> içine kaydet.</p>
+  <main></main>
+  <script type="module">
+    import { atlas, lineup } from './bake.js';
+    window.baked = (async () => {
+      const made = { 'finery.webp': await atlas(), 'dizilis.webp': await lineup() };
+      for (const [name, blob] of Object.entries(made)) {
+        const link = document.createElement('a'),
+          image = new Image();
+        image.src = link.href = URL.createObjectURL(blob);
+        link.download = name;
+        link.append(name, image);
+        document.querySelector('main').append(link);
+      }
+      return made;
+    })();
+  </script>
+</html>

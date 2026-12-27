@@ -1,8 +1,13 @@
+import { change, firm, rivals, smith } from './ties.ts';
+import { people, type PersonKey, type Touch } from './people.ts';
+import { deed, feared, infamy, morning, side, standing, withheld } from './karma.ts';
 import { newGame } from './save-format.ts';
 import { openSave } from './save-store.ts';
 import type { Hour, Move, Reward } from './model';
 import { rivalOutfit } from './appearance.ts';
 import { excitement, finisherCost, fullCrowd, fullPoise, helmetLoss, platesOf, shaken, tendency } from './tactics.ts';
+import { bash, breath, darling, earned, eye, forgetCost, headsman, opener, reachable, sand, scent, stand, strap, wall, whirl } from './paths.ts';
+import { fury, offers, purse, unarmoured } from './terms.ts';
 
 const gear: [string, number, number][][] = [
   [
@@ -11,6 +16,9 @@ const gear: [string, number, number][][] = [
     ['Çelik gladius', 6, 155],
     ['Kartal dişi', 10, 310],
     ['Güneşin öfkesi', 15, 510],
+    ['Ay hilali', 21, 680],
+    ['Buzul dişi', 28, 900],
+    ['Jüpiter’in hükmü', 36, 1250],
   ],
   [
     ['Deri kayış', 0, 0],
@@ -18,6 +26,9 @@ const gear: [string, number, number][][] = [
     ['Zincir gömlek', 4, 140],
     ['Lejyon zırhı', 7, 255],
     ['Aslan zırhı', 10, 425],
+    ['Senato zırhı', 13, 620],
+    ['Buzul zırhı', 17, 840],
+    ['Mars’ın göğsü', 21, 1150],
   ],
 ];
 
@@ -113,16 +124,53 @@ const plans: Record<string, string> = {
   g: 'savunma yaptı',
   p: 'delici darbe indirdi',
 };
+const knows = (id: number) => !!s.perks?.includes(id);
+const perkPoints = () => earned(s.level) - (s.perks?.length ?? 0);
+function study(id: number) {
+  if (s.fight || perkPoints() < 1 || !reachable(s.perks ?? [], id)) return false;
+  (s.perks ??= []).push(id);
+  save();
+  return true;
+}
+/** Titus helps to start over. */
+function forget() {
+  if (s.fight || !s.perks?.length || s.gold < forgetCost) return false;
+  s.gold -= forgetCost;
+  s.perks = [];
+  save();
+  return true;
+}
 const levelNeed = () => 60 + 10 * (s.level - 1);
 const league = () => Math.floor(s.rank / 6) + 1;
 const maxHp = () => 100 + val(2) + s.stat[1] * 15 + (s.level - 1) * 5;
 const power = () => 14 + val(3) + s.stat[0] * 2 + gear[0][s.gear[0]][1] + (s.meal ? 3 : 0);
 const armor = () => val(1) + val(5) + s.stat[4];
 /** Armour points soak up damage before health does. Unlike `armor`, they run out. */
-const maxPlate = () => platesOf(s.gear);
+const maxPlate = () => Math.round(platesOf(s.gear) * (knows(strap) ? 1.25 : 1));
 const plate = () => Math.min(maxPlate(), s.fight?.plate ?? maxPlate());
 const crit = () => 5 + s.stat[2] * 5 + val(4);
-const price = (t: number, i: number) => Math.ceil((gear[t][i][2] * (100 - discount())) / 100);
+const tie = (key: PersonKey) => s.ties?.[key] ?? 0;
+/** People remember what was done to them. */
+export function touch(who?: Touch) {
+  if (who) s.ties = change(s.ties ?? {}, who);
+}
+/** A small fee in a shop follows the owner's feelings, one coin a step. */
+export const fee = (key: PersonKey, coins: number) => coins - tie(key);
+export const amendsCost = 10;
+/** Once a day a gift wins back somebody the player wronged. Rivals settle it in the arena. */
+export const canAmend = (key: PersonKey) =>
+  tie(key) < 0 && people[key].group !== 'rival' && s.amends !== s.day && s.gold >= amendsCost;
+export function amend(key: PersonKey) {
+  if (!Object.hasOwn(people, key) || !canAmend(key)) return false;
+  s.gold -= amendsCost;
+  s.amends = s.day;
+  touch({ [key]: 1 });
+  record(people[key].name + ' ile aranı düzelttin.');
+  return true;
+}
+/** 1 grateful, 2 angry, 0 neither. Feelings count first, then how the last match ended. */
+export const grudge = (i: number) => (tie(rivals[i]) ? (tie(rivals[i]) > 0 ? 1 : 2) : (s.fates?.[i] ?? 0));
+const price = (t: number, i: number) => Math.ceil((gear[t][i][2] * (100 - discount() - 2 * tie(smith(t)))) / 100);
 function record(message: string) {
   s.log.unshift(s.day + '. gün · ' + message);
   s.log.length = Math.min(40, s.log.length);
@@ -150,7 +198,7 @@ function rival() {
     title,
     hp: hp + 145 * k,
     // A rival shown off to the stands comes back angry.
-    atk: Math.round((atk + 14 * k) * (s.fates?.[i] === 2 ? 1.1 : 1)),
+    atk: Math.round((atk + 14 * k) * (grudge(i) === 2 ? 1.1 : 1)),
     pattern,
     quote,
     gate: gatePay(),
@@ -160,8 +208,8 @@ function rival() {
   };
 }
 export const fightCost = 2;
-function begin() {
-  if (s.energy < fightCost || !s.hp || s.fight) return;
+function begin(term = 0) {
+  if (s.energy < fightCost || !s.hp || s.fight || !offers(s.day, s.rank).includes(term)) return;
   const r = rival();
   s.energy -= fightCost;
   s.fight = {
@@ -171,10 +219,11 @@ function begin() {
     focus: 3 + Number(s.bonds[2] === 3) + support(),
     words: 'Sıra sende. Hamleni seç.',
     used: false,
-    // A rival who was spared starts with care.
-    poise: [fullPoise, s.fates?.[r.i] === 1 ? fullPoise - 1 : fullPoise],
-    crowd: 0,
-    plate: maxPlate(),
+    // A rival who was spared starts with care, and so does one who fears the name.
+    poise: [fullPoise, grudge(r.i) === 1 || feared(s.love) ? fullPoise - 1 : fullPoise],
+    crowd: knows(darling) ? 2 : 0,
+    plate: term === unarmoured ? 0 : maxPlate(),
+    ...(term && { term }),
   };
 }
 const poise = () => s.fight?.poise ?? [fullPoise, fullPoise];
@@ -191,43 +240,61 @@ function note() {
   const f = s.fight!,
     i = s.rank % 6;
   if (f.stagger) return 'Dengesi bozuk. Bu tur vuramaz.';
-  const level = Math.min(2, (s.known?.[i] ?? 0) + Number(f.turn > 4));
+  const level = Math.min(2, (s.known?.[i] ?? 0) + Number(f.turn > 4) + Number(knows(eye)));
   return tendency(pool(), f.previous, level, i === 4 && f.turn % 3 === 0);
 }
 function learn(i: number, amount: number) {
   s.known ??= Array(6).fill(0);
   s.known[i] = Math.min(2, s.known[i] + amount);
 }
-const cheerReady = () => !!s.fight && !s.fight.boon && s.fight.crowd === fullCrowd;
-/** Focus is capped, so the offer shows what it really gives. */
-const cheerFocus = () => Math.min(2, 5 - (s.fight?.focus ?? 5));
-/** Once a fight, the roaring stands lift the player or fill the purse. */
-function cheer(i: number) {
-  if (!cheerReady()) return false;
-  const f = s.fight!,
-    gain = cheerFocus();
-  if (!i && !gain) return false;
-  f.boon = i ? 'gold' : 'focus';
-  if (!i) f.focus += gain;
-  f.crowd = 2;
-  f.words = i ? 'Tribün keseni dolduracak. Kazanırsan +%25 altın.' : 'Tribün adını haykırıyor. +' + gain + ' odak!';
-  save();
-  return true;
+/** Once a fight the roaring stands lift the player. With full focus they fill the purse, so nothing is wasted. */
+function cheer() {
+  const f = s.fight!;
+  if (f.boon || f.crowd !== fullCrowd) return;
+  const gain = Math.min(2, 5 - f.focus);
+  f.boon = gain ? 'focus' : 'gold';
+  f.focus += gain;
+  return gain ? '+' + gain + ' odak' : 'Kazanırsan +%25 altın';
 }
 /** Decide what happens to the beaten rival. Returns false when there is nothing to decide. */
+export const mercy = 5,
+  applause = 5;
+/** Every deed goes through here, so a new name is always written down. */
+function sway(v: number) {
+  const before = side(s.love);
+  s.love += v;
+  if (side(s.love) !== before) record('Halk artık sana “' + publicMood() + '” diyor.');
+}
+/** What waits at the door in the morning. */
+export function dawn() {
+  const gift = morning(s.love);
+  s.gold += gift.gold;
+  s.salve += gift.salve + Number(s.bonds[0] === 3);
+  return [
+    s.bonds[0] === 3 ? 'Livia’dan +1 merhem' : '',
+    gift.salve ? 'Kapında +1 merhem' : '',
+    gift.gold ? '+' + gift.gold + ' altın haraç' : '',
+  ].filter(Boolean);
+}
 function judge(i: number) {
   const r = s.result;
   if (r?.fate !== 'ask') return false;
   const foe = (s.rank - 1) % 6;
   r.fate = i ? 'show' : 'spare';
   const agreed = r.fate === r.wish;
-  s.love += agreed ? 2 : i ? -3 : -1;
+  // Respect is always good and scorn always evil. The stands reward whoever plays to them.
+  sway(i ? -mercy : mercy);
+  if (agreed) {
+    s.fame += applause;
+    r.fame += applause;
+  }
   if (i) {
     s.gold += 10;
     r.gold += 10;
   }
   s.fates ??= Array(6).fill(0);
   s.fates[foe] = i ? 2 : 1;
+  touch({ [rivals[foe]]: i ? -1 : 1 });
   record(r.r.name + (i ? ' tribüne gösterildi.' : ' elinden tutulup kaldırıldı.'));
   save();
   return true;
@@ -235,42 +302,48 @@ function judge(i: number) {
 function incoming(p: string) {
   const { i, atk: strength } = rival(),
     f = s.fight;
-  let atk = strength;
+  let atk = strength * fury(f?.term ?? 0, f?.turn ?? 1, true);
   if (i === 1 && p === 'h') atk *= 1 - 0.1 * (f?.tired ?? 0);
   if (i === 3 && p === 'l' && f && poise()[1] === fullPoise) atk *= 1.2;
   return p === 'g' || p === 's'
     ? 0
     : p === 'p'
       ? Math.ceil(atk * 0.8)
-      : Math.max(1, Math.ceil(atk * (p === 'h' ? 1.85 : 1)) - armor());
+      : Math.max(1, Math.ceil(atk * (p === 'h' ? 1.85 : 1)) - (f?.term === unarmoured ? 0 : armor()));
 }
 // The menu only gets base values. Resolve the opponent's move after validation.
-function options(plan = ''): Move[] {
+// Unknown moves leave a hole, so an index always means the same move.
+function options(plan = ''): (Move | undefined)[] {
   const f = s.fight,
     weapon = s.gear[0],
     open = !!f?.stagger,
     // The curved blade flows from one quick cut into the next.
-    flow = weapon === 1 && f?.last === 0 ? 1.2 : 1;
-  const a = power(),
+    flow = (f?.last === 0 ? ({ 1: 1.2, 5: 1.3 }[weapon] ?? 1) : 1) * (knows(opener) && f?.turn === 1 ? 1.5 : 1);
+  const a = power() * fury(f?.term ?? 0, 1, false),
     attack = plan ? incoming(plan) : 0;
   const heavy = plan === 'h',
     guard = plan === 'g',
     fast = plan === 'l' || plan === 'p';
-  const heavyHit = Math.ceil(a * (open ? 2.6 : guard ? 2.25 : fast ? 0.6 : 1.85)) + s.stat[3] * 4;
-  return [
+  const heavyHit = Math.ceil(a * (open ? (knows(headsman) ? 3.25 : 2.6) : guard ? 2.25 : fast ? 0.6 : 1.85)) + s.stat[3] * 4;
+  const list: (Move | undefined)[] = [
     ['Hızlı vur', 0, Math.ceil(guard ? a * 0.22 : a * flow), 1, fast ? Math.ceil(attack * 0.22) : attack, 0],
     [open ? 'Bitirici' : 'Ağır vur', open ? finisherCost : 3, heavyHit, 0, attack, 3],
     [
       'Savuştur',
       0,
-      heavy ? Math.ceil(a * 1.2 * (weapon === 2 ? 1.35 : 1)) + 2 * s.stat[3] : 0,
+      heavy ? Math.ceil(a * 1.2 * ({ 2: 1.35, 6: 1.5 }[weapon] ?? 1)) + 2 * s.stat[3] : 0,
       2,
-      heavy ? 0 : attack,
+      heavy ? 0 : knows(wall) ? Math.ceil(attack * 0.7) : attack,
       4,
     ],
     ['Merhem', 0, 0, 1, attack, 1],
-    ...(s.stat[7] ? [['Ay Işığı', 2, 15 + 5 * s.stat[7], 0, attack, 13] as Move] : []),
+    s.stat[7] ? ['Ay Işığı', 2, 15 + 5 * s.stat[7], 0, attack, 13] : undefined,
+    knows(bash) ? ['Kalkan darbesi', 2, Math.ceil(a * 0.6), 0, Math.ceil(attack / 2), 4] : undefined,
+    knows(whirl) ? ['Kasırga', 3, Math.ceil(a * 1.4), 0, attack, 0] : undefined,
+    knows(sand) ? ['Kum savur', 0, 0, 0, Math.ceil(attack * 0.4), 14] : undefined,
   ];
+  while (!list.at(-1)) list.pop();
+  return list;
 }
 function resolveTurn(index: number, random = Math.random) {
   const f = s.fight,
@@ -279,6 +352,8 @@ function resolveTurn(index: number, random = Math.random) {
   if (
     !choice ||
     (index === 4 && f.cast) ||
+    (index === 5 && !s.gear[5]) ||
+    (index === 7 && f.sand) ||
     f.focus < choice[1] ||
     (index === 3 && (!s.salve || s.hp >= maxHp() || f.used))
   )
@@ -287,7 +362,7 @@ function resolveTurn(index: number, random = Math.random) {
   // Honour moves already committed in older mid-fight saves.
   const plan = f.stagger ? 's' : (f.plan ?? moves[Math.floor(random() * moves.length)]);
   const m = options(plan)[index];
-  const critical = m[2] > 0 && random() * 100 < crit();
+  const critical = m[2] > 0 && random() * 100 < crit() + (knows(scent) && f.hp * 10 <= r.hp * 3 ? 20 : 0);
   const hit = Math.min(f.hp, Math.floor(m[2] * (critical ? 1.5 : 1)));
   let healed = 0;
   // Balance, fatigue and the crowd move on completed exchanges only.
@@ -313,6 +388,7 @@ function resolveTurn(index: number, random = Math.random) {
     s.hp += healed;
     f.used = true;
   }
+  if (index === 7) f.sand = true;
   if (index === 4) {
     f.cast = true;
     healed = Math.min(8 + 4 * s.stat[7], maxHp() - s.hp);
@@ -320,14 +396,19 @@ function resolveTurn(index: number, random = Math.random) {
   }
   f.hp -= hit;
   f.focus = Math.min(5, f.focus + m[3] - m[1]);
-  const damage = f.hp > 0 ? Math.min(s.hp + plate(), m[4]) : 0,
-    soaked = Math.min(plate(), damage);
+  let damage = f.hp > 0 ? Math.min(s.hp + plate(), m[4]) : 0;
+  const stood = knows(stand) && !f.stood && damage === s.hp + plate();
+  if (stood) {
+    f.stood = true;
+    damage--;
+  }
+  const soaked = Math.min(plate(), damage);
   f.plate = plate() - soaked;
   s.hp -= damage - soaked;
   // Losing the balance costs breath, not a turn.
   if (!kept) {
     kept = fullPoise;
-    f.focus = Math.max(0, f.focus - 2);
+    if (!knows(breath)) f.focus = Math.max(0, f.focus - 2);
   }
   f.poise = [kept, left];
   f.bare ??= [false, false];
@@ -345,7 +426,8 @@ function resolveTurn(index: number, random = Math.random) {
     f.hp ? (damage ? damage + ' hasar aldın' + (soaked ? ' (' + soaked + ' zırhtan).' : '.') : plan === 'g' || plan === 's' ? '' : 'Darbeyi engelledin.') : '',
     f.hp && cracked && f.cracks === 2 ? 'Kalkanı kırıldı!' : '',
     f.hp && s.hp && f.stagger ? 'Rakibin dengesi bozuldu!' : '',
-    f.hp && s.hp && kept === fullPoise && own - hero <= 0 ? 'Dengen bozuldu, 2 odak kaybettin.' : '',
+    f.hp && s.hp && kept === fullPoise && own - hero <= 0 ? (knows(breath) ? 'Sendeledin ama soluğun yerinde.' : 'Dengen bozuldu, 2 odak kaybettin.') : '',
+    stood ? 'Son siper! Ayakta kaldın.' : '',
   ]
     .filter(Boolean)
     .join(' ');
@@ -353,8 +435,10 @@ function resolveTurn(index: number, random = Math.random) {
   if (!s.hp || !f.hp) {
     const win = !f.hp,
       xp = win ? r.xp : 15,
-      gold = win ? Math.round(r.gold * (f.boon === 'gold' ? 1.25 : 1)) : 10,
-      fame = win ? (r.i + 1) * 10 : 0;
+      term = f.term ?? 0,
+      paid = purse(term, r.gold * (f.boon === 'gold' ? 1.25 : 1), (r.i + 1) * 10, f.crowd),
+      gold = win ? paid.gold : 10,
+      fame = win ? paid.fame : 0;
     s.gold += gold;
     s.fame += fame;
     if (win) s.rank++;
@@ -370,6 +454,7 @@ function resolveTurn(index: number, random = Math.random) {
     );
     learn(r.i, 1);
     s.result = { win, xp, gold, fame, levels, boss: win && r.i === 5, r, turn: f.turn, msg };
+    if (term) Object.assign(s.result, { term, ...(win && paid.dull && { dull: true }) });
     // A good fight earns the beaten one a second chance.
     if (win) Object.assign(s.result, { fate: 'ask', wish: f.crowd >= 3 ? 'spare' : 'show' });
     s.fight = null;
@@ -384,8 +469,10 @@ function resolveTurn(index: number, random = Math.random) {
       delete f.next;
     }
   }
+  const roar = s.fight ? cheer() : undefined;
+  if (roar) s.fight.words += ' Tribün coştu! ' + roar + '.';
   save();
-  return { hit, damage, soaked, healed, critical, plan, broke, finisher, bared };
+  return { cheer: roar, hit, damage, soaked, healed, critical, plan, broke, finisher, bared, stood };
 }
 
 gear.push(
@@ -393,23 +480,52 @@ gear.push(
     ['Boş', 0, 0],
     ['Bronz miğfer', 10, 55],
     ['Komutan miğferi', 25, 175],
+    ['Zeytin dalı miğferi', 42, 300],
+    ['Güneş miğferi', 62, 480],
+    ['Kartal miğferi', 86, 600],
+    ['Buzul tacı', 114, 760],
+    ['Olimpos tacı', 145, 980],
   ],
   [
     ['Boş', 0, 0],
     ['Deri bileklik', 1, 45],
     ['Yakut eldiven', 3, 165],
+    ['Gümüş pençe', 5, 280],
+    ['Altın kolluk', 7, 450],
+    ['Sedef kolluk', 10, 570],
+    ['Buzul kolluk', 13, 720],
+    ['Herkül’ün kavrayışı', 16, 940],
   ],
   [
     ['Boş', 0, 0],
     ['Lejyon çizmesi', 3, 60],
     ['Kanatlı çizme', 8, 170],
+    ['Ulak çizmesi', 11, 290],
+    ['Zafer çizmesi', 14, 460],
+    ['Bulut çizmesi', 17, 580],
+    ['Buzul çizmesi', 20, 740],
+    ['Merkür’ün adımı', 24, 960],
   ],
   [
     ['Boş', 0, 0],
     ['Tahta kalkan', 1, 65],
     ['Aslan kalkanı', 3, 190],
+    ['Lejyon kalkanı', 5, 310],
+    ['Güneş kalkanı', 7, 490],
+    ['Senato kalkanı', 9, 610],
+    ['Buzul kalkanı', 12, 780],
+    ['Aegis', 15, 1000],
   ],
 );
+/** Bronze to gold is always on the shelf. Each finer metal waits for the next league. */
+export const leagueOf = (level: number) => Math.max(1, level - 3);
+/** The smiths keep their finest work from somebody they distrust. */
+export const keptFrom = (slot: number) => {
+  const own = tie(smith(slot));
+  return own >= firm ? Infinity : Math.min(withheld(s.love), own <= -firm ? 7 : Infinity);
+};
+export const refused = (level: number, slot: number) => level >= keptFrom(slot);
+export const onSale = (level: number, slot: number) => league() >= leagueOf(level) && !refused(level, slot);
 const categories = ['Silah', 'Gövde', 'Miğfer', 'Bilek', 'Çizme', 'Kalkan'];
 const effects = ['saldırı', 'savunma', 'can', 'saldırı', 'kritik', 'savunma'];
 export const saves = openSave(gear.map((slot) => slot.length));
@@ -447,18 +563,16 @@ const fightHour = (): Hour => {
   const before = daylight() + (s.fight || s.result ? fightCost : 0);
   return s.late || before <= 2 ? 'night' : before <= maxEnergy() - 2 ? 'evening' : 'day';
 };
-const publicMood = () =>
-  s.love >= 20 ? 'Halkın kahramanı' : s.love >= 8 ? 'Sevilen' : s.love <= -8 ? 'Güvenilmez' : 'Yeni yüz';
-const goodwill = () => (s.love >= 20 ? 10 : s.love >= 8 ? 5 : s.love <= -8 ? -8 : 0);
+const publicMood = () => standing(s.love).name;
+const goodwill = () => standing(s.love).deal;
 const discount = () => (s.bonds[1] === 3 ? 20 : 0) + s.stat[5] * 3 + goodwill();
 const audience = () => Math.min(8000, 80 + s.fame * 40);
-const gatePay = () => Math.floor(audience() / 200);
-const support = () => (s.love >= 15 ? 1 : 0);
+const gatePay = () => Math.floor((audience() / 200) * infamy(s.love));
+const support = () => Number(side(s.love) >= 2);
 const seats = () => Math.ceil(((audience() - 80) * 100) / 7920);
 const signed = (x: number) => (x > 0 ? '+' : '') + x;
 const namesOf: Record<string, string> = {
   fame: 'şöhret',
-  love: 'sevgi',
   gold: 'altın',
   energy: 'enerji',
   salve: 'merhem',
@@ -466,7 +580,7 @@ const namesOf: Record<string, string> = {
 };
 const payoff = (r: Reward) =>
   Object.entries(r)
-    .map(([k, v]) => signed(v) + ' ' + namesOf[k])
+    .map(([k, v]) => (k === 'love' ? deed(v) : signed(v) + ' ' + namesOf[k]))
     .join(' · ');
 /** What a choice takes at once. Gains and moral consequences stay hidden until it is made. */
 const cost = (r: Reward) =>
@@ -478,6 +592,7 @@ function applyReward(r: Reward) {
   let leveled = false;
   for (const [k, v] of Object.entries(r)) {
     if (k === 'xp') leveled = gain(v) > 0;
+    else if (k === 'love') sway(v);
     else s[k as keyof Reward] += v;
   }
   return leveled;
@@ -507,6 +622,7 @@ function resetSave() {
 }
 export {
   s,
+  tie,
   audience,
   gatePay,
   signed,
@@ -516,11 +632,12 @@ export {
   applyReward,
   habit,
   note,
+  knows,
+  perkPoints,
+  study,
+  forget,
   learn,
   poise,
-  cheer,
-  cheerReady,
-  cheerFocus,
   judge,
   publicMood,
   goodwill,

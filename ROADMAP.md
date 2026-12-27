@@ -28,7 +28,7 @@ Bu sonuçlar sınırsız ek gelir, yüksek ligler veya daha uzun döngüler içi
 
 - Denge üç çentik. Rakibinki bitince bir tur vuramaz ve Ağır vur o tur Bitirici olur. Oyuncununki bitince 2 odak gider.
 - Rakip notları dövüştükçe açılır, Titus'la talim oranı da gösterir. Coşku dolunca dövüşte bir kez +2 odak veya zaferde +%25 altın seçilir.
-- Yenilen rakip teslim olur. Seçim halk sevgisini ve aynı rakibin sonraki ligdeki dengesini veya saldırısını değiştirir. Niko'da bu sahne yok.
+- Yenilen rakip teslim olur. Saygı göstermek +5 iyilik, aşağılamak +5 kötülük ve +10 altın getirir. Tribünün istediğini yapmak +5 şöhret ekler. Seçim aynı rakibin sonraki ligdeki dengesini veya saldırısını da değiştirir. Niko'da bu sahne yok.
 - Silahların ve rakiplerin birer huyu var. Umbra'nın saldırısı, kısa döngüler %60 sınırını aştığı için 50'den 54'e çıktı.
 - Son darbede zaman yavaşlar, görüntü yaklaşır. Can %35'in altına inince miğfer düşer, savunma değişmez. Giriş kapısı tıklama veya tuşla geçilir. Az hareket açıkken üçü de oynamaz.
 - Yapı başına 1.000 dövüş, tohum 42. Durumsal bot Selene'yi %91,0, Umbra'yı %87,4, Aurelius'u %85,7 yeniyor. Bu üçünde sabit taktiklerin en iyisi beş yapının ortalamasında %32'yi geçmedi.
@@ -40,6 +40,19 @@ Bu sonuçlar sınırsız ek gelir, yüksek ligler veya daha uzun döngüler içi
 
 **27 Aralık 2026 · Şehir tabelaları** — Emre beşer taslaktan dükkânlar için tunç madalyonu, arena için defne çelengini seçti. Tabelalar üstüne gelince yalnızca parlıyor, boyutları değişmiyor. Arena tabelası merdivenin üstüne taşındı ve ligi sürekli gösteriyor. Yazı tipi Cinzel, 11 KB.
 
+**27 Aralık 2026 · Otopilot dalı (`claude/otopilot`)** — Emre'nin inceleyip birleştirmesini bekliyor.
+
+- Özel vuruşun adı ekrana damga gibi basılır. Arena yalnız son darbede kararır, "Son darbe" 2,5 saniye kalır.
+- Tribün coşunca seçim çıkmaz. Dövüşte bir kez en çok +2 odak, odak doluysa zaferde +%25 altın kendiliğinden gelir.
+- Girişte paslı demir kapı zincirle yukarı kalkar. Arena yazıları Cinzel.
+- Maç sonu çubuktan sarkan sancakta görünür: zafer kırmızı, yenilgi arduvaz, lig şampiyonluğu mor. Sonuç damga gibi basılır. Her rakibin kendi gök, toz ve kenar ışığı rengi var.
+- Dövüşten önce maç sözleşmesi seçilir. Zor koşul daha çok kazandırır.
+- Kalkan, Kılıç ve Kum yolu, dörder adım. Yeni hamleler: Kalkan darbesi, Kasırga, Kum savur.
+- Altı yuvanın hepsinde yedi eşya seviyesi var. Platin 2., elmas 3., tanrısal 4. ligde satışa çıkar. Yalnız zafer ödülüyle oynayan oyuncu 4. ligi gümüş ve altınla bitirir, üst seviyeler için çalışması gerekir.
+- Kutu biçimli botların yerini bağcıklı kaliga aldı. En ağır takım 29.826 üçgen, sınır 30.000.
+- Vuruş anında kare süresi p95 8,6 ms, önceki sürümde 12–16 ms (1600×900, ikişer ölçüm).
+- 2D yedek yeni seviyeleri eski en iyi parçanın çizimiyle gösterir.
+
 ## 1. Bugün çalışan oyun
 
 | Sistem | Doğrulanan davranış | Sınır |
@@ -47,9 +60,10 @@ Bu sonuçlar sınırsız ek gelir, yüksek ligler veya daha uzun döngüler içi
 | Karakter | 4 başlangıç görünümü, 4 yüz, 4 saç, 5 saç rengi, 3 sakal, 5 ten, 3 boy ve 4 gövde, 3 başlangıç tarzı, 6 serbest puan. Seviye başına 2 puan ve 5 can | Tarz başlangıç niteliği verir. Ayrı hamle dizileri yok |
 | Arena | 6 rakip, tekrarlanan ligler, 4 rakip planı, 4 temel hamle ve büyüyle 5. hamle. Odak, kritik, savuşturma ve karşılık çalışıyor | Lig yükseldikçe can ve saldırı artıyor. Rakipler kendi hamle ağırlıklarını koruyor. Hamle seçimden önce gösterilmiyor |
 | İtibar | Şöhret puanı başına 40 seyirci, başlangıç 80, tavan 8.000. Her tam 200 seyirci zaferde 1 ek altın | Tribün doluluğu resim maskesiyle değişir. Yatay 3D görünümde doluluğa bağlı ön sıra grupları darbede hareket eder |
-| Halk sevgisi | −8 ve altında ekipmana %8 zam, 8'de %5, 20'de %10 indirim. 15'ten itibaren +1 başlangıç odağı. Bazı selamlar değişiyor | Genel eşikler var. Tek tek esnafın olay hafızası yok |
+| İyilik ve kötülük | Tek çizgi, kayıtta `love`. Eşikler iki yönde 8, 15 ve 40. İyilik: %5, %10, %15 indirim, 15'te +1 başlangıç odağı, 40'ta her sabah 1 merhem. Kötülük: %8, %15, %25 zam, sırasıyla tanrısal, elmas ve platin üstü satılmaz. 15'te yeni dostlar ve yeni taverna müşterileri konuşmaz, meydan tenhalaşır, rakip dengesi eksik başlar, kapı parası %25 (40'ta %50) artar. 40'ta her sabah 15 altın haraç | Kötü yolun kendine özgü olayları, kaçakçısı ve görünüm değişimi yok. Tek tek esnafın olay hafızası yok |
 | Sosyal hayat | Livia, Bruno ve Titus ile günde birer sohbet. Üç kalpte sabah merhemi, ekipmanda %20 indirim veya +1 başlangıç odağı | Diyalog ilerleyişi doğrusal. Karizma sohbetleri değiştirmiyor |
-| Meydan | 12 ana olay, 4 devam olayı. Günlükte 3 ödüllü görev ve son 40 kayıt | Ana sıra sabit. Tek `follow` alanı yalnızca tam ertesi gün eşleşiyor |
+| Meydan | 22 ana olay, 10 devam olayı. Günlükte 3 ödüllü görev ve son 40 kayıt | Ana sıra sabit. Tek `follow` alanı yalnızca tam ertesi gün eşleşiyor |
+| Kişisel hafıza | Kayıtta `ties`, kişi başına −5 ile 5. Karar kimi etkilediyse ona ±1 işler. Dükkân sahipleri fiyatı değiştirir, Rufus ve Bruno −3'te tanrısal parçayı saklar, 3'te kötü ada aldırmaz. Seven rakip dengesi eksik başlar, kızgın olan %10 sert vurur. Kırgın kişiyle ara günde bir kez 10 altına düzelir | Halktan sevenlerin yalnız sözleri değişir, hediye veya yardım getirmezler |
 | Meslekler | Demircide zamanlama, hancıda sipariş, şifacıda ölçü. Üç vardiyada bir terfi, 4 rütbe. Okçuluk ayrı talim | Az hareket açıkken iki zamanlama oyunu merkezde sabitleniyor |
 | Şehir | Sabah, ikindi, gece. Enerji ve elle geceye geçme etkili. Hamamdaki soğuk havuz günde bir kez 20 altına en fazla 3 enerji verir ve saati geri almaz. Şöhrete göre gündüz 7–11, gece 3–5 yaya, ayrıca nöbetçiler, sohbet edenler ve olay kişisi | Rotalar belirli. Vatandaşların kalıcı kişisel hafızası yok |
 | Kayıt ve video | Doğrulamalı otomatik kayıt, bozuk verinin ayrı kopyası, JSON içe ve dışa aktarma, eski kayıt dönüşümü, süren dövüş ve vardiya. Kişisel klip özelliği 26 Aralık 2026'da kaldırıldı | Altı sahne Three.js ile çalışıyor. WebGL 2 kapalıysa sabit kare gösteriliyor. Dövüşte beş ses efekti var, şehirde ve dükkânlarda yok |
@@ -120,6 +134,7 @@ Kaynak kapsamı `README.md`, giriş ve yapılandırma, `src/` altındaki 12 Type
 ### Ses efektleri
 
 - [x] **27 Aralık 2026 · Dövüş sesleri.** Kılıç, kalkan, ete isabet, erkek ve kadın bağırması temas anında çalıyor. Bağırma yalnızca isabet eden ağır vuruşta. Aynı ses düzeyini ve M kısayolunu müzikle paylaşıyor. Az harekette ve 2D yedekte de çalışıyor. Çevrimdışı pakete 0,13 MB ekledi.
+- [ ] Arena girişindeki demir kapıya zincir ve demir gıcırtısı sesi ekle. Her çekişte bir ses, sonunda ağır bir oturma. Emre sonraya bıraktı.
 - [ ] ElevenLabs koşulları (18 Aralık 2026, Ek 4) sesleri oyunun içinde kullanmaya izin veriyor, tek başına dosya olarak dağıtmayı yasaklıyor. Oyun yayımlanmadan önce deponun görünürlüğüne ve `src/sound/*.mp3` dosyalarının yerine yeniden bak. Ticari kullanım ücretli plan istiyor.
 
 ### P0 · Geri dönüş ve kayıt koruması

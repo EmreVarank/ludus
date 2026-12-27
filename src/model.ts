@@ -1,9 +1,12 @@
+import type { Touch } from './people';
+import type { Ties } from './ties';
 import type { Kit } from './sound/blows';
 /** Hours of the day that have their own light. */
 export type Hour = 'day' | 'evening' | 'night';
 export type Move = [name: string, cost: number, hit: number, gain: number, damage: number, icon: number];
 export type Reward = Partial<Record<'love' | 'energy' | 'gold' | 'fame' | 'xp' | 'salve', number>>;
-export type StoryChoice = [label: string, reward: Reward, consequence: string];
+/** The last part names the people who will remember the choice. */
+export type StoryChoice = [label: string, reward: Reward, consequence: string, touch?: Touch];
 interface Shift {
   type: number;
   round: number;
@@ -39,6 +42,11 @@ interface Fight {
   boon?: 'focus' | 'gold';
   /** Armour points left. Full at the start of every fight. */
   plate?: number;
+  /** Sand was thrown, and the last stand was used. Both once a fight. */
+  sand?: boolean;
+  stood?: boolean;
+  /** Terms of the match, an index into `terms`. Missing means the plain one. */
+  term?: number;
   /** Helmets knocked off: player, rival. */
   bare?: boolean[];
 }
@@ -52,6 +60,9 @@ interface Result {
   r: { name: string };
   turn: number;
   msg: string;
+  /** Terms of the match and whether a dull show cost half the purse. */
+  term?: number;
+  dull?: boolean;
   /** What the stands want for the beaten rival, and what the player chose. */
   wish?: 'spare' | 'show';
   fate?: 'ask' | 'spare' | 'show';
@@ -103,13 +114,18 @@ export interface GameSave {
   storyCount?: number;
   follow?: { day: number; id: number } | null;
   cut?: boolean;
-  news?: { outcome: string; change: string; leveled: boolean };
+  news?: { outcome: string; change: string; leveled: boolean; felt?: string };
   /** Answers given to each tavern guest and the day of the last one. */
   tavern?: { picks: number[][]; days: number[] };
   /** How well each rival's habits are known, 0–2. */
   known?: number[];
   /** How each rival was treated after the last defeat: 0 never, 1 spared, 2 shown off. */
   fates?: number[];
+  /** What single people think of the player, and the day somebody was last made up with. */
+  ties?: Ties;
+  amends?: number;
+  /** Learned steps of the three paths. */
+  perks?: number[];
   /** The last cold plunge: its day and the energy it gave. */
   plunge?: { day: number; energy: number };
 }
@@ -137,6 +153,10 @@ export interface TurnEffect {
   /** Side that lost its balance: 0 player, 1 rival. */
   broke?: number;
   finisher?: boolean;
+  /** What the roaring stands just gave. */
+  cheer?: string;
+  /** The last stand kept the player up. */
+  stood?: boolean;
   /** Sides whose helmet flies off in this turn. */
   bared?: number[];
 }

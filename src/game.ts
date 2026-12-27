@@ -1,3 +1,4 @@
+import { seal } from './seal.ts';
 import { stopTrip, livingTown, startWalk, trip, warmTown } from './plaza';
 import {
   s,
@@ -26,25 +27,42 @@ import {
   save,
   begin,
   price,
+  onSale,
   record,
   resetSave,
   note,
   poise,
-  cheer,
-  cheerReady,
-  cheerFocus,
   judge,
+  mercy,
+  applause,
+  dawn,
+  refused,
+  keptFrom,
+  tie,
+  fee,
+  amend,
+  canAmend,
+  amendsCost,
+  grudge,
   plunge,
   plunged,
   canPlunge,
   plungeCost,
+  perkPoints,
+  study,
+  forget,
 } from './rules';
 import { fullCrowd, fullPoise, quirks } from './tactics';
+import { feared, shunned, toTrust } from './karma';
+import { people, type PersonKey } from './people';
+import { feeling, firm, known, meaning, smith } from './ties';
+import { tierOf } from './tiers';
+import { ink, stamp } from './stamp';
 import { entrance, skipEntrance } from './entrance';
 import { spriteArt, rack, item, hairNames, customize, draft, choose } from './identity';
 import { art, arenas } from './art';
 import { encounter, square, decide } from './stories';
-import { venues, pending, reputation, sheet, tabs, paperDoll, storefront, crowdArt, assign } from './growth';
+import { equipment, venues, pending, karma, ladder, reputation, sheet, tabs, paperDoll, storefront, crowdArt, assign } from './growth';
 import { offer, desk, guild, grade, displayDesk, pay, wages, playShift, jobAct } from './guild';
 import { presentScene } from './cinema';
 import { mealPrice } from './tavern/patrons';
@@ -60,6 +78,9 @@ import {
 } from './tavern/visit';
 import { startBattle, playTurn } from './battle';
 import { warmLive } from './arena/live';
+import { offers, purse, terms } from './terms';
+import { forgetCost, paths, reachable, steps } from './paths';
+import type { Move } from './model';
 import { bindMusic, musicRow, musicScene, startMusic, toggleMusic } from './music/player';
 import { playerOutfit, rivalOutfit } from './appearance';
 import { prepareBodies } from './arena/bodies.js';
@@ -86,6 +107,7 @@ function clearTravel() {
   active = '';
   stopTrip();
 }
+let uproar = '';
 function finishBattle() {
   locked = false;
   const f = s.fight;
@@ -96,13 +118,16 @@ function finishBattle() {
   world.querySelector('.report').textContent = f.words;
   tactics();
   const choices = options();
-  world.querySelectorAll<HTMLButtonElement>('.moves .move').forEach((button, i) => {
+  world.querySelectorAll<HTMLButtonElement>('.moves .move').forEach((button) => {
+    const i = Number(button.dataset.do.split(':')[1]);
     button.disabled = moveDisabled(i, choices[i][1]);
     // The icon of an item is a span too. The label is always last.
     button.lastElementChild.innerHTML = moveLabel(choices[i], i);
     button.classList.toggle('finisher', i === 1 && !!f.stagger);
   });
   world.classList.remove('busy');
+  if (uproar) stamp(world, 'Tribün coştu!', { sub: uproar, kind: 'crowd', seconds: 1.9, calm: s.calm });
+  uproar = '';
 }
 const pips = (n: number, full: number) =>
   Array.from({ length: full }, (_, i) => '<i class="' + (i < n ? 'lit' : '') + '"></i>').join('');
@@ -116,15 +141,22 @@ function tactics() {
   });
   world.querySelector('.note').textContent = note();
   world.querySelector('.crowd').innerHTML = 'Coşku ' + pips(f.crowd ?? 0, fullCrowd);
-  const ask = world.querySelector('.cheer');
-  if (ask.hasAttribute('hidden') === cheerReady()) ask.toggleAttribute('hidden', !cheerReady());
-  const gain = cheerFocus(),
-    lift = ask.querySelector('button');
-  lift.disabled = !gain;
-  lift.textContent = gain ? '+' + gain + ' odak' : 'Odağın dolu';
 }
-function moveLabel([n, c, hit, plus]: ReturnType<typeof options>[number], i: number) {
+function moveLabel([n, c, hit, plus]: Move, i: number) {
   const f = s.fight;
+  if (i > 4) {
+    const text =
+      i === 5
+        ? s.gear[5]
+          ? hit + ' hasar · darbe yarıya iner'
+          : 'Kalkan ister'
+        : i === 6
+          ? 'Her durumda ' + hit + ' hasar'
+          : f.sand
+            ? 'Kullanıldı'
+            : 'Darbesi %60 zayıflar';
+    return n + '<small>' + text + (c ? ' · −' + c + ' odak' : '') + '</small>';
+  }
   const effect =
     i === 4
       ? f.cast
@@ -142,7 +174,86 @@ function moveLabel([n, c, hit, plus]: ReturnType<typeof options>[number], i: num
 }
 function moveDisabled(i: number, cost: number) {
   const f = s.fight;
-  return f.focus < cost || (i === 4 && f.cast) || (i === 3 && (f.used || !s.salve || s.hp === maxHp()));
+  return f.focus < cost || (i === 4 && f.cast) || (i === 5 && !s.gear[5]) || (i === 7 && f.sand) || (i === 3 && (f.used || !s.salve || s.hp === maxHp()));
+}
+/** Three standards side by side. A path is climbed from the bottom up. */
+function ways() {
+  const known = s.perks ?? [];
+  return (
+    '<div class="ways">' +
+    paths
+      .map(
+        (p, k) =>
+          '<section style="--cloth:' +
+          p.color +
+          '"><h3>' +
+          icon(p.icon) +
+          p.name +
+          '</h3><p>' +
+          p.motto +
+          '</p><ol>' +
+          p.perks
+            .map((perk, t) => {
+              const id = k * steps + t,
+                has = known.includes(id),
+                open = reachable(known, id);
+              return (
+                '<li><button data-do="study:' +
+                id +
+                '" class="' +
+                (has ? 'has' : open ? 'open' : '') +
+                '"' +
+                (has || !open || !perkPoints() ? ' disabled' : '') +
+                '><b>' +
+                perk.name +
+                (perk.move ? '<i>Yeni hamle</i>' : '') +
+                '</b><small>' +
+                perk.text +
+                '</small></button></li>'
+              );
+            })
+            .join('') +
+          '</ol></section>',
+      )
+      .join('') +
+    '</div><footer>' +
+    btn('Gladyatör', 'hero', false, 'quiet') +
+    (known.length ? btn('Baştan başla · ' + coins(forgetCost), 'forget', s.gold < forgetCost, 'quiet') : '') +
+    '</footer>'
+  );
+}
+/** Three banners: the terms of the match and what each one pays. */
+let term = 0;
+function contracts(gold: number, fame: number) {
+  const list = offers(s.day, s.rank);
+  if (!list.includes(term)) term = 0;
+  return (
+    '<div class="contracts" role="radiogroup" aria-label="Maçın kuralı">' +
+    list
+      .map((i) => {
+        const t = terms[i],
+          paid = purse(i, gold, fame, fullCrowd);
+        return (
+          '<button role="radio" aria-checked="' +
+          (i === term) +
+          '" data-do="term:' +
+          i +
+          '" style="--cloth:' +
+          t.color +
+          '"><span><b>' +
+          t.name +
+          '</b><em>' +
+          t.rule +
+          '</em><span class="pay">' +
+          coins(paid.gold) +
+          icon(13) +
+          paid.fame +
+          '</span></span></button>'
+        );
+      })
+      .join('') +
+    '</div>'
+  );
 }
 let active = '',
   locked = true, // until the first screen is up
@@ -265,11 +376,22 @@ const badge = (i: number | 'moon', text: string | number, act: string, t: string
   icon(i) +
   text +
   '</button>';
+/** Names the metals a distrusted buyer cannot get and the way back. */
+const refusal = (t: number) =>
+  people[smith(t)].name +
+  ' ' +
+  tierOf(keptFrom(t)).name.toLocaleLowerCase('tr') +
+  (keptFrom(t) < 7 ? ' ve üstü parçaları' : ' parçaları') +
+  ' sana satmıyor. ' +
+  // A personal grudge is mended in person, a bad name in the city.
+  (tie(smith(t)) <= -firm
+    ? 'Sana küs. ' + mend(smith(t))
+    : toTrust(s.love) + ' iyilik puanı daha kazanırsan fikri değişir.');
 function town() {
   // Inside the tavern, only the signs over the room change.
   if (inTavern()) return refreshTavern();
   musicScene(isNight() ? 'night' : 'city');
-  world.className = 'town' + (isNight() ? ' night' : period() === 'İkindi' ? ' evening' : '') + (s.calm ? ' calm' : '');
+  world.className = 'town' + (isNight() ? ' night' : period() === 'İkindi' ? ' evening' : '') + (s.calm ? ' calm' : '') + (s.love >= 8 ? ' good' : s.love <= -8 ? ' evil' : '');
   world.innerHTML =
     '<div class="map"><canvas aria-hidden="true" id="life"></canvas>' +
     places
@@ -328,9 +450,9 @@ function town() {
   const spot = world.querySelector<HTMLElement>('.square');
   if (s.met === s.day) spot.remove?.();
   else if (spot) {
-    spot.innerHTML = '<span>!</span>';
-    spot.setAttribute?.('aria-label', 'Meydan · ' + encounter()[0]);
-    spot.title = encounter()[0];
+    spot.innerHTML = seal();
+    // What waits there stays a surprise until it is opened.
+    spot.setAttribute?.('aria-label', 'Meydanda bir olay var');
   }
   preview(world.querySelector('.portrait'), playerOutfit(s), 'icon');
   livingTown();
@@ -375,7 +497,7 @@ function openPanel(id: string, keep = false) {
     row(
       mug(i),
       p.name + ' ' + hearts(i),
-      s.bonds[i] === 3 ? p.bonus : p.job,
+      s.bonds[i] === 3 ? p.bonus : tie(friendKeys[i]) < 0 ? 'Sana kırgın.' : shunned(s.love) ? 'Seninle görünmekten çekiniyor.' : p.job,
       btn(s.bonds[i] === 3 ? 'Dostum' : 'Konuş', 'talk:' + i),
     );
   panel.className = ['jobs', 'desk', 'pay', 'armor', 'weapon', 'bag'].includes(id) ? 'wide ' + id : '';
@@ -396,6 +518,7 @@ function openPanel(id: string, keep = false) {
         '</p><h3>' +
         s.news.change +
         '</h3>' +
+        (s.news.felt ? '<p class="tie-change">' + s.news.felt + '</p>' : '') +
         (s.news.leveled ? '<p>Seviye atladın!</p>' : '') +
         reputation() +
         (s.follow ? '<small>Yarın meydana uğra. Biri seni bekliyor.</small>' : '') +
@@ -428,7 +551,9 @@ function openPanel(id: string, keep = false) {
       head = 'Arena';
       logo = 0;
       lead = league() + '. Lig &nbsp; ◆ &nbsp; ' + (r.i + 1) + '. karşılaşma';
+      panel.className = 'bill';
       html =
+        '<div class="bout">' +
         reputation() +
         '<div class="ladder">' +
         foes
@@ -446,6 +571,13 @@ function openPanel(id: string, keep = false) {
           )
           .join('') +
         '</div>' +
+        contracts(r.gold, (r.i + 1) * 10) +
+        '<footer>' +
+        (s.hp < maxHp() * 0.55 ? '<span>Canın düşük.</span>' + btn('Hamama git', 'bath', false, 'quiet') : '') +
+        // Without the energy for a match the way forward is a night's sleep.
+        (low(2) ? '<span>Enerjin azaldı.</span>' + btn('Günü bitir', 'sleep', false, 'primary') : btn('Dövüşe başla &nbsp; ' + energy(2), 'begin', false, 'primary')) +
+        '</footer>' +
+        '</div>' +
         '<div class="duelintro"><div class="reverse">' +
         fig(r.i + 3) +
         '</div><div><h2>' +
@@ -456,24 +588,15 @@ function openPanel(id: string, keep = false) {
         r.quote +
         '”</p><p>' +
         quirks[r.i] +
-        ['', ' Geçen sefer elini tuttun, dengesi eksik başlar.', ' Geçen sefer onu tribüne gösterdin, %10 sert vurur.'][
-          s.fates?.[r.i] ?? 0
+        ['', ' Sana minnet duyuyor, dengesi eksik başlar.', ' Sana öfkeli, %10 sert vurur.'][
+          grudge(r.i)
         ] +
+        (feared(s.love) && grudge(r.i) !== 1 ? ' Adından korkuyor, dengesi eksik başlar.' : '') +
         '</p><strong>' +
         r.hp +
         ' can · ' +
         r.atk +
-        ' saldırı</strong></div></div>' +
-        '<div class="loot">' +
-        coins(r.gold) +
-        icon(13) +
-        (r.i + 1) * 10 +
-        '<span>+' +
-        r.xp +
-        ' TP</span></div>' +
-        (s.hp < maxHp() * 0.55 ? '<footer>Canın düşük. ' + btn('Hamama git', 'bath') + '</footer>' : '') +
-        btn('Dövüşe başla &nbsp; ' + energy(2), 'begin', low(2), 'primary') +
-        restHint(2);
+        ' saldırı</strong></div></div>';
       break;
     case 'hero':
       head = s.name;
@@ -510,7 +633,9 @@ function openPanel(id: string, keep = false) {
           : discount() < 0
             ? 'Esnaf zammı %' + -discount()
             : 'Bruno ile dostluk %20 indirim sağlar.') +
+        (tie(smith(t)) ? ' · ' + people[smith(t)].name + ' sana ' + meaning(smith(t), tie(smith(t))).split(',')[0] : '') +
         '</small>' +
+        (refused(7, t) ? '<p class="refusal">' + refusal(t) + '</p>' : '') +
         stock(t) +
         (t ? '' : offer(0)) +
         btn('Çantayı aç', 'bag', false, 'quiet');
@@ -560,9 +685,9 @@ function openPanel(id: string, keep = false) {
           .join('') +
         '</div><p>Yeni tarzın seyircinin ilgisini çeker. Önündeki maçı kazanırsan 20 altın fazladan alırsın. Bonus birikmez.</p>' +
         btn(
-          selectedHair === s.hair ? 'Mevcut tarzın' : 'Saçını değiştir &nbsp; ' + coins(15),
+          selectedHair === s.hair ? 'Mevcut tarzın' : 'Saçını değiştir &nbsp; ' + coins(fee('milo', 15)),
           'hair',
-          s.gold < 15 || selectedHair === s.hair,
+          s.gold < fee('milo', 15) || selectedHair === s.hair,
           'primary',
         );
       break;
@@ -575,7 +700,15 @@ function openPanel(id: string, keep = false) {
         offer(3) +
         '<p>Her seviye sana 2 özellik puanı ve 5 can verir.</p>' +
         btn('Gladyatör · ' + s.points + ' puan', 'hero') +
+        btn('Dövüş yolları · ' + perkPoints() + ' adım', 'paths') +
         restHint(2);
+      break;
+    case 'paths':
+      head = 'Dövüş yolları';
+      logo = 0;
+      lead = perkPoints() ? perkPoints() + ' yeni adım atabilirsin' : 'Sıradaki adım ' + (s.level + 2 - (s.level % 2)) + '. seviyede';
+      panel.className = 'waysPanel';
+      html = ways();
       break;
     case 'bath':
       head = 'Hamam';
@@ -586,7 +719,7 @@ function openPanel(id: string, keep = false) {
           icon(1),
           'Kaplıca',
           'Canın tamamen yenilenir.',
-          btn(coins(12), 'heal', s.hp >= maxHp() || s.gold < 12),
+          btn(coins(fee('flora', 12)), 'heal', s.hp >= maxHp() || s.gold < fee('flora', 12)),
         ) +
         row(
           '<b class="bolt">ϟ</b>',
@@ -594,7 +727,7 @@ function openPanel(id: string, keep = false) {
           'Günde bir kez en fazla 3 enerji verir.',
           btn(plunged() ? 'Yarın yine gel' : coins(plungeCost), 'plunge', !canPlunge()),
         ) +
-        row(item(10), 'Merhem', 'Çantana eklenir. 45 can yeniler.', btn(coins(18), 'buySalve', s.gold < 18)) +
+        row(item(10), 'Merhem', 'Çantana eklenir. 45 can yeniler.', btn(coins(fee('flora', 18)), 'buySalve', s.gold < fee('flora', 18))) +
         row(icon(14), 'Geceyi geçir', 'Yeni güne tam can ve enerjiyle başla.', btn('Ücretsiz', 'sleep')) +
         offer(2);
       break;
@@ -642,6 +775,7 @@ function openPanel(id: string, keep = false) {
         (room
           ? ''
           : '<p>Her gün kişi başına bir sohbet edebilirsin. Üç kalpte kalıcı dostluk avantajı açılır.</p>') +
+        (tav ? '' : acquaintances()) +
         (!tav ? btn(inTavern() ? 'Salona dön' : 'Tavernaya git', 'tavern') : '') +
         restHint();
       break;
@@ -650,7 +784,9 @@ function openPanel(id: string, keep = false) {
         p = friends[i],
         n = s.bonds[i],
         today = s.chats[i] === s.day,
-        done = n === 3;
+        done = n === 3,
+        hurt = !done && tie(friendKeys[i]) < 0,
+        away = hurt || (!done && shunned(s.love));
       head = p.name;
       lead = p.job;
       logo = 10;
@@ -660,10 +796,18 @@ function openPanel(id: string, keep = false) {
         '<strong>' +
         hearts(i) +
         '</strong></div><p class="quote">“' +
-        (today || done ? p.story[n - 1][2] : p.story[n][0]) +
+        (away
+          ? hurt
+            ? 'Bana yaptığını unutmadım. Önce onu konuşalım.'
+            : 'Yaptıklarını herkes duydu. Şu sıralar seninle görünemem. Önce adını düzelt.'
+          : today || done
+            ? p.story[n - 1][2]
+            : p.story[n][0]) +
         '”</p>' +
         (done
           ? ''
+          : away
+          ? hurt ? mend(friendKeys[i]) : '<p>' + toTrust(s.love) + ' iyilik puanı daha kazanırsan seninle yeniden konuşur.</p>'
           : today
             ? '<p>Bugün konuştunuz. Yarın yine uğra.</p>'
             : btn(p.story[n][1] + ' &nbsp; ' + energy(1), 'chat:' + i, low(), 'primary')) +
@@ -683,7 +827,6 @@ function openPanel(id: string, keep = false) {
       lead = s.rank + ' galibiyet · ' + s.loss + ' mağlubiyet · ' + s.fame + ' şöhret';
       html =
         reputation() +
-        '<p class="legend">Her şöhret puanı 40 seyirci getirir. 8 sevgiyle %5 indirim, 15 ile +1 başlangıç odağı, 20 ile %10 indirim kazanırsın. −8 ve altında ekipmanlar %8 pahalıdır.</p>' +
         row(icon(13), league() + '. Lig · ' + r.i + '/6', 'Sıradaki rakip ' + r.name, btn('Arena', 'arena')) +
         '<h3>Görevler</h3>' +
         (
@@ -702,6 +845,8 @@ function openPanel(id: string, keep = false) {
             ),
           )
           .join('') +
+        '<h3>Halkın gözünde</h3>' +
+        ladder() +
         '<h3>Geçmiş</h3>' +
         s.log.map((l) => '<p class="entry">' + l + '</p>').join('');
       break;
@@ -798,6 +943,26 @@ function openPanel(id: string, keep = false) {
   if (id === 'rename') $('newname').select();
 }
 let person = 0;
+const friendKeys: PersonKey[] = ['livia', 'bruno', 'titus'];
+const mend = (key: PersonKey) =>
+  btn(s.amends === s.day ? 'Yarın dene' : 'Gönlünü al ' + coins(amendsCost), 'amend:' + key, !canAmend(key), 'quiet');
+/** Everyone the player has helped or wronged. */
+function acquaintances() {
+  const list = known(s.ties);
+  return (
+    '<h3>Seni unutmayanlar</h3>' +
+    (list.length
+      ? list
+          .map(([key, n]) =>
+            '<div class="row tie ' + (n > 0 ? 'warm' : 'cold') + '"><b class="mark">' + (n > 0 ? '+' : '−') + Math.abs(n) + '</b>' +
+            '<div class="info"><strong>' + people[key].name + '</strong> <em>' + feeling(n) + '</em><small>' +
+            people[key].job + ' · ' + meaning(key, n) + '</small></div>' +
+            (n < 0 && people[key].group !== 'rival' ? mend(key) : '') + '</div>',
+          )
+          .join('')
+      : '<p>Henüz kimseye iyiliğin ya da kötülüğün dokunmadı.</p>')
+  );
+}
 function hearts(i: number) {
   return (
     '<span class="hearts">' +
@@ -845,20 +1010,21 @@ function arena() {
     '"></div></section></div>' +
     '<div class="tip"><strong>' +
     audience().toLocaleString('tr-TR') +
-    ' seyirci</strong><span class="focus crowd"></span></div>' +
-    '<div class="cheer" hidden role="group" aria-label="Tribün coştu"><b>Tribün coştu!</b>' +
-    btn('+2 odak', 'cheer:0') +
-    btn('+%25 altın', 'cheer:1', false, 'quiet') +
+    ' seyirci</strong><span class="focus crowd"></span>' +
+    (f.term ? '<small class="term">' + terms[f.term].name + '</small>' : '') +
     '</div>' +
     '<canvas id="battlefx" aria-hidden="true"></canvas>' +
     '<footer class="actions"><div class="report" aria-live="polite">' +
     f.words +
-    '</div><div class="moves">' +
+    '</div><div class="moves' +
+    (options().filter(Boolean).length > 5 ? ' many' : '') +
+    '">' +
     options()
       .map((choice, idx) => {
+        if (!choice) return '';
         const [, c, , , , i] = choice;
         return btn(
-          (idx === 3 ? item(10) : idx === 0 ? item(s.gear[0]) : icon(i)) +
+          (idx === 3 ? item(10) : idx === 0 ? equipment(0, s.gear[0]) : icon(i)) +
             '<span>' +
             moveLabel(choice, idx) +
             '</span>',
@@ -874,49 +1040,72 @@ function arena() {
   tactics();
   startBattle();
 }
-function result() {
+const verdict = (i: number, name: string, effect: string, wished: boolean) =>
+  btn(
+    '<span>' + name + '<small>' + effect + (wished ? ' · +' + applause + ' şöhret' : '') + '</small></span>',
+    'fate:' + i,
+    false,
+    i ? 'scorn' : 'respect',
+  );
+function result(judged = false) {
   musicScene(isNight() ? 'night' : 'city');
-  const { win, xp, gold, fame, levels, boss, r, turn, msg, fate, wish } = s.result;
-  world.className = 'fight end ' + fightHour();
+  const { win, xp, gold, fame, levels, boss, r, turn, msg, fate, wish, term: deal, dull } = s.result;
+  world.className = 'fight end ' + fightHour() + (s.calm ? ' calm' : '');
+  const prize = (pic: number, count: number, name: string) =>
+    count ? '<li>' + icon(pic) + '<b>+' + count + '</b><small>' + name + '</small></li>' : '';
   world.innerHTML =
-    '<section class="outcome">' +
+    // The word is struck once. Judging the beaten one leaves it where it is.
+    '<section class="outcome ' +
+    (boss ? 'crowned' : win ? 'won' : 'lost') +
+    (judged ? ' settled' : '') +
+    '">' +
+    ink +
+    '<div class="rod">' +
     icon(win ? 13 : 8) +
-    '<h1>' +
+    '</div><h1><span>' +
     (boss ? 'Lig şampiyonu!' : win ? 'Zafer!' : 'Yenilgi') +
-    '</h1><p>' +
+    '</span></h1><p class="against"><strong>' +
     r.name +
-    ' · ' +
+    '</strong><span>' +
     turn +
-    ' tur</p><p>' +
-    msg +
-    '</p><div class="loot">' +
-    coins(gold) +
-    icon(13) +
-    fame +
-    '<span>+' +
-    xp +
-    ' TP</span></div><p>' +
-    (boss
-      ? 'Altın tacı kazandın. ' + league() + '. lig seni bekliyor! '
-      : win
-        ? 'Sıradaki rakip ' + rival().name + '. '
-        : 'Hamamda dinlenip yeniden dene. ') +
-    (levels ? 'Seviye ' + s.level + ' oldun. +' + levels * 2 + ' puan!' : '') +
-    '</p>' +
+    ' tur' +
+    (deal ? ' · ' + terms[deal].name : '') +
+    '</span></p>' +
+    // Once the rival is judged the last blows are old news.
+    (judged ? '' : '<p class="last-turn">' + msg + (dull ? ' Tribün sıkıldı, kesenin yarısı gitti.' : '') + '</p>') +
+    '<ul class="prizes">' +
+    prize(12, gold, 'Altın') +
+    prize(13, fame, 'Şöhret') +
+    prize(0, xp, 'Tecrübe') +
+    '</ul>' +
+    (levels ? '<p class="level">Seviye ' + s.level + ' oldun. +' + levels * 2 + ' puan!</p>' : '') +
     (fate
       ? '<p class="verdict">' +
         (fate === 'ask'
           ? r.name +
             ' parmağını kaldırdı, teslim oluyor. ' +
-            (wish === 'spare' ? 'Tribün mendil sallıyor, onu ayakta görmek istiyor.' : 'Tribün gösteri istiyor.')
+            (wish === 'spare' ? 'Tribün ona saygı göstermeni istiyor.' : 'Tribün onu aşağılamanı istiyor.')
           : fate === 'spare'
             ? r.name + ' uzattığın eli tuttu. Bunu unutmayacak.'
             : r.name + ' tribünün kahkahaları arasında çıktı. Bunu unutmayacak.') +
-        '</p>'
+        (fate === 'ask' ? '' : ' <span class="tie-change">' + r.name + (fate === 'spare' ? ' +1' : ' −1') + '</span>') +
+        '</p>' +
+        karma()
       : '') +
+    (fate === 'ask'
+      ? ''
+      : '<p class="next">' +
+        (boss
+          ? 'Altın tacı kazandın. ' + league() + '. lig seni bekliyor!'
+          : win
+            ? 'Sıradaki rakip ' + rival().name + '.'
+            : 'Hamamda dinlenip yeniden dene.') +
+        '</p>') +
     '<footer>' +
     (fate === 'ask'
-      ? btn('Elini uzat', 'fate:0') + btn('Tribüne göster · +10 altın', 'fate:1', false, 'quiet') + '</footer></section>'
+      ? verdict(0, 'Saygı göster', '+' + mercy + ' iyilik', wish === 'spare') +
+        verdict(1, 'Aşağıla', '+' + mercy + ' kötülük · +10 altın', wish === 'show') +
+        '</footer></section>'
       : btn('Şehre dön', 'finish:0') +
         btn(win ? 'Gladyatör' : 'Hamam', 'finish:' + (win ? 1 : 2), false, 'quiet') +
         '</footer></section>');
@@ -925,6 +1114,7 @@ function move(i: number) {
   const fx = resolveTurn(i);
   if (!fx) return;
   locked = true;
+  uproar = fx.cheer ?? '';
   playTurn(i, fx.plan, fx);
 }
 function render() {
@@ -942,11 +1132,10 @@ function act(input: string) {
 
   if (s.fight) {
     if (a === 'move') move(i);
-    if (a === 'cheer' && cheer(i)) finishBattle();
     return;
   }
   if (s.result) {
-    if (a === 'fate' && judge(i)) result();
+    if (a === 'fate' && judge(i)) result(true);
     if (a !== 'finish' || s.result.fate === 'ask') return;
     s.result = null;
     save();
@@ -986,9 +1175,25 @@ function act(input: string) {
       break;
     case 'city':
       return close();
+    case 'study':
+      if (!study(i)) return;
+      msg = paths[Math.floor(i / steps)].perks[i % steps].name + ' öğrenildi';
+      to = 'paths';
+      break;
+    case 'forget':
+      if (!forget()) return;
+      msg = 'Titus seni baştan çalıştırdı';
+      to = 'paths';
+      break;
+    case 'term':
+      term = i;
+      openPanel('arena', true);
+      panel.querySelector<HTMLElement>('[data-do="term:' + i + '"]')?.focus();
+      return;
     case 'begin':
       dismissPanel();
-      begin();
+      begin(term);
+      term = 0;
       save();
       render();
       if (s.fight && !s.calm && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
@@ -1002,13 +1207,12 @@ function act(input: string) {
       s.late = false;
       s.hp = maxHp();
       s.energy = maxEnergy();
-      if (s.bonds[0] === 3) s.salve++;
       to = '';
-      msg = s.day + '. gün başladı' + (s.bonds[0] === 3 ? ' · Livia’dan +1 merhem' : '');
+      msg = [s.day + '. gün başladı', ...dawn()].join(' · ');
       break;
     case 'heal':
       s.hp = maxHp();
-      s.gold -= 12;
+      s.gold -= fee('flora', 12);
       msg = 'Canın yenilendi.';
       break;
     case 'plunge': {
@@ -1019,7 +1223,7 @@ function act(input: string) {
     }
     case 'buySalve':
       s.salve++;
-      s.gold -= 18;
+      s.gold -= fee('flora', 18);
       msg = 'Çantanda ' + s.salve + ' merhem var.';
       break;
     case 'use':
@@ -1034,7 +1238,7 @@ function act(input: string) {
       msg = 'Sonraki dövüşte +3 saldırı';
       break;
     case 'equip': {
-      if (!s.owned[i].includes(j) && s.gold < price(i, j)) return;
+      if (!s.owned[i].includes(j) && (s.gold < price(i, j) || !onSale(j, i))) return;
       if (!s.owned[i].includes(j)) {
         s.gold -= price(i, j);
         s.owned[i].push(j);
@@ -1052,7 +1256,7 @@ function act(input: string) {
       selectedHair = i;
       break;
     case 'hair':
-      s.gold -= 15;
+      s.gold -= fee('milo', 15);
       s.hair = selectedHair;
       s.style = true;
       s.cut = true;
@@ -1063,11 +1267,15 @@ function act(input: string) {
       person = i;
       return openPanel(a);
     case 'chat':
-      if (s.chats[i] === s.day || s.bonds[i] === 3 || !s.energy) return;
+      if (s.chats[i] === s.day || s.bonds[i] === 3 || !s.energy || shunned(s.love) || tie(friendKeys[i]) < 0) return;
       s.energy--;
       s.chats[i] = s.day;
       s.bonds[i]++;
       record(friends[i].name + (s.bonds[i] === 3 ? ' artık dostun!' : ' ile sohbet ettin.'));
+      break;
+    case 'amend':
+      if (!amend(v as PersonKey)) return;
+      msg = people[v as PersonKey].name + ' ile aranı düzelttin.';
       break;
     case 'claim':
       if (s.favor[i]) return;
@@ -1140,7 +1348,11 @@ document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape' && draft.old) act('discard');
     return;
   }
-  if (s.fight && /^[1-5]$/.test(e.key) && !e.repeat) act('move:' + (Number(e.key) - 1));
+  // The keys follow the buttons from left to right.
+  if (s.fight && /^[1-8]$/.test(e.key) && !e.repeat) {
+    const button = world.querySelectorAll<HTMLElement>('.moves .move')[Number(e.key) - 1];
+    if (button) act(button.dataset.do);
+  }
   if (e.key === 'Escape' && !panel.open && trip === null && !s.fight && !s.result) {
     e.preventDefault();
     openPanel('settings');

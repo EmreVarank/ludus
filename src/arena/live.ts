@@ -6,8 +6,10 @@ import { mount } from './scene.js';
 import { drills } from './motion';
 import { exchange, type Beat, type Shot } from './exchange';
 import { tremor } from './impact.js';
-import { closeness, landing, pace, roar } from './finale';
+import { closeness, feat, gloom, landing, pace, roar } from './finale';
+import { stamp } from '../stamp';
 import { applyBeat } from './bars';
+import { air, moods } from './mood';
 import { resumeCanvasTurn } from './fallback';
 import { soundBlow, soundLead } from '../music/player';
 
@@ -33,17 +35,18 @@ function loseArena() {
 function updateBars(state: Scene, b: Beat) {
   applyBeat(state, b.target, b.amount, b.type === 'heal');
 }
-function accent(state: Scene, b: Beat, dt: number, top: number) {
+function accent(state: Scene, b: Beat, dt: number, top: number, plain = false) {
   const { c, w, h, floor } = state;
   const x = w / 2 + (b.target ? 1 : -1) * Math.min(0.26 * w, 0.29 * h);
   const m = Math.min(w / 4.25, h / 3.95);
   const y = floor - 1.13 * m,
-    magic = b.type === 'magic',
+    dust = b.type === 'sand',
+    magic = b.type === 'magic' || dust,
     heal = b.type === 'heal';
-  const color = magic ? '#86eaff' : heal ? '#7ff2ae' : b.type === 'block' ? '#b4e8ff' : '#ffc068';
+  const color = dust ? '#d9a860' : magic ? '#86eaff' : heal ? '#7ff2ae' : b.type === 'block' ? '#b4e8ff' : '#ffc068';
   c.save();
   if (magic || heal) {
-    c.globalCompositeOperation = 'lighter';
+    if (!dust) c.globalCompositeOperation = 'lighter';
     if (magic && dt < 0 && dt > -0.42) {
       for (let i = 0; i < 12; i++) {
         const f = Math.max(0, 1 + (dt - i * 0.009) / 0.42);
@@ -64,17 +67,18 @@ function accent(state: Scene, b: Beat, dt: number, top: number) {
   }
   function ball(px: number, py: number, r: number) {
     const g = c.createRadialGradient(px, py, 0, px, py, r);
-    g.addColorStop(0, '#faffff');
+    g.addColorStop(0, dust ? '#f6e2b4' : '#faffff');
     g.addColorStop(0.27, color);
     g.addColorStop(1, color + '00');
     c.fillStyle = g;
     c.fillRect(px - r, py - r, 2 * r, 2 * r);
   }
-  if (dt >= 0 && dt < 0.55) {
+  // The seal of the last blow hangs where the number would.
+  if (!plain && dt >= 0 && dt < 0.55) {
     c.globalAlpha = Math.min(1, (0.55 - dt) / 0.18);
-    const amount = (b.critical ? 'Kritik  ' : '') + (b.amount ? (heal ? '+' : '−') + b.amount : 'Blok');
+    const amount = (b.critical ? 'Kritik  ' : '') + (b.amount ? (heal ? '+' : '−') + b.amount : dust ? 'Kum!' : 'Blok');
     const ty = Math.max(top + 25, floor - m * (1.95 + dt * 0.82));
-    c.font = 'bold ' + Math.max(21, m * (b.critical ? 0.27 : 0.21)) + 'px Georgia';
+    c.font = 'bold ' + Math.max(21, m * (b.critical ? 0.27 : 0.21)) + 'px Cinzel, Georgia';
     c.textAlign = 'center';
     c.lineWidth = 5;
     c.lineJoin = 'round';
@@ -139,6 +143,13 @@ export function startLive(state: Scene, finish: () => void, resume: () => void) 
     el.parentElement?.querySelector('.terraces')?.remove();
     return false;
   }
+  // A shade between the stands and the fighters. Only the last blow darkens the arena.
+  const shade = document.createElement('div');
+  shade.className = 'gloom';
+  const mood = air(state.enemy - 3, calm);
+  screen.before(mood, shade);
+  let great: { at: number; name: string; last: boolean; shown?: boolean } | undefined,
+    dark = 0;
   let seq: ReturnType<typeof exchange> | undefined;
   let turn: { index: number; plan: string; fx: TurnEffect; won: boolean } | undefined;
   let elapsed = 0,
@@ -207,7 +218,13 @@ export function startLive(state: Scene, finish: () => void, resume: () => void) 
     turn = { index, plan, fx, won: !!s.result?.win };
     seq = exchange(index, plan, fx, turn.won);
     loser = s.result ? (s.result.win ? 1 : 0) : -1;
-    if (loser >= 0) seq.duration = Math.max(seq.duration, seq.beats.at(-1)!.at + 1.48 + landing);
+    great = undefined;
+    for (const b of seq.beats) {
+      const end = turn.won && b === seq.beats.at(-1),
+        name = feat(b, index, plan, fx.finisher, end);
+      if (name) great = { at: b.at, name, last: end };
+    }
+    if (loser >= 0) seq.duration = Math.max(seq.duration, seq.beats.at(-1)!.at + 2.2 + landing);
     prev = performance.now();
   }
   function draw(now: number) {
@@ -229,6 +246,7 @@ export function startLive(state: Scene, finish: () => void, resume: () => void) 
       crown,
       occupancy: crowd,
       hour,
+      tone: moods[state.enemy - 3].rim,
       exposed: shot?.exposed,
       flip: shot?.flip,
       action: shot?.action,
@@ -247,9 +265,20 @@ export function startLive(state: Scene, finish: () => void, resume: () => void) 
       for (const beat of seq.beats) {
         const dt = elapsed - beat.at;
         if (dt < -0.42 || dt > 0.55) continue;
-        accent(state, beat, dt, top);
+        accent(state, beat, dt, top, great?.last && beat.at === great.at);
         marked = true;
       }
+    // Only the opacity changes, so the browser never paints these layers again.
+    const wanted = great?.last ? gloom(elapsed - great.at) : 0;
+    if (wanted !== dark) {
+      dark = wanted;
+      shade.style.opacity = String(dark);
+    }
+    if (great && !great.shown && elapsed >= great.at) {
+      great.shown = true;
+      // It fades on its own clock, so the end of the turn cannot cut it short.
+      stamp(arena, great.name, great.last ? { kind: 'last', seconds: 2.5 } : { seconds: 1.15 });
+    }
     rattle(shot, time);
   }
   function loop(now: number) {
@@ -283,7 +312,7 @@ export function startLive(state: Scene, finish: () => void, resume: () => void) 
           finish();
           return;
         }
-        seq = turn = undefined;
+        seq = turn = great = undefined;
         redress();
         elapsed = cursor = heard = lastDraw = 0;
         rattle();
@@ -302,6 +331,8 @@ export function startLive(state: Scene, finish: () => void, resume: () => void) 
     ob.disconnect();
     rattle();
     arena.style.removeProperty('--arena-height');
+    shade.remove();
+    mood.remove();
     if (!el.isConnected) return;
     if (turn && seq) {
       state.turn = resumeCanvasTurn(

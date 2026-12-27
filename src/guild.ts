@@ -1,4 +1,4 @@
-import { s, save, gain, record, learn } from './rules';
+import { fee, s, save, gain, record, learn } from './rules';
 import { icon, coins, btn, active, $, panel, energy, openPanel } from './game';
 import { rand, item } from './identity';
 
@@ -41,9 +41,9 @@ function offer(i: number) {
   );
 }
 function makeShift(type: number) {
-  if (s.shift || s.energy < 2 || (type === 3 && s.gold < 12)) return;
+  if (s.shift || s.energy < 2 || (type === 3 && s.gold < fee('titus', 12))) return;
   s.energy -= 2;
-  if (type === 3) s.gold -= 12;
+  if (type === 3) s.gold -= fee('titus', 12);
   s.shift = {
     type,
     round: 0,
@@ -172,18 +172,18 @@ function displayDesk() {
     desc +
     '</p><div class="loot">' +
     (practice
-      ? coins(12) + ' harca · 15–45 TP kazan'
+      ? coins(fee('titus', 12)) + ' harca · 15–45 TP kazan'
       : coins(shiftGold(t)) + '–' + (shiftGold(t) + 15) + ' altın · 10 TP' + (t === 2 ? ' · 1 merhem' : '')) +
     '</div>' +
     btn(
       action + ' &nbsp; ' + energy(2),
       'startShift:' + t,
-      s.energy < 2 || (practice && s.gold < 12),
+      s.energy < 2 || (practice && s.gold < fee('titus', 12)),
       'primary',
     ) +
     '<footer>' +
     btn('Meslekler', 'jobs', false, 'quiet') +
-    (s.energy < 2 ? btn('Günü bitir', 'sleep') : practice && s.gold < 12 ? '12 altın gerekli.' : '') +
+    (s.energy < 2 ? btn('Günü bitir', 'sleep') : practice && s.gold < fee('titus', 12) ? fee('titus', 12) + ' altın gerekli.' : '') +
     '</footer>'
   );
 }

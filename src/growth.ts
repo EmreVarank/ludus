@@ -1,12 +1,14 @@
 import { cinemaMarkup } from './cinema';
+import type { PersonKey } from './people';
+import { firm } from './ties';
+import { place, shunned, side, steps } from './karma';
 import {
   s,
+  tie,
   audience,
   gatePay,
-  signed,
   publicMood,
   goodwill,
-  support,
   gear,
   categories,
   levelNeed,
@@ -18,6 +20,7 @@ import {
   maxEnergy,
   save,
   seats,
+  perkPoints,
   isNight,
 } from './rules';
 import { icon, fig, meter, btn, active, town, openPanel, armorTab } from './game';
@@ -46,14 +49,53 @@ function reputation() {
     ' seyirci · Zaferde +' +
     gatePay() +
     ' altın</small></div></section><section>' +
-    icon(10) +
-    '<div><b>Halk sevgisi ' +
-    signed(s.love) +
-    '</b><small>' +
+    karma() +
+    '</section></div>'
+  );
+}
+const bargain = (deal: number) => (deal > 0 ? 'Esnaftan %' + deal + ' indirim' : deal < 0 ? 'Esnaftan %' + -deal + ' zam' : '');
+/** The bar between evil and good. */
+export function karma() {
+  const way = side(s.love);
+  return (
+    '<div class="karma' +
+    (way ? (way > 0 ? ' good' : ' evil') : '') +
+    '"><b>' +
     publicMood() +
-    (goodwill() ? ' · ' + (goodwill() > 0 ? '%' + goodwill() + ' indirim' : '%8 zam') : '') +
-    (support() ? ' · +1 odak' : '') +
-    '</small></div></section></div>'
+    '</b><small>' +
+    (s.love ? (s.love > 0 ? 'İyilik ' : 'Kötülük ') + Math.abs(s.love) : 'Ne iyi ne kötü') +
+    (goodwill() ? ' · ' + (goodwill() > 0 ? '%' + goodwill() + ' indirim' : '%' + -goodwill() + ' zam') : '') +
+    '</small><i class="scale" aria-hidden="true"><i style="left:' +
+    place(s.love).toFixed(1) +
+    '%"></i></i></div>'
+  );
+}
+/** Every step of the line and what it brings, with the player's own place marked. */
+export function ladder() {
+  const now = side(s.love);
+  return (
+    '<ol class="karma-steps">' +
+    steps
+      .toReversed()
+      .map((one) => {
+        const inherited = one.side < 0 ? steps.filter((o) => o.side > one.side && o.side < 0) : steps.filter((o) => o.side < one.side && o.side > 0);
+        // A harsher refusal or a larger purse replaces the milder one.
+        const kept = inherited.flatMap((o) => o.perks).filter((p) => !/satılmaz|kapı parası/.test(p));
+        return (
+          '<li class="' +
+          (one.side > 0 ? 'good' : one.side < 0 ? 'evil' : '') +
+          (one.side === now ? ' here' : '') +
+          '"><b>' +
+          one.name +
+          '</b><em>' +
+          (one.side ? one.from + ' ' + (one.side > 0 ? 'iyilik' : 'kötülük') : 'Başlangıç') +
+          '</em><small>' +
+          ([bargain(one.deal), ...one.perks, ...kept].filter(Boolean).join(' · ') || 'Herkes seni tartıyor.') +
+          '</small></li>'
+        );
+      })
+      .join('') +
+    '</ol>'
   );
 }
 function paperDoll() {
@@ -144,6 +186,7 @@ function sheet() {
     reputation() +
     '<footer>' +
     btn('Çanta', 'bag') +
+    btn('Dövüş yolları' + (perkPoints() ? ' · ' + perkPoints() : ''), 'paths') +
     btn('Talim Alanı', 'train') +
     '</footer>'
   );
@@ -167,6 +210,11 @@ function assign(a: string, i: number) {
   openPanel('hero', true);
 }
 function equipment(t: number, i: number) {
+  if (i > (t < 2 ? 4 : 2)) {
+    const x = t * 240,
+      y = (i - 3) * 240;
+    return '<span class="item">' + spriteArt([x, y, x + 240, y + 240], art.finery, 1440, 1200) + '</span>';
+  }
   if (t < 2) return item(i + 5 * t);
   if (!i) return '';
   let x = (t - 2) * 443.5,
@@ -216,9 +264,14 @@ const venues: Record<string, [number, string, string]> = {
 };
 function storefront(id: string, revisit: boolean) {
   const [, n, line] = venues[id];
+  const own = tie(n.toLowerCase() as PersonKey);
   let quote = line;
-  if (s.love <= -8) quote = 'Meydan senin yaptıklarını konuşuyor. Sana güvenmem için zaman lazım.';
-  else if (s.love >= 20) quote = s.name + '! Mahallenin kapısı sana her zaman açık.';
+  if (own <= -firm) quote = 'Yüzün var da mı geldin? Bana yaptığını unutmadım.';
+  else if (own < 0) quote = 'Sana kırgınım. Yine de tezgâhım açık.';
+  else if (own >= firm) quote = s.name + ', dostum! Ne konuşurlarsa konuşsunlar, ben seni bilirim.';
+  else if (shunned(s.love)) quote = 'Ne alacaksan al, çabuk ol. Seninle görünmek istemiyorum.';
+  else if (side(s.love) < 0) quote = 'Meydan senin yaptıklarını konuşuyor. Sana güvenmem için zaman lazım.';
+  else if (side(s.love) >= 2) quote = s.name + '! Mahallenin kapısı sana her zaman açık.';
   else if (s.fame >= 80) quote = 'Dışarıdaki kalabalığı duydun mu? Hepsi seni görmek için geldi!';
   else if (id === 'tavern' && isNight()) quote = 'Gecenin son sofrasını kurduk. Sana da yer var.';
   return (

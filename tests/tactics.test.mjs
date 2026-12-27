@@ -86,25 +86,21 @@ test('Coşku çeşitlilikle artar, tekrarla düşer ve ödülü dövüşte bir k
   assert.equal(excitement(5, 1, 0, true), 5);
   assert.equal(excitement(0, 0, 0, false), 0);
   assert.equal(excitement(3, 3, 0, false), 3);
-  const s = duel(3, {}, { focus: 1 });
-  assert.equal(R.cheer(0), false);
-  s.fight.crowd = 5;
-  assert.equal(R.cheer(0), true);
-  assert.equal(s.fight.focus, 3);
-  s.fight.crowd = 5;
-  assert.equal(R.cheer(1), false);
+  const s = duel(3, {}, { focus: 1, crowd: 4, last: 0 });
+  const fx = play(2, 'h');
+  assert.equal(fx.cheer, '+2 odak');
+  assert.equal(s.fight.focus, 5);
+  assert.match(s.fight.words, /Tribün coştu! \+2 odak/);
   assert.equal(reload().fight.boon, 'focus');
+  R.s.fight.crowd = 5;
+  assert.equal(play(0, 'l').cheer, undefined);
 });
 
-test('Odak ödülü boşa gitmez, gerçek kazancı yazar', () => {
-  const s = duel(3, {}, { crowd: 5, focus: 5 });
-  assert.equal(R.cheer(0), false);
-  assert.equal(s.fight.boon, undefined);
-  s.fight.focus = 4;
-  assert.equal(R.cheerFocus(), 1);
-  assert.equal(R.cheer(0), true);
+test('Odağı dolu oyuncuya tribün altın sözü verir, ödül boşa gitmez', () => {
+  const s = duel(3, {}, { crowd: 4, focus: 5, last: 0 });
+  assert.equal(play(2, 'h').cheer, 'Kazanırsan +%25 altın');
+  assert.equal(s.fight.boon, 'gold');
   assert.equal(s.fight.focus, 5);
-  assert.match(s.fight.words, /\+1 odak/);
 });
 
 test('Oynanan her tur geçerli bir kayıt bırakır', () => {
@@ -133,19 +129,21 @@ test('Tribünün altın ödülü yalnız galibiyette ve tam %25 eklenir', () => 
 
 test('Yenilen rakibin kaderi bir kez seçilir, sevgiyi ve sonraki karşılaşmayı değiştirir', () => {
   for (const [choice, wish, love, gold] of [
-    [0, 'spare', 2, 0],
-    [0, 'show', -1, 0],
-    [1, 'show', 2, 10],
-    [1, 'spare', -3, 10],
+    [0, 'spare', 5, 0],
+    [0, 'show', 5, 0],
+    [1, 'show', -5, 10],
+    [1, 'spare', -5, 10],
   ]) {
     const s = duel(3, {}, { hp: 1, crowd: wish === 'spare' ? 4 : 0 });
     play(0, 'l');
     assert.equal(s.result.fate, 'ask');
     assert.equal(s.result.wish, wish);
-    const before = [s.love, s.gold];
+    const before = [s.love, s.gold],
+      { fame } = s;
     assert.equal(R.judge(choice), true);
     assert.equal(R.judge(choice), false);
     assert.deepEqual([s.love - before[0], s.gold - before[1]], [love, gold]);
+    assert.equal(s.fame - fame, (choice ? 'show' : 'spare') === wish ? 5 : 0, 'tribünün istediği şöhret getirir');
     assert.deepEqual(reload().fates, s.fates);
     // The same rival comes back in the next league.
     const { fates } = s;

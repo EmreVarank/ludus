@@ -1,11 +1,11 @@
 import './tavern.css';
-import { s, isNight, maxEnergy, period, save } from '../rules';
+import { tie, s, isNight, maxEnergy, period, save } from '../rules';
 import { active, badge, btn, openPanel, panel, town, world } from '../game';
 import { playerOutfit } from '../appearance';
 import { loaded } from '../arena/bodies.js';
 import { musicScene } from '../music/player';
 import { counter, door, route, seats, spotBy, type Point } from './layout';
-import { answer, idle, mealPrice, patrons, scene, guestsOfDay, type Guest } from './patrons';
+import { answer, idle, mealPrice, taxDay, patrons, scene, guestsOfDay, type Guest } from './patrons';
 import { openRoom, type Room } from './room.js';
 import { breath } from './shared';
 
@@ -189,6 +189,7 @@ export function guestPanel() {
     now = reply ? null : scene(person);
   const html = reply
     ? '<p class="quote">' + reply.outcome + '</p><h3>' + reply.change + '</h3>' +
+      (reply.felt ? '<p class="tie-change">' + reply.felt + '</p>' : '') +
       (reply.leveled ? '<p>Seviye atladın!</p>' : '') +
       '<footer>' + btn('Salona dön', 'city') + '</footer>'
     : now
@@ -214,8 +215,10 @@ export function answerGuest(i: number) {
 }
 export function liviaLine() {
   const price = mealPrice();
-  if (price > 10) return 'Tullus’a ne söylediğini biliyorum. Sofra sana 14 altın.';
-  if (price < 10) return 'Tullus’a karşı arkamda durdun. Sofra sana 8 altın.';
+  if (taxDay() < 0) return 'Tullus’a ne söylediğini biliyorum. Sofra sana ' + price + ' altın.';
+  if (tie('livia') < 0) return 'Yüzüme bakma öyle, kırgınım. Sofra sana ' + price + ' altın.';
+  if (taxDay() > 0) return 'Tullus’a karşı arkamda durdun. Sofra sana ' + price + ' altın.';
+  if (tie('livia') > 0) return 'Sen bizdensin. Sofra sana ' + price + ' altın.';
   if (s.love <= -8) return 'Salonda herkes senden söz ediyor. İyi şeyler değil.';
   if (s.fame >= 80) return s.name + '! Seni görmek için gelenler masaları doldurdu.';
   return isNight() ? 'Gecenin en kalabalık saati. Bir tabak ayırayım mı?' : 'Hoş geldin. Ocak yeni yandı, otur biraz.';

@@ -1,4 +1,4 @@
-import { s, record, save, gear, price, effects } from './rules';
+import { s, record, save, gear, price, effects, onSale, leagueOf, league } from './rules';
 import { tierOf } from './tiers';
 import { plating, traits } from './tactics';
 import {
@@ -323,9 +323,9 @@ function rack(t: number, bag = false) {
           (plating[t][i] ? '<small class="trait">+' + plating[t][i] + ' zırh</small>' : '') +
           (!t && traits[i] ? '<small class="trait">' + traits[i] + '</small>' : '') +
           btn(
-            current ? 'Kuşanıldı' : own ? 'Kuşan' : coins(cost) + ' Satın al',
+            current ? 'Kuşanıldı' : own ? 'Kuşan' : onSale(i, t) ? coins(cost) + ' Satın al' : league() < leagueOf(i) ? leagueOf(i) + '. ligde açılır' : 'Sana satmıyor',
             'equip:' + t + ':' + i,
-            current || (!own && s.gold < cost),
+            current || (!own && (s.gold < cost || !onSale(i, t))),
             current ? 'quiet' : '',
           ) +
           '</section>'

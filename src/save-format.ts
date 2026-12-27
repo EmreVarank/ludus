@@ -1,3 +1,7 @@
+import { people } from './people.ts';
+import { limit } from './ties.ts';
+import { terms } from './terms.ts';
+import { sound } from './paths.ts';
 import { featureOptions, normalizeFeatures } from './appearance.ts';
 import type { Features, GameSave } from './model';
 
@@ -114,8 +118,10 @@ function validateProgress(g: GameSave) {
     if (f.stagger !== undefined) check(typeof f.stagger === 'boolean', 'fight.stagger');
     if (f.crowd !== undefined) integer(f.crowd, 'fight.crowd', 0, 5);
     if (f.plate !== undefined) integer(f.plate, 'fight.plate');
-    if (f.last !== undefined) integer(f.last, 'fight.last', 0, 4);
+    if (f.last !== undefined) integer(f.last, 'fight.last', 0, 7);
+    for (const flag of [f.sand, f.stood]) check(flag === undefined || typeof flag === 'boolean', 'fight.flag');
     if (f.tired !== undefined) integer(f.tired, 'fight.tired', 0, 3);
+    if (f.term !== undefined) integer(f.term, 'fight.term', 0, terms.length - 1);
     if (f.cracks !== undefined) integer(f.cracks, 'fight.cracks', 0, 2);
     check(f.boon === undefined || f.boon === 'focus' || f.boon === 'gold', 'fight.boon');
     for (const plan of [f.plan, f.next, f.previous]) {
@@ -130,6 +136,8 @@ function validateProgress(g: GameSave) {
     check(typeof r.win === 'boolean' && typeof r.boss === 'boolean', 'result');
     integer(r.turn, 'result.turn', 1);
     for (const n of [r.gold, r.xp, r.fame, r.levels]) integer(n, 'result');
+    if (r.term !== undefined) integer(r.term, 'result.term', 0, terms.length - 1);
+    check(r.dull === undefined || typeof r.dull === 'boolean', 'result.dull');
     check(r.fate === undefined || ['ask', 'spare', 'show'].includes(r.fate), 'result.fate');
     check(r.wish === undefined || ['spare', 'show'].includes(r.wish), 'result.wish');
     // The rival of the last win is read from the rank.
@@ -138,12 +146,13 @@ function validateProgress(g: GameSave) {
   if (follow !== undefined && follow !== null) {
     object(follow, 'follow');
     integer(follow.day, 'follow.day', 1);
-    check([1, 2, 5, 9].includes(follow.id), 'follow.id');
+    check([1, 2, 5, 9, 17, 18, 23, 24, 26, 27].includes(follow.id), 'follow.id');
   }
   if (news !== undefined) {
     object(news, 'news');
     plain(news.outcome, 'news.outcome');
     plain(news.change, 'news.change');
+    if (news.felt !== undefined) plain(news.felt, 'news.felt');
     check(typeof news.leveled === 'boolean', 'news.leveled');
   }
   if (tavern !== undefined) {
@@ -157,6 +166,14 @@ function validateProgress(g: GameSave) {
       integer(days[i], 'tavern.days', made.length ? 1 : 0, made.length ? g.day : 0);
     });
   }
+  if (g.ties !== undefined) {
+    object(g.ties, 'ties');
+    for (const [key, n] of Object.entries(g.ties)) {
+      check(Object.hasOwn(people, key), 'ties');
+      integer(n, 'ties', -limit, limit);
+    }
+  }
+  if (g.amends !== undefined) integer(g.amends, 'amends', 1, g.day);
   for (const key of ['known', 'fates'] as const) {
     const values = g[key];
     if (values === undefined) continue;
@@ -223,6 +240,7 @@ export function decodeSave(text: string, slots: readonly number[]): GameSave {
     integer(g.plunge.day, 'plunge', 1, g.day);
     integer(g.plunge.energy, 'plunge', 1, 3);
   }
+  if (g.perks !== undefined) check(Array.isArray(g.perks) && sound(g.perks, g.level), 'perks');
   list(g.stat, 8, 'stat');
   list(g.jobs, 4, 'jobs');
   list(g.bonds, 3, 'bonds');

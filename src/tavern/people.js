@@ -19,6 +19,8 @@ export const looks = [
   ['barber', '#9c5c3c', '#d8d0c4', '#40587a', '#d9b26a', false, { face: 2, cut: 0, beard: 2 }],
   ['tavern', '#dc9a70', '#8a3b1c', '#365f86', '#e2c48c', true],
   ['train', '#cf9068', '#5a4a40', '#d9cba8', '#8c2f26', false, { face: 2, cut: 0, beard: 0 }],
+  ['barber', '#c48a63', '#17131a', '#3b3f4a', '#b5443a', false, { face: 1, cut: 0, beard: 1 }],
+  ['tavern', '#cf9a78', '#a39a92', '#7d8f5a', '#e6d6b4', true],
 ];
 
 function cup(hand, color = '#b9562f') {

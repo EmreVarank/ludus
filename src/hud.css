@@ -24,7 +24,7 @@
 }
 @font-face {
   font-family: Cinzel;
-  font-weight: 800;
+  font-weight: 500 900;
   src: url(./art/cinzel.woff2) format('woff2');
 }
 /* A bronze medallion over a ribbon. The picture stays inside its frame, also under the pointer. */
@@ -128,19 +128,74 @@
 .town .square:before {
   inset: -0.75em;
 }
-.town .square > span {
-  display: grid;
-  place-items: center;
-  width: 1.7em;
-  height: 1.7em;
-  border-radius: 50%;
-  background: var(--gold);
-  color: #3a1d0c;
-  font-size: 1.12em;
-  font-weight: bold;
+/* A wax seal. A gold ring spreads from it and a glint crosses it, so the eye finds it in the crowd. */
+.town .seal {
+  position: relative;
+  display: block;
+  width: 3.2em;
+  overflow: visible;
+  filter: drop-shadow(0 0.18em 0.16em #000b);
+  animation: seal-bob 2.8s ease-in-out infinite;
 }
-.town .square:hover > span {
-  background: #ffe3a3;
+.town .square:after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 40%;
+  width: 3.2em;
+  aspect-ratio: 1;
+  margin: -1.6em;
+  border: 0.14em solid #ffd98a;
+  border-radius: 50%;
+  box-shadow: 0 0 0.6em #ffb84d;
+  opacity: 0;
+  pointer-events: none;
+  animation: seal-ring 2.8s ease-out infinite;
+}
+.town .seal .glint {
+  animation: seal-glint 2.8s ease-in-out infinite;
+}
+.town .square:hover .seal,
+.town .square:focus-visible .seal {
+  filter: brightness(1.18) drop-shadow(0 0 0.4em #ffd98a);
+}
+@keyframes seal-bob {
+  50% {
+    transform: translateY(-6%);
+  }
+}
+@keyframes seal-ring {
+  0% {
+    transform: scale(0.85);
+    opacity: 0.95;
+  }
+  60%,
+  100% {
+    transform: scale(1.75);
+    opacity: 0;
+  }
+}
+@keyframes seal-glint {
+  0%,
+  45% {
+    transform: none;
+  }
+  80%,
+  100% {
+    transform: translateX(110px);
+  }
+}
+.town.calm .seal,
+.town.calm .glint,
+.town.calm .square:after {
+  animation: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .town .seal,
+  .town .seal .glint,
+  .town .square:after {
+    animation: none;
+  }
 }
 
 /* Top strips */
@@ -540,25 +595,6 @@
   background: #1d0d08d9;
   border-radius: 0.4em;
 }
-.cheer {
-  position: absolute;
-  z-index: 3;
-  left: 50%;
-  top: 21.5%;
-  transform: translateX(-50%);
-  display: flex;
-  align-items: center;
-  gap: 0.6em;
-  padding: 0.5em 0.9em;
-  background: var(--wood);
-  border: 2px solid var(--gold);
-  border-radius: 0.6em;
-  white-space: nowrap;
-}
-.cheer[hidden],
-.busy .cheer {
-  display: none;
-}
 .move.finisher:not(:disabled) {
   background: linear-gradient(#c9421c, #7a130b);
   box-shadow: 0 0 0 2px var(--gold), 0 0 18px #ff8a2e;
@@ -581,74 +617,6 @@
 .fight.finale .actions {
   opacity: 0;
 }
-.entrance {
-  position: absolute;
-  inset: 0;
-  z-index: 6;
-  overflow: hidden;
-  cursor: pointer;
-}
-.leaf {
-  position: absolute;
-  inset: 0 50% 0 0;
-  background:
-    radial-gradient(circle, #b98a52 0 0.55vh, #0c0605 0.75vh 0.95vh, #0000 1.1vh) 0 0 / 7vh 25vh,
-    linear-gradient(#0000 41%, #59483f 41% 41.8%, #2b201c 41.8% 58%, #120b09 58% 59.4%, #0000 59.4%) 0 0 / 100% 25vh,
-    linear-gradient(90deg, #1c0d07 0 3%, #0000 3%) 0 0 / 7vh 100%,
-    linear-gradient(90deg, #5b3219, #7a4522 40%, #4b2613);
-  box-shadow: inset -10px 0 30px #000a, 0 0 40px #000;
-  animation: swing-left 0.95s 1.55s cubic-bezier(0.6, 0, 0.3, 1) forwards;
-}
-.leaf + .leaf {
-  inset: 0 0 0 50%;
-  box-shadow: inset 10px 0 30px #000a, 0 0 40px #000;
-  animation-name: swing-right;
-}
-.herald {
-  position: absolute;
-  inset: auto 0;
-  top: 50%;
-  translate: 0 -50%;
-  width: min(88%, 34em);
-  margin-inline: auto;
-  padding: 1.2em 1.6em;
-  text-align: center;
-  background: var(--wood);
-  border: 2px solid var(--gold);
-  border-radius: 0.6em;
-  box-shadow: var(--frame);
-  animation: herald 1.9s ease-out forwards;
-}
-.herald h2 {
-  margin: 0;
-  font-size: 2.3em;
-  color: var(--gold);
-}
-.herald p {
-  margin: 0.5em 0;
-}
-@keyframes swing-left {
-  to {
-    transform: translateX(-101%);
-  }
-}
-@keyframes swing-right {
-  to {
-    transform: translateX(101%);
-  }
-}
-@keyframes herald {
-  0% {
-    opacity: 0;
-  }
-  12%,
-  80% {
-    opacity: 1;
-  }
-  100% {
-    opacity: 0;
-  }
-}
 @media (max-aspect-ratio: 1/1) {
   .poise i {
     width: 1.1em;
@@ -664,19 +632,7 @@
   .fight .tip {
     top: 20.5%;
   }
-  .cheer {
-    top: 30%;
-  }
 }
-@media (max-height: 590px) and (orientation: landscape) {
-  /* Beside the fighters, under the player's own panel. */
-  .cheer {
-    left: 4%;
-    top: 31%;
-    transform: none;
-  }
-}
-
 /* Slanted bars over the arena, without a panel. Armour takes the blows before health does. */
 .duelHUD::before {
   content: '';
@@ -817,4 +773,853 @@ section:last-child > .vital {
     max-width: none;
     left: 0 !important;
   }
+}
+
+/* Match terms on three hanging banners. The chosen one hangs lower and shines. */
+.contracts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.9em;
+  margin: 0.9em 0 1.1em;
+  padding-top: 0.5em;
+  border-top: 0.5em solid #b67a2e;
+  border-image: linear-gradient(#ffe6a6, #b67a2e 60%, #5d3410) 1;
+}
+.contracts button {
+  padding: 0 0.18em 0.24em;
+  border: 0;
+  background: linear-gradient(90deg, #a06c26, #e8bd6a 50%, #a06c26);
+  clip-path: polygon(0 0, 100% 0, 100% 86%, 50% 100%, 0 86%);
+  color: #ffeccb;
+  font: inherit;
+  cursor: pointer;
+  filter: brightness(0.72) saturate(0.8);
+  transition: filter 0.15s;
+}
+.contracts button:hover {
+  filter: brightness(0.92);
+}
+.contracts button[aria-checked='true'] {
+  background: linear-gradient(90deg, #ffd270, #fff3c6 50%, #ffd270);
+  filter: none;
+}
+.contracts button:focus-visible > span {
+  box-shadow: inset 0 0 0 3px #fff;
+}
+.contracts button > span {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  gap: 0.45em;
+  height: 100%;
+  padding: 0.9em 0.8em 2.3em;
+  text-align: center;
+  background:
+    linear-gradient(90deg, #0005, #0000 20% 44%, #ffffff1c 54%, #0000 76%, #0005),
+    var(--cloth);
+  clip-path: polygon(0 0, 100% 0, 100% 86%, 50% 100%, 0 86%);
+}
+.contracts b {
+  font: 800 1.12em/1.1 Cinzel, Georgia, serif;
+  text-shadow: 0 0.08em 0.1em #000a;
+}
+.contracts em {
+  font-style: normal;
+  font-size: 0.86em;
+  line-height: 1.3;
+}
+.contracts .pay {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 0.3em;
+  font-weight: bold;
+}
+.fight .tip .term {
+  display: block;
+  color: #ffcf75;
+  text-align: center;
+}
+
+/* Fighting paths: three standards, climbed from the bottom up. */
+.waysPanel {
+  width: min(94vw, 62rem);
+}
+.ways {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+}
+.ways section {
+  padding: 0.7rem 0.7rem;
+  border: 2px solid #d79a48;
+  border-radius: 0.5rem;
+  background: linear-gradient(90deg, #0004, #0000 18% 46%, #ffffff14 54%, #0000 78%, #0004), var(--cloth);
+}
+.ways h3 {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4em;
+  margin: 0;
+  font: 800 1.25rem/1.1 Cinzel, Georgia, serif;
+  color: #ffeccb;
+}
+.ways p {
+  margin: 0.2rem 0 0.55rem;
+  text-align: center;
+}
+.ways ol {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 0.6rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ways li {
+  position: relative;
+}
+/* The rope between two steps. */
+.ways li + li::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: -0.6rem;
+  width: 4px;
+  height: 0.6rem;
+  margin-left: -2px;
+  background: #ffdc8d;
+}
+.ways button {
+  display: block;
+  width: 100%;
+  min-height: 4.7rem;
+  padding: 0.45rem 0.65rem;
+  text-align: left;
+  font: inherit;
+  color: #f4dfbd;
+  background: #1a0c08d9;
+  border: 2px solid #0000;
+  border-radius: 0.45rem;
+}
+.ways button.open:not(:disabled) {
+  cursor: pointer;
+  border-color: #ffdc8d;
+}
+.ways button.open:not(:disabled):hover {
+  background: #43200f;
+}
+.ways button.has {
+  color: #381807;
+  background: linear-gradient(#ffe9b0, #dba553);
+  opacity: 1;
+  filter: none;
+}
+.ways button:not(.has, .open) {
+  opacity: 0.68;
+}
+.ways b {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5em;
+}
+.ways b i {
+  font-style: normal;
+  font-size: 0.8em;
+  color: #ffb765;
+}
+.ways .has b i {
+  color: #8d2a12;
+}
+.ways small {
+  display: block;
+  margin-top: 0.25rem;
+  margin-top: 0.12rem;
+  font-size: 0.83rem;
+  line-height: 1.28;
+  color: inherit;
+}
+/* Six moves and more still fit one row on a desktop. */
+.moves.many {
+  gap: 0.6vw;
+  align-items: stretch;
+}
+.moves.many .move {
+  flex: 1 1 0;
+  min-width: 0;
+  max-width: 13.5em;
+  font-size: 0.98em;
+  padding: 0.5em 0.5em;
+  gap: 0.45em;
+}
+.moves.many .move > :first-child {
+  flex: none;
+}
+@media (max-width: 1500px) {
+  .moves.many .move > :first-child {
+    display: none;
+  }
+  .moves.many .move {
+    font-size: 0.84em;
+  }
+}
+
+/* The rival's own air, between the stands and the fighters. */
+.mood {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.mood i {
+  position: absolute;
+  left: -2%;
+  width: 0.42em;
+  height: 0.3em;
+  border-radius: 60% 10% 60% 20%;
+  opacity: 0.75;
+  animation: drift linear infinite;
+}
+@keyframes drift {
+  50% {
+    transform: translate(52vw, 5vh) rotate(260deg);
+  }
+  100% {
+    transform: translate(106vw, -2vh) rotate(540deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mood i {
+    display: none;
+  }
+}
+/* The camera leans in on great blows. As a texture the picture only stretches, or every step would paint it again. */
+#world.fight {
+  will-change: transform;
+}
+
+/* The last blow alone: the stands fall dark and the fighters stay lit. */
+.gloom {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+  background: radial-gradient(ellipse 46% 62% at 50% 62%, #3a0d0899, #120406eb 78%);
+  will-change: opacity;
+}
+
+/* A word struck onto the picture like a seal. It never takes a click. */
+.stamp {
+  position: absolute;
+  z-index: 4;
+  left: 50%;
+  top: 26%;
+  width: max-content;
+  max-width: 92%;
+  pointer-events: none;
+  text-align: center;
+  color: #fff0cf;
+  font: 900 clamp(1.6rem, 3.3vw, 3.7rem) / 1 Cinzel, Georgia, serif;
+  will-change: transform, opacity;
+}
+.stamp div {
+  padding: 0.3em 0.62em 0.34em;
+  background: #a3160f;
+  outline: 0.05em solid #fff0cf;
+  outline-offset: -0.17em;
+  filter: url(#stamp-ink) drop-shadow(0 0.07em 0.05em #1a0504b0);
+}
+.stamp.crowd div {
+  color: #3a1206;
+  background: #f0b63c;
+  outline-color: #3a1206;
+}
+.stamp small {
+  display: block;
+  margin-top: 0.2em;
+  font: 900 0.5em/1 Cinzel, Georgia, serif;
+  color: inherit;
+}
+.stamp.last {
+  /* The leaning camera pushes it up, so it hangs lower than it seems. */
+  top: 25%;
+  font-size: clamp(2.4rem, 4.8vw, 5.4rem);
+}
+
+/* Carved Roman capitals inside the arena. */
+.fight,
+.fight button,
+.fight p,
+.fight small,
+.duelHUD .bar b {
+  font-family: Cinzel, Georgia, serif;
+  font-weight: 700;
+}
+.fight .move strong,
+.duelHUD > b,
+.duelHUD .vital strong,
+.fight .outcome h1 {
+  font-weight: 900;
+}
+
+/* Nothing but the arena shows behind the gate. */
+.fight:has(.entrance) :is(.duelHUD, .tip, .actions) {
+  opacity: 0;
+}
+
+/* The iron gate of the tunnel. It is drawn in src/gate.ts and hauled up on its chains. */
+.entrance {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  overflow: hidden;
+  cursor: pointer;
+}
+.entrance > canvas,
+.entrance .dusk {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.entrance > canvas {
+  will-change: transform, opacity;
+}
+.entrance .dusk {
+  background: radial-gradient(ellipse at 50% 60%, #0c060870, #060304c8 80%);
+}
+.entrance .grit {
+  position: absolute;
+  top: 6%;
+  width: 0.28em;
+  height: 0.28em;
+  border-radius: 40%;
+  background: #b79c78;
+  opacity: 0;
+}
+.herald {
+  position: absolute;
+  inset: 50% 0 auto;
+  translate: 0 -50%;
+  width: min(86%, 40em);
+  margin-inline: auto;
+  padding: 2.4em 1em;
+  font-size: clamp(1rem, 1.45vw, 1.7rem);
+  text-align: center;
+  color: #ffe9c4;
+  background: radial-gradient(closest-side, #0b0405f2 55%, #0b040500);
+  text-shadow: 0 2px 5px #000;
+}
+.herald h2 {
+  margin: 0;
+  font: 900 clamp(3rem, 7.5vw, 7.4rem) / 1 Cinzel, Georgia, serif;
+  color: #ffcf6e;
+  text-shadow: 0 0.03em 0 #7c2a12, 0 0.07em 0.1em #000;
+}
+.herald b {
+  font-size: 1.35em;
+  color: #ff8a5c;
+}
+.herald p {
+  margin: 0.55em 0;
+}
+.herald small {
+  font-size: 0.9em;
+}
+
+/* The match card. Everything up to the start button shows at once, so its parts give way to the window. */
+dialog.bill {
+  width: min(95vw, 1000px);
+  max-height: 96dvh;
+}
+.bill article {
+  display: grid;
+  grid-template-columns: minmax(0, 0.62fr) minmax(0, 1fr);
+  gap: 1.3rem;
+  padding: 1.1rem 1.3rem 1.2rem;
+}
+.bill .duelintro {
+  order: -1;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.4rem;
+  margin: 0;
+  padding: 0.8rem;
+  border: 1px solid #795132;
+  border-radius: 0.6rem;
+  background: radial-gradient(ellipse at 50% 30%, #8a4a2470, #180d0866 70%);
+}
+.bill .duelintro > div {
+  width: auto;
+  flex: none;
+  text-align: center;
+}
+.bill .duelintro .reverse {
+  height: clamp(6rem, 34dvh, 20rem);
+  aspect-ratio: 1;
+}
+.bill .reverse > * {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.bill .duelintro h2 {
+  font: 900 1.9rem/1.1 Cinzel, Georgia, serif;
+}
+.bill .duelintro p {
+  margin: 0.4rem 0;
+  line-height: 1.35;
+}
+.bill .bout {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 0.8rem;
+}
+.bill .reputation,
+.bill .contracts {
+  margin: 0;
+}
+.bill .bout footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.6rem;
+  margin: 0;
+  padding: 0;
+}
+.bill .bout .btn {
+  margin: 0;
+  white-space: nowrap;
+}
+.bill .bout .primary {
+  flex: 1;
+  width: auto;
+}
+@media (max-width: 760px) {
+  .bill article {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.7rem;
+    padding: 0.8rem;
+  }
+  .bill .duelintro {
+    flex-direction: row;
+    gap: 1rem;
+    padding: 0.4rem 0.8rem;
+  }
+  .bill .duelintro > div + div {
+    flex: 1;
+    text-align: left;
+  }
+  .bill .duelintro .reverse {
+    height: clamp(5rem, 20dvh, 11rem);
+  }
+}
+@media (max-height: 800px) {
+  .bill header {
+    padding-block: 0.6rem;
+  }
+  .bill article {
+    padding-block: 0.7rem;
+  }
+  .bill .bout {
+    gap: 0.6rem;
+  }
+  .bill .reputation section {
+    padding-block: 0.35rem;
+  }
+}
+@media (max-height: 640px) {
+  .bill .rival-view {
+    height: 2.4rem;
+  }
+  .bill .contracts button > span {
+    padding: 0.5em 0.5em 1.7em;
+    gap: 0.25em;
+  }
+  .bill .duelintro p {
+    margin: 0.2rem 0;
+    font-size: 0.9rem;
+  }
+}
+@media (max-width: 760px) and (max-height: 800px) {
+  .bill .rival-view {
+    height: 2.4rem;
+  }
+  .bill .contracts button > span {
+    padding: 0.5em 0.5em 1.8em;
+    gap: 0.25em;
+  }
+  .bill .duelintro .reverse {
+    height: 16dvh;
+  }
+  .bill .duelintro p {
+    margin: 0.2rem 0;
+    font-size: 0.92rem;
+  }
+  .bill .bout {
+    gap: 0.45rem;
+  }
+}
+
+/* The end of a match hangs from a rod like the contracts it was fought under: crimson, slate or purple. */
+.fight .outcome {
+  --cloth: #8f1c17;
+  --deep: #4a0b0c;
+  --seal: #f0b63c;
+  --word: #3a1206;
+  width: min(92vw, 34em);
+  max-height: none;
+  /* The wreath and the rod stand above the cloth. */
+  margin-top: 1.6em;
+  padding: 0 2.6em 4.6em;
+  overflow: visible;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  font-size: clamp(11px, 2.1vh, 24px);
+  filter: drop-shadow(0 0.8em 1em #0009);
+}
+.outcome.lost {
+  --cloth: #39434f;
+  --deep: #171c24;
+  --seal: #a3160f;
+  --word: #fff0cf;
+}
+.outcome.crowned {
+  --cloth: #56247a;
+  --deep: #260c3b;
+}
+/* Gold hem, then the cloth with its folds. */
+.fight .outcome::before,
+.fight .outcome::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 3.4em), 50% 100%, 0 calc(100% - 3.4em));
+  background: linear-gradient(90deg, #a06c26, #f3cf80 50%, #a06c26);
+}
+.fight .outcome::after {
+  inset: 0 0.32em 0.36em;
+  background:
+    radial-gradient(ellipse at 50% 22%, #fff2, #0000 55%),
+    linear-gradient(90deg, #0006, #0000 14% 30%, #ffffff14 38%, #0000 48% 58%, #0003 66%, #ffffff12 78%, #0000 86%, #0006),
+    linear-gradient(var(--cloth), var(--deep));
+}
+.outcome.lost::before {
+  background: linear-gradient(90deg, #4f5358, #b3aea0 50%, #4f5358);
+}
+.outcome .rod {
+  position: relative;
+  height: 4.3em;
+}
+.outcome .rod::before {
+  content: '';
+  position: absolute;
+  inset: -0.35em -3.7em auto;
+  height: 0.8em;
+  border-radius: 0.4em;
+  background:
+    radial-gradient(circle at 0.7em 50%, #fff0b8 0.2em, #0000 0.65em),
+    radial-gradient(circle at calc(100% - 0.7em) 50%, #fff0b8 0.2em, #0000 0.65em),
+    linear-gradient(#ffe6a6, #b67a2e 55%, #5d3410);
+  box-shadow: 0 0.25em 0.4em #0008;
+}
+.outcome .rod .icon {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  font-size: 1em;
+  width: 5.8em;
+  height: 5.8em;
+  margin: 0 0 0 -2.9em;
+  filter: drop-shadow(0 0.3em 0.3em #000a);
+}
+.outcome.lost .rod .icon {
+  filter: saturate(0.55) brightness(0.85) drop-shadow(0 0.3em 0.3em #000a);
+  transform: rotate(-14deg);
+}
+.fight .outcome h1 {
+  margin: 0.22em 0 0.36em;
+  font-size: 3.5em;
+  line-height: 1;
+  text-shadow: none;
+}
+.outcome.crowned h1 {
+  font-size: 2.65em;
+}
+.outcome h1 span {
+  display: inline-block;
+  padding: 0.24em 0.55em 0.28em;
+  color: var(--word);
+  background: var(--seal);
+  outline: 0.05em solid var(--word);
+  outline-offset: -0.15em;
+  filter: url(#stamp-ink) drop-shadow(0 0.06em 0.05em #1a0504b0);
+  transform: rotate(-3deg);
+  animation: struck 0.36s both;
+}
+@keyframes struck {
+  0% {
+    opacity: 0;
+    transform: rotate(-10deg) scale(2.4);
+    animation-timing-function: cubic-bezier(0.6, 0, 1, 0.6);
+  }
+  45% {
+    opacity: 1;
+    transform: rotate(-3deg) scale(0.94);
+  }
+  70% {
+    transform: rotate(-3deg) scale(1.03);
+  }
+}
+.outcome.settled h1 span,
+.calm .outcome h1 span {
+  animation: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .outcome h1 span {
+    animation: none;
+  }
+}
+.fight .outcome p {
+  margin: 0.7em 0;
+  color: #ffeccb;
+  font-size: 1em;
+  line-height: 1.4;
+  text-shadow: 0 0.08em 0.12em #000b;
+}
+.fight .outcome .against {
+  display: flex;
+  justify-content: center;
+  align-items: baseline;
+  gap: 0.7em;
+}
+.outcome .against strong {
+  font-size: 1.5em;
+  font-weight: 900;
+  color: #ffdc8d;
+}
+.fight .outcome .last-turn {
+  font-size: 0.92em;
+  color: #ecd9bd;
+}
+.outcome .prizes {
+  display: flex;
+  justify-content: center;
+  gap: 0.7em;
+  margin: 1em 0;
+  padding: 0;
+  list-style: none;
+}
+.outcome .prizes li {
+  flex: 0 1 8.4em;
+  display: grid;
+  grid-template-columns: auto auto;
+  justify-content: center;
+  align-items: center;
+  gap: 0 0.35em;
+  padding: 0.55em 0.4em 0.5em;
+  background: #0000004d;
+  border: 1px solid #f3c66f8c;
+  border-radius: 0.3em;
+}
+.outcome .prizes .icon {
+  width: 2em;
+  height: 2em;
+}
+.outcome .prizes b {
+  font-size: 1.55em;
+  font-weight: 900;
+  line-height: 1;
+  color: #ffe6a6;
+}
+.fight .outcome .prizes small {
+  grid-column: 1 / -1;
+  margin-top: 0.3em;
+  font-size: 0.86em;
+  color: #ffeccb;
+}
+.fight .outcome .level {
+  font-size: 1.15em;
+  font-weight: 900;
+  color: #ffdc8d;
+}
+.fight .outcome footer {
+  margin-top: 1em;
+}
+.fight .outcome .btn {
+  padding: 0.55em 1.3em;
+  font-size: 1.08em;
+  font-weight: 900;
+}
+
+/* Good and evil. Blue light on one end, red on the other, and the player's own place between them. */
+.karma {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: baseline;
+  gap: 0.1rem 0.6rem;
+  width: 100%;
+  text-align: left;
+}
+.reputation .karma small,
+.fight .karma small {
+  margin: 0;
+  text-align: right;
+  white-space: nowrap;
+}
+.reputation .karma small {
+  font-size: 0.78rem;
+}
+.reputation .karma b {
+  font-size: 0.95rem;
+  white-space: nowrap;
+}
+.karma.good b {
+  color: #a5dcff;
+}
+.karma.evil b {
+  color: #ff8d74;
+}
+.karma .scale {
+  grid-column: 1 / -1;
+  position: relative;
+  height: 0.5rem;
+  margin: 0.3rem 0.35rem 0.15rem;
+  border-radius: 0.25rem;
+  box-shadow: 0 0 0 1px #0a0504, 0 0 0 2px #9a6b38;
+  background:
+    repeating-linear-gradient(90deg, #0000 0 calc(12.5% - 1px), #0009 0 12.5%),
+    linear-gradient(90deg, #ff3a1c, #7c1410 38%, #3b2a24 50%, #1b4f80 62%, #59c4ff);
+}
+.karma .scale i {
+  position: absolute;
+  top: 50%;
+  width: 0.72rem;
+  height: 0.72rem;
+  margin: -0.36rem;
+  transform: rotate(45deg);
+  background: linear-gradient(135deg, #fff6d5, #f0b84d);
+  border: 1px solid #2a1206;
+  box-shadow: 0 0 0.4rem #ffe09a;
+}
+.karma-steps {
+  display: grid;
+  gap: 0.3rem;
+  margin: 0.4rem 0 1rem;
+  padding: 0;
+  list-style: none;
+  text-align: left;
+}
+.karma-steps li {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0 0.8rem;
+  padding: 0.45rem 0.7rem;
+  background: #1c110d99;
+  border: 1px solid #5d4030;
+  border-radius: 6px;
+  opacity: 0.75;
+}
+.karma-steps .good {
+  background: linear-gradient(90deg, #17405f, #1c110d99 60%);
+}
+.karma-steps .evil {
+  background: linear-gradient(90deg, #64170f, #1c110d99 60%);
+}
+.karma-steps .here {
+  opacity: 1;
+  border-color: #ffdb94;
+  box-shadow: 0 0 0 1px #ffdb94;
+}
+.karma-steps em {
+  font-style: normal;
+  font-size: 0.9rem;
+  color: #e6cba6;
+}
+.karma-steps small {
+  grid-column: 1 / -1;
+}
+.refusal {
+  margin: 0.6rem 0;
+  padding: 0.5rem 0.8rem;
+  border: 1px solid #c4402c;
+  border-radius: 6px;
+  background: #5a140e99;
+  color: #ffd9c8;
+}
+.town.good .portrait {
+  box-shadow: 0 0 0 2px #7ecbff, 0 0 0.9em #4db4ff;
+}
+.town.evil .portrait {
+  box-shadow: 0 0 0 2px #ff5a3c, 0 0 0.9em #ff2d12;
+}
+.fight .outcome .karma {
+  width: min(100%, 24em);
+  margin: 0.8em auto;
+  padding: 0.5em 0.8em 0.6em;
+  background: #0006;
+  border-radius: 0.3em;
+}
+/* The two answers to a beaten rival must never look alike. */
+.fight .outcome .btn.respect,
+.fight .outcome .btn.scorn {
+  flex: 1 1 0;
+  padding: 0.5em 0.6em;
+  color: #fff;
+  border-color: #a5dcff;
+  background: linear-gradient(#2f7db4, #174468);
+  box-shadow: 0 2px 0 1px #1b0c07, inset 0 -3px #0f2f49;
+  text-shadow: 0 1px 2px #000a;
+}
+.fight .outcome .btn.scorn {
+  border-color: #ff9d7f;
+  background: linear-gradient(#5b130e, #1d0504);
+  box-shadow: 0 2px 0 1px #1b0c07, inset 0 -3px #120201;
+}
+.fight .outcome .btn small {
+  margin-top: 0.15em;
+  font-size: 0.72em;
+  color: inherit;
+  white-space: nowrap;
+}
+
+/* People who remember the player. */
+.tie .mark {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border: 2px solid #59b8ef;
+  border-radius: 50%;
+  background: #173f5c;
+  color: #dff3ff;
+  font-size: 1.05rem;
+}
+.tie.cold .mark {
+  border-color: #e2583e;
+  background: #571410;
+  color: #ffe0d6;
+}
+.tie em {
+  font-style: normal;
+  font-size: 0.9rem;
+  color: #a5dcff;
+}
+.tie.cold em {
+  color: #ff9d87;
+}
+.refusal .btn {
+  display: inline-flex;
+  margin: 0.4rem 0 0;
+}
+.tie-change {
+  color: #ffdc8d;
+}
+span.tie-change {
+  white-space: nowrap;
 }

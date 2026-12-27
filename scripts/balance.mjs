@@ -1,5 +1,17 @@
 import { pathToFileURL } from 'node:url';
-import { s, newGame, rival, foes, maxHp, gain, price, power, begin, resolveTurn } from '../src/rules.ts';
+import { s, newGame, rival, foes, maxHp, gain, price, power, begin, resolveTurn, options, poise } from '../src/rules.ts';
+import { terms, unarmoured } from '../src/terms.ts';
+
+// --term=N plays every match under those terms.
+const term = Number(process.argv.find((a) => a.startsWith('--term='))?.slice(7) ?? 0);
+if (!terms[term]) throw Error('Bilinmeyen sözleşme');
+
+// --love=N gives the player a good or an evil name.
+const love = Number(process.argv.find((a) => a.startsWith('--love='))?.slice(7) ?? 0);
+
+// --perks=K walks path K (0 shield, 1 sword, 2 sand) with every point the level gives, and adds the new moves.
+const way = process.argv.find((a) => a.startsWith('--perks='));
+const learned = (level) => (way ? [0, 1, 2, 3].map((t) => Number(way.slice(8)) * 4 + t).slice(0, Math.floor(level / 2)) : undefined);
 
 // Free overnight rest, first wins only, no work, quests, training or friendship bonuses.
 const builds = [
@@ -14,7 +26,7 @@ const shopping = [[0, 1], [1, 1], [2, 1], [3, 1], [4, 1], [0, 2]];
 export function scenarios() {
   const cases = [];
   for (const [label, origin, order] of builds) {
-    Object.assign(s, newGame(), { created: true, origin });
+    Object.assign(s, newGame(), { created: true, origin, love });
     s.stat[origin]++;
     let next = 0, point = 0;
     for (let i = 0; i < foes.length; i++) {
@@ -107,7 +119,30 @@ export const fixed = {
   'ağır/hızlı+destek': withAid(spend(quick)),
   'ağır/savuştur+destek': withAid(spend(parry)),
 };
-export const policies = { ...fixed, durumsal: adaptive };
+// The new moves: spammed whenever they can be paid for, and used by a player who reads the rival.
+const special = () => {
+  const list = options();
+  return [5, 6].find((i) => list[i] && s.fight.focus >= list[i][1] && (i !== 5 || s.gear[5]));
+};
+const reading = () => {
+  const { focus, stagger, sand, previous } = s.fight;
+  const choice = adaptive(), list = options();
+  if (stagger) return choice;
+  // Sand covers the turn on which the player would strike into a likely blow.
+  if (list[7] && !sand && previous && (choice === quick || focus < 3) && choice !== salve) return 7;
+  if (list[5] && s.gear[5] && choice === heavy && poise()[1] <= 2 && focus < 5) return 5;
+  if (list[6] && choice === heavy && previous === 'g') return 6;
+  return choice;
+};
+export const policies = {
+  ...fixed,
+  ...(way && {
+    'özel/hızlı': () => special() ?? quick,
+    'özel/savuştur': () => special() ?? parry,
+    'özel/hızlı+destek': withAid(() => special() ?? quick),
+  }),
+  durumsal: way ? reading : adaptive,
+};
 
 // All primitive cycles of length 1–4. Keep different starting phases, drop exact repeats.
 export function rotations() {
@@ -142,15 +177,16 @@ function generator(seed) {
 }
 export function trial({ hero }, policy, runs, seed) {
   let random, draw;
-  let wins = 0, turns = 0;
+  let wins = 0, turns = 0, dull = 0;
   const roll = () => {
     draw++;
     return random();
   };
   for (let i = 0; i < runs; i++) {
     random = generator(seed + Math.imul(i, 0x9e3779b1));
-    Object.assign(s, hero, { log: [] });
+    Object.assign(s, hero, { log: [], perks: learned(hero.level) });
     begin();
+    if (term) Object.assign(s.fight, { term, ...(term === unarmoured && { plate: 0 }) });
     while (s.fight) {
       if (s.fight.turn > 150) throw Error('Dövüş bitmedi');
       draw = 0;
@@ -159,8 +195,9 @@ export function trial({ hero }, policy, runs, seed) {
       turns++;
     }
     wins += Number(s.result.win);
+    dull += Number(!!s.result.dull);
   }
-  return { wins, turns };
+  return { wins, turns, dull };
 }
 function scores(scenario, strategies, runs, seed) {
   const result = {};

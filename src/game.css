@@ -2068,7 +2068,7 @@ dialog.character {
 .withSpell .moves {
   gap: 0.7vw;
 }
-.withSpell .move:last-child {
+.withSpell .move[data-do='move:4'] {
   background: linear-gradient(#44386b, #21142e);
 }
 @media (min-aspect-ratio: 2/1) {
