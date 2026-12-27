@@ -1,9 +1,11 @@
+import type { Touch } from './people';
 import type { Kit } from './sound/blows';
 /** Hours of the day that have their own light. */
 export type Hour = 'day' | 'evening' | 'night';
 export type Move = [name: string, cost: number, hit: number, gain: number, damage: number, icon: number];
 export type Reward = Partial<Record<'love' | 'energy' | 'gold' | 'fame' | 'xp' | 'salve', number>>;
-export type StoryChoice = [label: string, reward: Reward, consequence: string];
+/** The last part names the people who will remember the choice. */
+export type StoryChoice = [label: string, reward: Reward, consequence: string, touch?: Touch];
 interface Shift {
   type: number;
   round: number;
