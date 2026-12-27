@@ -1,6 +1,8 @@
 import { ensemble } from './ensemble.ts';
 import { duration, pulse, score, type Setting } from './score.ts';
 import { arenaDuration, arenaScore } from './arena.ts';
+import { bank } from '../sound/bank';
+import { cues, type Blow, type Kit } from '../sound/blows';
 
 const storageKey = 'ludus-music';
 const initial = { volume: 32, muted: false };
@@ -19,6 +21,7 @@ let current: Setting = 'city';
 function createPlayer() {
   const ctx = new AudioContext({ latencyHint: 'playback' });
   const band = ensemble(ctx);
+  const effects = bank(ctx);
   const city = { notes: score(), length: duration };
   const arena = { notes: arenaScore(), length: arenaDuration };
   let track = current === 'arena' ? arena : city;
@@ -72,7 +75,8 @@ function createPlayer() {
   function update() {
     clearTimeout(stop);
     const paused = prefs.muted || document.hidden;
-    band.volume.setTargetAtTime(paused ? 0 : prefs.volume * 0.008, ctx.currentTime, paused ? 0.024 : 0.085);
+    for (const gain of [band.volume, effects.volume])
+      gain.setTargetAtTime(paused ? 0 : prefs.volume * 0.008, ctx.currentTime, paused ? 0.024 : 0.085);
     if (paused) {
       stop = window.setTimeout(() => {
         void ctx.suspend().catch(() => {});
@@ -86,7 +90,7 @@ function createPlayer() {
     schedule();
     timer = window.setInterval(schedule, 145);
   }
-  return { ctx, update, mix };
+  return { ctx, update, mix, effects };
 }
 let player: ReturnType<typeof createPlayer> | undefined;
 let failed = false;
@@ -103,6 +107,13 @@ export function musicScene(setting: Setting) {
   if (setting === current) return;
   current = setting;
   player?.mix(setting);
+}
+/** Seconds between asking for a sound and hearing its blow. Every recording has 10 ms before the hit. */
+export const soundLead = () => Math.min(0.12, player?.ctx.outputLatency || player?.ctx.baseLatency || 0) + 0.01;
+/** Sound one contact of the fight. Muted, hidden or not yet started audio skips it instead of queueing it. */
+export function soundBlow(blow: Blow, kits: readonly Kit[], delay = 0) {
+  if (!player || prefs.muted || document.hidden || player.ctx.state !== 'running') return;
+  player.effects.play(cues(blow, kits), player.ctx.currentTime + Math.max(0, delay));
 }
 document.addEventListener('visibilitychange', () => player?.update());
 
@@ -133,7 +144,7 @@ function apply() {
 export function toggleMusic() {
   prefs.muted = !prefs.muted;
   apply();
-  return failed ? 'Tarayıcı sesi desteklemiyor.' : prefs.muted ? 'Müzik kapalı' : 'Müzik açık';
+  return failed ? 'Tarayıcı sesi desteklemiyor.' : prefs.muted ? 'Ses kapalı' : 'Ses açık';
 }
 export function musicRow() {
   return `<div class="row music-row">
@@ -141,11 +152,11 @@ export function musicRow() {
       <path stroke-width="3.5" d="M12 6C2 11 19 20 12 27Q8 37 22 37Q36 37 32 27C25 20 42 11 32 6"/>
       <path d="M9 12H35M13 28H31M15 39H29M17 12V28M22 12V28M27 12V28"/>
     </svg>
-    <div class="info"><strong>Müzik</strong> <output id="music-value" for="music-volume"></output>
-      <small>${current === 'arena' ? 'Kum ve Tunç' : 'Avluda Akşam'}</small>
-      <input id="music-volume" type="range" min="0" max="100" aria-label="Müzik sesi">
+    <div class="info"><strong>Ses</strong> <output id="music-value" for="music-volume"></output>
+      <small>Müzik ve dövüş · ${current === 'arena' ? 'Kızıl Kum' : 'Avluda Akşam'}</small>
+      <input id="music-volume" type="range" min="0" max="100" aria-label="Müzik ve dövüş sesi">
     </div>
-    <button class="btn" id="music-switch" aria-label="Müzik" aria-keyshortcuts="M" title="Müzik (M)"></button>
+    <button class="btn" id="music-switch" aria-label="Ses" aria-keyshortcuts="M" title="Ses (M)"></button>
   </div>`;
 }
 export function bindMusic() {

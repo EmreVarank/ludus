@@ -15,9 +15,11 @@ Terminalin verdiği yerel adresi açın. Geliştirme sunucusu ile çevrimdışı
 
 ## Müzik
 
-[Avluda Akşam](arena/Avluda-Aksam.mp3) ilk tıklama veya tuşla başlar. **Ayarlar → Müzik** üzerinden sesi ayarlayın. **M** müziği kapatır veya önceki ses düzeyine döndürür. Sekme arka plana geçince müzik durur.
+[Avluda Akşam](arena/Avluda-Aksam.mp3) ilk tıklama veya tuşla başlar. **Ayarlar → Ses** üzerinden müziği ve dövüş seslerini birlikte ayarlayın. **M** sesi kapatır veya önceki düzeye döndürür. Sekme arka plana geçince ses durur.
 
-Oyun temayı Web Audio ile çevrimdışı çalar. Gece vurmalılar hafifler. Arenada **Kum ve Tunç** başlar. Boru ve davulların öne çıktığı 67 saniyelik bu beste tur değiştiğinde kesilmez. Dövüş sonunda şehir teması sonraki ölçüden devam eder. Bağlantıdaki MP3 gündüz düzenlemesini dinlemek içindir.
+Oyun temayı Web Audio ile çevrimdışı çalar. Gece vurmalılar hafifler. Arenada **Kızıl Kum** başlar. Boru, lavta ve tok davullarla çalan 77 saniyelik bu beste tur değiştiğinde kesilmez, vuruş seslerini bastırmayacak kadar kısıktır. Dövüş sonunda şehir teması sonraki ölçüden devam eder. Bağlantıdaki MP3 gündüz düzenlemesini dinlemek içindir.
+
+Dövüşte engellenen darbede savunanın kalkanı, kalkanı yoksa kılıcı duyulur. Hafif isabet kısa ve ince, ağır isabet tok duyulur. Yalnızca ağır vuruş yiyen erkek ya da kadın sesiyle bağırır.
 
 ## Şehir ve dövüş
 
@@ -87,6 +89,7 @@ Taverna içine girilen bir oda. Zemine tıklayınca gladyatör yürür, müşter
 - `src/shops/` dükkânlardaki 3D karakterler, eşya modelleri, hareketler ve ışıklar
 - `src/tavern/` içinde yürünen taverna odası, müşteriler ve konuşmaları
 - `src/air.ts` ortak ışık, ateş ve bayrak çizimleri
+- `src/sound/` dövüş sesleri ve hangi temasta ne çalacağı
 - `src/music/` özgün beste, enstrümanlar, çalma zamanlaması ve ses ayarları
 - `src/stories.ts`, `src/guild.ts` seçimler, meslekler ve mini oyunlar
 - `src/cinema.ts` dükkân sahnesinin açılıp durması

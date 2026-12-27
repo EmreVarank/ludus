@@ -48,15 +48,19 @@ function instrument(ctx: BaseAudioContext, voice: Voice, key: number) {
       const t = i / rate;
       phase +=
         ((hz * tau) / rate) *
-        (1 - 0.039 * Math.exp(-39 * t) + 0.0029 * Math.sin(t * 29) * Math.min(1, t * 2));
+        (1 - 0.047 * Math.exp(-33 * t) + 0.0036 * Math.sin(t * 28 + key) * Math.min(1, t * 2));
       air = 0.91 * air + 0.09 * noise();
-      const sheen = (1 - Math.exp(-t * 35)) * (0.63 + 0.37 * Math.exp(-t * 4));
+      // Breath swells behind the attack, then the bell darkens as pressure falls.
+      const breath = 0.91 + 0.12 * Math.sin(5 * t) + 0.024 * Math.sin(27 * t + key);
+      const sheen = (1 - Math.exp(-t * 27)) * (0.38 + 0.92 * Math.exp(-t * 3));
       const edge =
         0.35 * Math.sin(phase * 3 + 0.4) +
         0.19 * Math.sin(phase * 4) +
         0.146 * Math.sin(phase * 5 - 0.3) +
         0.07 * Math.sin(phase * 7);
-      data[i] = 0.414 * (Math.sin(phase) + 0.57 * Math.sin(phase * 2 + 0.17) + sheen * edge + 0.077 * air);
+      data[i] =
+        0.43 * breath * (Math.sin(phase) + (0.32 + 0.34 * sheen) * Math.sin(phase * 2 + 0.17) +
+          sheen * edge + (0.12 + 0.34 * Math.exp(-22 * t)) * air);
     }
   } else if (voice === 'tabor') {
     mode(72, 0.171, 0.68);
@@ -67,7 +71,7 @@ function instrument(ctx: BaseAudioContext, voice: Voice, key: number) {
       const t = i / rate;
       data[i] +=
         0.28 * Math.sin(tau * (89 * t + 1.7 * (1 - Math.exp(-t * 51)))) * Math.exp(-t * 27) +
-        0.19 * noise() * Math.exp(-t * 98);
+        0.11 * noise() * Math.exp(-t * 98);
     }
   } else if (voice === 'pipe') {
     let phase = 0,

@@ -28,3 +28,17 @@ Hareket eşlemesi sırasıyla Idle → Sword_Idle, Quick → Punch_Jab (ayna ve 
 | Katmanlı saç, örgü, topuz, sakal dokusu, göz ve mimikler | Ludus için `src/arena/locks.js`, `src/arena/features.js` ve `src/arena/expression.js` ile çalışma anında üretilir. | Üretilen görsel öğeler CC0 1.0. |
 
 Kılıç çeşitleri ve aslan kabartması oyunun mevcut `src/arena/forge.js` dosyasından yeni iskelete uyarlandı. Dışarıdan başka doku, ses veya model alınmadı.
+
+## Dövüş sesleri
+
+`src/sound/` içindeki beş MP3, 27 Aralık 2026'da Emre'nin hesabıyla ElevenLabs `eleven_text_to_sound_v3` modeliyle üretildi. Emre her tür için üç seçenekten birini seçti. Baştaki ve sondaki boşluk kırpıldı, 48 kHz WAV dosyaları 160 kbit/s MP3'e çevrildi. Vuruş her dosyada yaklaşık 10 milisaniyede başlar, erkek sesinde 3.
+
+| Dosya | İstenen ses |
+| --- | --- |
+| `kilic.mp3` | İki çelik kılıcın bir kez sertçe tokuşması |
+| `kalkan.mp3` | Tunç kenarlı, deri kaplı ahşap kalkana kılıç darbesi |
+| `isabet.mp3` | Deri giysili bedene ağır darbe |
+| `erkek.mp3` | Erkek gladyatörün acıyla bağırması |
+| `kadin.mp3` | Kadın gladyatörün acıyla bağırması |
+
+Ticari kullanım ücretli plan ister. [ElevenLabs koşulları](https://elevenlabs.io/sound-effects-terms) sesleri oyunun parçası olarak kullanmaya izin verir, tek başına ses dosyası olarak paylaşmayı yasaklar. Dosyaların depodaki yeri yayından önce yeniden değerlendirilecek.

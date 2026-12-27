@@ -1,6 +1,10 @@
 import type { Scene, Pose, TurnEffect } from './model';
 import { fallbackEvents } from './arena/fallback';
 import { startLive, liveTurn } from './arena/live';
+import { exchange } from './arena/exchange';
+import { playerOutfit, rivalOutfit } from './appearance';
+import { soundBlow, soundLead } from './music/player';
+import { blowOf, kitOf } from './sound/blows';
 import { art } from './art';
 import { s, rival, maxHp } from './rules';
 import { spriteBox, $, world, finishBattle } from './game';
@@ -519,6 +523,7 @@ function startBattle() {
     actions: world.querySelector('.actions'),
     tip: world.querySelector('.tip'),
     calm: s.calm || globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches,
+    kits: [playerOutfit(s), rivalOutfit(r.i)].map(kitOf),
   });
   const resize = () => {
     const { width: w, height: h, top } = el.getBoundingClientRect(),
@@ -596,6 +601,11 @@ function completeTurn(scene: Scene) {
 }
 function playTurn(i: number, plan: string, fx: TurnEffect) {
   const scene = fightScene;
+  if (scene?.calm) {
+    // Without the animation the blows still sound in order.
+    const { beats } = exchange(i, plan, fx, !!s.result?.win);
+    for (const b of beats) soundBlow(b, scene.kits, b.at - beats[0].at);
+  }
   if (liveTurn(scene, i, plan, fx)) return;
   if (!scene?.el.isConnected || scene.calm) {
     setTimeout(() => scene ? completeTurn(scene) : finishBattle(), 100);
@@ -651,6 +661,11 @@ function drawBattle(scene: Scene, now: number) {
       att = pose[e.side],
       def = pose[1 - e.side],
       hard = e.kind === 'heavy';
+    const lead = soundLead();
+    if (dt + lead >= 0 && !e.heard) {
+      e.heard = true;
+      soundBlow(blowOf(e), scene.kits, -dt - lead);
+    }
     if (dt >= 0 && !e.done) {
       e.done = true;
       const idx = e.kind === 'heal' ? 0 : 1 - e.side;

@@ -36,7 +36,7 @@ Bu sonuçlar sınırsız ek gelir, yüksek ligler veya daha uzun döngüler içi
 | Meydan | 12 ana olay, 4 devam olayı. Günlükte 3 ödüllü görev ve son 40 kayıt | Ana sıra sabit. Tek `follow` alanı yalnızca tam ertesi gün eşleşiyor |
 | Meslekler | Demircide zamanlama, hancıda sipariş, şifacıda ölçü. Üç vardiyada bir terfi, 4 rütbe. Okçuluk ayrı talim | Az hareket açıkken iki zamanlama oyunu merkezde sabitleniyor |
 | Şehir | Sabah, ikindi, gece. Enerji ve elle geceye geçme etkili. Şöhrete göre gündüz 7–11, gece 3–5 yaya, ayrıca nöbetçiler, sohbet edenler ve olay kişisi | Rotalar belirli. Vatandaşların kalıcı kişisel hafızası yok |
-| Kayıt ve video | Doğrulamalı otomatik kayıt, bozuk verinin ayrı kopyası, JSON içe ve dışa aktarma, eski kayıt dönüşümü, süren dövüş ve vardiya. Kişisel klip özelliği 26 Aralık 2026'da kaldırıldı | Altı sahne Three.js ile çalışıyor. WebGL 2 kapalıysa sabit kare gösteriliyor. Oyun içi ses efektleri yok |
+| Kayıt ve video | Doğrulamalı otomatik kayıt, bozuk verinin ayrı kopyası, JSON içe ve dışa aktarma, eski kayıt dönüşümü, süren dövüş ve vardiya. Kişisel klip özelliği 26 Aralık 2026'da kaldırıldı | Altı sahne Three.js ile çalışıyor. WebGL 2 kapalıysa sabit kare gösteriliyor. Dövüşte beş ses efekti var, şehirde ve dükkânlarda yok |
 
 ### Sekiz özelliğin gerçek etkisi
 
@@ -95,9 +95,16 @@ Kaynak kapsamı `README.md`, giriş ve yapılandırma, `src/` altındaki 12 Type
 
 ### Müzik
 
+- [x] **27 Aralık 2026 · Kızıl Kum.** Arenada "Kum ve Tunç"un yerini aldı. 100 BPM, 32 ölçü, 77 saniye. Ortalama düzeyi 13 dB daha düşük, vuruş sesleri öne çıkıyor. `node tools/muzik/render.mjs <dosya.mp3> --dovus` parçayı dövüş sesleriyle birlikte dosyaya çevirir.
+
 - [x] **25 Aralık 2026 · Kum ve Tunç.** 114 BPM, 32 ölçü, boru, davul, lavta ve lir. Arena müziği tur başında yeniden başlamaz. Sonuç ekranında şehir teması sonraki ölçüye döner.
 
 - [x] **25 Aralık 2026 · Avluda Akşam.** 32 ölçülük sözsüz tema Web Audio ile oyunda üretiliyor. Gece vurmalılar hafifliyor. Ayarlar menüsünde ses düzeyi, klavyede M kısayolu var. Çevrimdışı sürümde de çalışıyor. İki yeni test ölçüleri ve ses dengelerini denetliyor.
+
+### Ses efektleri
+
+- [x] **27 Aralık 2026 · Dövüş sesleri.** Kılıç, kalkan, ete isabet, erkek ve kadın bağırması temas anında çalıyor. Bağırma yalnızca isabet eden ağır vuruşta. Aynı ses düzeyini ve M kısayolunu müzikle paylaşıyor. Az harekette ve 2D yedekte de çalışıyor. Çevrimdışı pakete 0,13 MB ekledi.
+- [ ] ElevenLabs koşulları (18 Aralık 2026, Ek 4) sesleri oyunun içinde kullanmaya izin veriyor, tek başına dosya olarak dağıtmayı yasaklıyor. Oyun yayımlanmadan önce deponun görünürlüğüne ve `src/sound/*.mp3` dosyalarının yerine yeniden bak. Ticari kullanım ücretli plan istiyor.
 
 ### P0 · Geri dönüş ve kayıt koruması
 

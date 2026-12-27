@@ -51,6 +51,7 @@ Emre 26 Aralık 2026'da oyundan video değiştirmeyi ve tekrar oynatma düğmesi
 | Hareket denemeleri | Talim için `src/arena/main.ts` ve `prototype.js`. Ana oyunla ortak `athlete.js` klip oynatıcısı. Üretim `tools/build_gladiator.py` (`gladiator.py` gövde ve hareketler, `portrait.py` yalnız Cassius'un yüzü ve dokuları), kaynaklar `ASSETS.md`, testler `tests/prototype.test.mjs`, `tests/portrait.test.mjs`, `tests/appearance.test.mjs` ve `tests/arena.test.mjs`. |
 | Şehir hayatı | `src/stories.ts` meydan seçimleri, `src/guild.ts` vardiya, ücret, mini oyun ve talim |
 | Müzik | `src/music/score.ts` şehir ve gece teması, `arena.ts` özgün savaş müziği, `ensemble.ts` Web Audio enstrümanları, `player.ts` tek ses bağlamı ve zamanlama. Ses düzeyi ve sessiz tercihleri ayrı `ludus-music` anahtarında tutulur. |
+| Dövüş sesleri | `src/sound/blows.ts` hangi temasta ne çalacağı (DOM yok), `bank.ts` beş MP3. Müzikle aynı ses bağlamı ve düzey, `src/music/player.ts` içinden çalar. Kaynak `ASSETS.md`, test `tests/sound.test.mjs` |
 | Sanat | `src/art.ts`, `src/art/`, `src/game.css`, `src/hud.css` şehir ekranının tabelaları, üst şeritleri ve menüsü, `src/cinema.css` |
 | Sahneler | `src/shops/` yüzler, gövdeler, araçlar, pozlar, ışık ve gölge. `src/cinema.ts` sahneyi dükkânla birlikte açar ve durdurur |
 | Taverna odası | `src/tavern/` içine girilen oda. `patrons.ts` müşteriler ve kararlar, `layout.ts` oturaklar ve yol bulma, `visit.ts` ekran ve etkileşim, `room.js` çizim. WebGL 2 yoksa eski panel. Test `tests/tavern.test.mjs` |
