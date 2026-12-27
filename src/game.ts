@@ -424,8 +424,8 @@ function town() {
   if (s.met === s.day) spot.remove?.();
   else if (spot) {
     spot.innerHTML = '<span>!</span>';
-    spot.setAttribute?.('aria-label', 'Meydan · ' + encounter()[0]);
-    spot.title = encounter()[0];
+    // What waits there stays a surprise until it is opened.
+    spot.setAttribute?.('aria-label', 'Meydanda bir olay var');
   }
   preview(world.querySelector('.portrait'), playerOutfit(s), 'icon');
   livingTown();
