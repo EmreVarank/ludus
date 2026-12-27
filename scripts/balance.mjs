@@ -1,5 +1,10 @@
 import { pathToFileURL } from 'node:url';
 import { s, newGame, rival, foes, maxHp, gain, price, power, begin, resolveTurn } from '../src/rules.ts';
+import { terms, unarmoured } from '../src/terms.ts';
+
+// --term=N plays every match under those terms.
+const term = Number(process.argv.find((a) => a.startsWith('--term='))?.slice(7) ?? 0);
+if (!terms[term]) throw Error('Bilinmeyen sözleşme');
 
 // Free overnight rest, first wins only, no work, quests, training or friendship bonuses.
 const builds = [
@@ -142,7 +147,7 @@ function generator(seed) {
 }
 export function trial({ hero }, policy, runs, seed) {
   let random, draw;
-  let wins = 0, turns = 0;
+  let wins = 0, turns = 0, dull = 0;
   const roll = () => {
     draw++;
     return random();
@@ -151,6 +156,7 @@ export function trial({ hero }, policy, runs, seed) {
     random = generator(seed + Math.imul(i, 0x9e3779b1));
     Object.assign(s, hero, { log: [] });
     begin();
+    if (term) Object.assign(s.fight, { term, ...(term === unarmoured && { plate: 0 }) });
     while (s.fight) {
       if (s.fight.turn > 150) throw Error('Dövüş bitmedi');
       draw = 0;
@@ -159,8 +165,9 @@ export function trial({ hero }, policy, runs, seed) {
       turns++;
     }
     wins += Number(s.result.win);
+    dull += Number(!!s.result.dull);
   }
-  return { wins, turns };
+  return { wins, turns, dull };
 }
 function scores(scenario, strategies, runs, seed) {
   const result = {};

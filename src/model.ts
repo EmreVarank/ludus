@@ -39,6 +39,8 @@ interface Fight {
   boon?: 'focus' | 'gold';
   /** Armour points left. Full at the start of every fight. */
   plate?: number;
+  /** Terms of the match, an index into `terms`. Missing means the plain one. */
+  term?: number;
   /** Helmets knocked off: player, rival. */
   bare?: boolean[];
 }
@@ -52,6 +54,9 @@ interface Result {
   r: { name: string };
   turn: number;
   msg: string;
+  /** Terms of the match and whether a dull show cost half the purse. */
+  term?: number;
+  dull?: boolean;
   /** What the stands want for the beaten rival, and what the player chose. */
   wish?: 'spare' | 'show';
   fate?: 'ask' | 'spare' | 'show';

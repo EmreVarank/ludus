@@ -60,6 +60,7 @@ import {
 } from './tavern/visit';
 import { startBattle, playTurn } from './battle';
 import { warmLive } from './arena/live';
+import { offers, purse, terms } from './terms';
 import { bindMusic, musicRow, musicScene, startMusic, toggleMusic } from './music/player';
 import { playerOutfit, rivalOutfit } from './appearance';
 import { prepareBodies } from './arena/bodies.js';
@@ -143,6 +144,39 @@ function moveLabel([n, c, hit, plus]: ReturnType<typeof options>[number], i: num
 function moveDisabled(i: number, cost: number) {
   const f = s.fight;
   return f.focus < cost || (i === 4 && f.cast) || (i === 3 && (f.used || !s.salve || s.hp === maxHp()));
+}
+/** Three banners: the terms of the match and what each one pays. */
+let term = 0;
+function contracts(gold: number, fame: number) {
+  const list = offers(s.day, s.rank);
+  if (!list.includes(term)) term = 0;
+  return (
+    '<div class="contracts" role="radiogroup" aria-label="Maçın kuralı">' +
+    list
+      .map((i) => {
+        const t = terms[i],
+          paid = purse(i, gold, fame, fullCrowd);
+        return (
+          '<button role="radio" aria-checked="' +
+          (i === term) +
+          '" data-do="term:' +
+          i +
+          '" style="--cloth:' +
+          t.color +
+          '"><span><b>' +
+          t.name +
+          '</b><em>' +
+          t.rule +
+          '</em><span class="pay">' +
+          coins(paid.gold) +
+          icon(13) +
+          paid.fame +
+          '</span></span></button>'
+        );
+      })
+      .join('') +
+    '</div>'
+  );
 }
 let active = '',
   locked = true, // until the first screen is up
@@ -464,14 +498,8 @@ function openPanel(id: string, keep = false) {
         ' can · ' +
         r.atk +
         ' saldırı</strong></div></div>' +
-        '<div class="loot">' +
-        coins(r.gold) +
-        icon(13) +
-        (r.i + 1) * 10 +
-        '<span>+' +
-        r.xp +
-        ' TP</span></div>' +
         (s.hp < maxHp() * 0.55 ? '<footer>Canın düşük. ' + btn('Hamama git', 'bath') + '</footer>' : '') +
+        contracts(r.gold, (r.i + 1) * 10) +
         btn('Dövüşe başla &nbsp; ' + energy(2), 'begin', low(2), 'primary') +
         restHint(2);
       break;
@@ -845,7 +873,9 @@ function arena() {
     '"></div></section></div>' +
     '<div class="tip"><strong>' +
     audience().toLocaleString('tr-TR') +
-    ' seyirci</strong><span class="focus crowd"></span></div>' +
+    ' seyirci</strong><span class="focus crowd"></span>' +
+    (f.term ? '<small class="term">' + terms[f.term].name + '</small>' : '') +
+    '</div>' +
     '<div class="cheer" hidden role="group" aria-label="Tribün coştu"><b>Tribün coştu!</b>' +
     btn('+2 odak', 'cheer:0') +
     btn('+%25 altın', 'cheer:1', false, 'quiet') +
@@ -876,7 +906,7 @@ function arena() {
 }
 function result() {
   musicScene(isNight() ? 'night' : 'city');
-  const { win, xp, gold, fame, levels, boss, r, turn, msg, fate, wish } = s.result;
+  const { win, xp, gold, fame, levels, boss, r, turn, msg, fate, wish, term: deal, dull } = s.result;
   world.className = 'fight end ' + fightHour();
   world.innerHTML =
     '<section class="outcome">' +
@@ -887,8 +917,11 @@ function result() {
     r.name +
     ' · ' +
     turn +
-    ' tur</p><p>' +
+    ' tur' +
+    (deal ? ' · ' + terms[deal].name : '') +
+    '</p><p>' +
     msg +
+    (dull ? ' Tribün sıkıldı, kesenin yarısı gitti.' : '') +
     '</p><div class="loot">' +
     coins(gold) +
     icon(13) +
@@ -986,9 +1019,15 @@ function act(input: string) {
       break;
     case 'city':
       return close();
+    case 'term':
+      term = i;
+      openPanel('arena', true);
+      panel.querySelector<HTMLElement>('[data-do="term:' + i + '"]')?.focus();
+      return;
     case 'begin':
       dismissPanel();
-      begin();
+      begin(term);
+      term = 0;
       save();
       render();
       if (s.fight && !s.calm && !matchMedia('(prefers-reduced-motion: reduce)').matches) {

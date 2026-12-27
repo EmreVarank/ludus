@@ -1,3 +1,4 @@
+import { terms } from './terms.ts';
 import { featureOptions, normalizeFeatures } from './appearance.ts';
 import type { Features, GameSave } from './model';
 
@@ -116,6 +117,7 @@ function validateProgress(g: GameSave) {
     if (f.plate !== undefined) integer(f.plate, 'fight.plate');
     if (f.last !== undefined) integer(f.last, 'fight.last', 0, 4);
     if (f.tired !== undefined) integer(f.tired, 'fight.tired', 0, 3);
+    if (f.term !== undefined) integer(f.term, 'fight.term', 0, terms.length - 1);
     if (f.cracks !== undefined) integer(f.cracks, 'fight.cracks', 0, 2);
     check(f.boon === undefined || f.boon === 'focus' || f.boon === 'gold', 'fight.boon');
     for (const plan of [f.plan, f.next, f.previous]) {
@@ -130,6 +132,8 @@ function validateProgress(g: GameSave) {
     check(typeof r.win === 'boolean' && typeof r.boss === 'boolean', 'result');
     integer(r.turn, 'result.turn', 1);
     for (const n of [r.gold, r.xp, r.fame, r.levels]) integer(n, 'result');
+    if (r.term !== undefined) integer(r.term, 'result.term', 0, terms.length - 1);
+    check(r.dull === undefined || typeof r.dull === 'boolean', 'result.dull');
     check(r.fate === undefined || ['ask', 'spare', 'show'].includes(r.fate), 'result.fate');
     check(r.wish === undefined || ['spare', 'show'].includes(r.wish), 'result.wish');
     // The rival of the last win is read from the rank.

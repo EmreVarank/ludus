@@ -3,6 +3,7 @@ import { openSave } from './save-store.ts';
 import type { Hour, Move, Reward } from './model';
 import { rivalOutfit } from './appearance.ts';
 import { excitement, finisherCost, fullCrowd, fullPoise, helmetLoss, platesOf, shaken, tendency } from './tactics.ts';
+import { fury, offers, purse, unarmoured } from './terms.ts';
 
 const gear: [string, number, number][][] = [
   [
@@ -160,8 +161,8 @@ function rival() {
   };
 }
 export const fightCost = 2;
-function begin() {
-  if (s.energy < fightCost || !s.hp || s.fight) return;
+function begin(term = 0) {
+  if (s.energy < fightCost || !s.hp || s.fight || !offers(s.day, s.rank).includes(term)) return;
   const r = rival();
   s.energy -= fightCost;
   s.fight = {
@@ -174,7 +175,8 @@ function begin() {
     // A rival who was spared starts with care.
     poise: [fullPoise, s.fates?.[r.i] === 1 ? fullPoise - 1 : fullPoise],
     crowd: 0,
-    plate: maxPlate(),
+    plate: term === unarmoured ? 0 : maxPlate(),
+    ...(term && { term }),
   };
 }
 const poise = () => s.fight?.poise ?? [fullPoise, fullPoise];
@@ -235,14 +237,14 @@ function judge(i: number) {
 function incoming(p: string) {
   const { i, atk: strength } = rival(),
     f = s.fight;
-  let atk = strength;
+  let atk = strength * fury(f?.term ?? 0, f?.turn ?? 1, true);
   if (i === 1 && p === 'h') atk *= 1 - 0.1 * (f?.tired ?? 0);
   if (i === 3 && p === 'l' && f && poise()[1] === fullPoise) atk *= 1.2;
   return p === 'g' || p === 's'
     ? 0
     : p === 'p'
       ? Math.ceil(atk * 0.8)
-      : Math.max(1, Math.ceil(atk * (p === 'h' ? 1.85 : 1)) - armor());
+      : Math.max(1, Math.ceil(atk * (p === 'h' ? 1.85 : 1)) - (f?.term === unarmoured ? 0 : armor()));
 }
 // The menu only gets base values. Resolve the opponent's move after validation.
 function options(plan = ''): Move[] {
@@ -251,7 +253,7 @@ function options(plan = ''): Move[] {
     open = !!f?.stagger,
     // The curved blade flows from one quick cut into the next.
     flow = weapon === 1 && f?.last === 0 ? 1.2 : 1;
-  const a = power(),
+  const a = power() * fury(f?.term ?? 0, 1, false),
     attack = plan ? incoming(plan) : 0;
   const heavy = plan === 'h',
     guard = plan === 'g',
@@ -353,8 +355,10 @@ function resolveTurn(index: number, random = Math.random) {
   if (!s.hp || !f.hp) {
     const win = !f.hp,
       xp = win ? r.xp : 15,
-      gold = win ? Math.round(r.gold * (f.boon === 'gold' ? 1.25 : 1)) : 10,
-      fame = win ? (r.i + 1) * 10 : 0;
+      term = f.term ?? 0,
+      paid = purse(term, r.gold * (f.boon === 'gold' ? 1.25 : 1), (r.i + 1) * 10, f.crowd),
+      gold = win ? paid.gold : 10,
+      fame = win ? paid.fame : 0;
     s.gold += gold;
     s.fame += fame;
     if (win) s.rank++;
@@ -370,6 +374,7 @@ function resolveTurn(index: number, random = Math.random) {
     );
     learn(r.i, 1);
     s.result = { win, xp, gold, fame, levels, boss: win && r.i === 5, r, turn: f.turn, msg };
+    if (term) Object.assign(s.result, { term, ...(win && paid.dull && { dull: true }) });
     // A good fight earns the beaten one a second chance.
     if (win) Object.assign(s.result, { fate: 'ask', wish: f.crowd >= 3 ? 'spare' : 'show' });
     s.fight = null;
