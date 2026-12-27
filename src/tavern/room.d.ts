@@ -10,6 +10,8 @@ export interface Anchor {
 }
 export interface Room {
   canvas: HTMLCanvasElement;
+  /** Resolves when the room can be drawn without a freeze. */
+  ready(): Promise<boolean>;
   enter(outfit: Outfit, at: Point, calm: boolean): void;
   setHour(hour: Hour): void;
   setGuests(guests: Guest[]): void;
