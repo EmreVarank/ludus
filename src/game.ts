@@ -1,3 +1,4 @@
+import { seal } from './seal.ts';
 import { stopTrip, livingTown, startWalk, trip, warmTown } from './plaza';
 import {
   s,
@@ -423,7 +424,7 @@ function town() {
   const spot = world.querySelector<HTMLElement>('.square');
   if (s.met === s.day) spot.remove?.();
   else if (spot) {
-    spot.innerHTML = '<span>!</span>';
+    spot.innerHTML = seal();
     // What waits there stays a surprise until it is opened.
     spot.setAttribute?.('aria-label', 'Meydanda bir olay var');
   }
