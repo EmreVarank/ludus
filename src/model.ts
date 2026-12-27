@@ -1,4 +1,5 @@
 import type { Touch } from './people';
+import type { Ties } from './ties';
 import type { Kit } from './sound/blows';
 /** Hours of the day that have their own light. */
 export type Hour = 'day' | 'evening' | 'night';
@@ -120,6 +121,9 @@ export interface GameSave {
   known?: number[];
   /** How each rival was treated after the last defeat: 0 never, 1 spared, 2 shown off. */
   fates?: number[];
+  /** What single people think of the player, and the day somebody was last made up with. */
+  ties?: Ties;
+  amends?: number;
   /** Learned steps of the three paths. */
   perks?: number[];
   /** The last cold plunge: its day and the energy it gave. */

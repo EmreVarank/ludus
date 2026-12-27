@@ -1,3 +1,5 @@
+import { people } from './people.ts';
+import { limit } from './ties.ts';
 import { terms } from './terms.ts';
 import { sound } from './paths.ts';
 import { featureOptions, normalizeFeatures } from './appearance.ts';
@@ -163,6 +165,14 @@ function validateProgress(g: GameSave) {
       integer(days[i], 'tavern.days', made.length ? 1 : 0, made.length ? g.day : 0);
     });
   }
+  if (g.ties !== undefined) {
+    object(g.ties, 'ties');
+    for (const [key, n] of Object.entries(g.ties)) {
+      check(Object.hasOwn(people, key), 'ties');
+      integer(n, 'ties', -limit, limit);
+    }
+  }
+  if (g.amends !== undefined) integer(g.amends, 'amends', 1, g.day);
   for (const key of ['known', 'fates'] as const) {
     const values = g[key];
     if (values === undefined) continue;

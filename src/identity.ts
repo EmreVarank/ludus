@@ -323,9 +323,9 @@ function rack(t: number, bag = false) {
           (plating[t][i] ? '<small class="trait">+' + plating[t][i] + ' zırh</small>' : '') +
           (!t && traits[i] ? '<small class="trait">' + traits[i] + '</small>' : '') +
           btn(
-            current ? 'Kuşanıldı' : own ? 'Kuşan' : onSale(i) ? coins(cost) + ' Satın al' : league() < leagueOf(i) ? leagueOf(i) + '. ligde açılır' : 'Sana satmıyor',
+            current ? 'Kuşanıldı' : own ? 'Kuşan' : onSale(i, t) ? coins(cost) + ' Satın al' : league() < leagueOf(i) ? leagueOf(i) + '. ligde açılır' : 'Sana satmıyor',
             'equip:' + t + ':' + i,
-            current || (!own && (s.gold < cost || !onSale(i))),
+            current || (!own && (s.gold < cost || !onSale(i, t))),
             current ? 'quiet' : '',
           ) +
           '</section>'

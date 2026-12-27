@@ -15,7 +15,7 @@ function shop() {
     // The cheapest next step in any slot keeps the whole set growing together.
     const steps = gear
       .map((_, t) => [t, s.gear[t] + 1])
-      .filter(([t, i]) => i <= caps[t] && onSale(i))
+      .filter(([t, i]) => i <= caps[t] && onSale(i, t))
       .sort((a, b) => price(...a) - price(...b));
     if (!steps.length || price(...steps[0]) > s.gold) return;
     const [t, i] = steps[0];

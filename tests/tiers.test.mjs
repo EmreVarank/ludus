@@ -98,7 +98,7 @@ test('Her yuvada yedi seviye vardır, her seviye öncekinden güçlü ve pahalı
 test('Platin ikinci ligde, elmas üçüncüde, tanrısal dördüncüde satışa çıkar', () => {
   const opens = (rank) => {
     Object.assign(s, newGame(), { rank });
-    return [1, 2, 3, 4, 5, 6, 7].filter(onSale);
+    return [1, 2, 3, 4, 5, 6, 7].filter((i) => onSale(i, 1));
   };
   assert.deepEqual(opens(0), [1, 2, 3, 4]);
   assert.deepEqual(opens(6), [1, 2, 3, 4, 5]);

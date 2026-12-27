@@ -1586,3 +1586,34 @@ dialog.bill {
   color: inherit;
   white-space: nowrap;
 }
+
+/* People who remember the player. */
+.tie .mark {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border: 2px solid #59b8ef;
+  border-radius: 50%;
+  background: #173f5c;
+  color: #dff3ff;
+  font-size: 1.05rem;
+}
+.tie.cold .mark {
+  border-color: #e2583e;
+  background: #571410;
+  color: #ffe0d6;
+}
+.tie em {
+  font-style: normal;
+  font-size: 0.9rem;
+  color: #a5dcff;
+}
+.tie.cold em {
+  color: #ff9d87;
+}
+.tie-change {
+  color: #ffdc8d;
+  white-space: nowrap;
+}

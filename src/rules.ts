@@ -1,3 +1,5 @@
+import { change, firm, rivals, smith } from './ties.ts';
+import { people, type PersonKey, type Touch } from './people.ts';
 import { deed, feared, infamy, morning, side, standing, withheld } from './karma.ts';
 import { newGame } from './save-format.ts';
 import { openSave } from './save-store.ts';
@@ -147,7 +149,28 @@ const armor = () => val(1) + val(5) + s.stat[4];
 const maxPlate = () => Math.round(platesOf(s.gear) * (knows(strap) ? 1.25 : 1));
 const plate = () => Math.min(maxPlate(), s.fight?.plate ?? maxPlate());
 const crit = () => 5 + s.stat[2] * 5 + val(4);
-const price = (t: number, i: number) => Math.ceil((gear[t][i][2] * (100 - discount())) / 100);
+const tie = (key: PersonKey) => s.ties?.[key] ?? 0;
+/** People remember what was done to them. */
+export function touch(who?: Touch) {
+  if (who) s.ties = change(s.ties ?? {}, who);
+}
+/** A small fee in a shop follows the owner's feelings, one coin a step. */
+export const fee = (key: PersonKey, coins: number) => coins - tie(key);
+export const amendsCost = 10;
+/** Once a day a gift wins back somebody the player wronged. Rivals settle it in the arena. */
+export const canAmend = (key: PersonKey) =>
+  tie(key) < 0 && people[key].group !== 'rival' && s.amends !== s.day && s.gold >= amendsCost;
+export function amend(key: PersonKey) {
+  if (!Object.hasOwn(people, key) || !canAmend(key)) return false;
+  s.gold -= amendsCost;
+  s.amends = s.day;
+  touch({ [key]: 1 });
+  record(people[key].name + ' ile aranı düzelttin.');
+  return true;
+}
+/** 1 grateful, 2 angry, 0 neither. Feelings count first, then how the last match ended. */
+export const grudge = (i: number) => (tie(rivals[i]) ? (tie(rivals[i]) > 0 ? 1 : 2) : (s.fates?.[i] ?? 0));
+const price = (t: number, i: number) => Math.ceil((gear[t][i][2] * (100 - discount() - 2 * tie(smith(t)))) / 100);
 function record(message: string) {
   s.log.unshift(s.day + '. gün · ' + message);
   s.log.length = Math.min(40, s.log.length);
@@ -175,7 +198,7 @@ function rival() {
     title,
     hp: hp + 145 * k,
     // A rival shown off to the stands comes back angry.
-    atk: Math.round((atk + 14 * k) * (s.fates?.[i] === 2 ? 1.1 : 1)),
+    atk: Math.round((atk + 14 * k) * (grudge(i) === 2 ? 1.1 : 1)),
     pattern,
     quote,
     gate: gatePay(),
@@ -197,7 +220,7 @@ function begin(term = 0) {
     words: 'Sıra sende. Hamleni seç.',
     used: false,
     // A rival who was spared starts with care, and so does one who fears the name.
-    poise: [fullPoise, s.fates?.[r.i] === 1 || feared(s.love) ? fullPoise - 1 : fullPoise],
+    poise: [fullPoise, grudge(r.i) === 1 || feared(s.love) ? fullPoise - 1 : fullPoise],
     crowd: knows(darling) ? 2 : 0,
     plate: term === unarmoured ? 0 : maxPlate(),
     ...(term && { term }),
@@ -271,6 +294,7 @@ function judge(i: number) {
   }
   s.fates ??= Array(6).fill(0);
   s.fates[foe] = i ? 2 : 1;
+  touch({ [rivals[foe]]: i ? -1 : 1 });
   record(r.r.name + (i ? ' tribüne gösterildi.' : ' elinden tutulup kaldırıldı.'));
   save();
   return true;
@@ -496,8 +520,12 @@ gear.push(
 /** Bronze to gold is always on the shelf. Each finer metal waits for the next league. */
 export const leagueOf = (level: number) => Math.max(1, level - 3);
 /** The smiths keep their finest work from somebody they distrust. */
-export const refused = (level: number) => level >= withheld(s.love);
-export const onSale = (level: number) => league() >= leagueOf(level) && !refused(level);
+export const keptFrom = (slot: number) => {
+  const own = tie(smith(slot));
+  return own >= firm ? Infinity : Math.min(withheld(s.love), own <= -firm ? 7 : Infinity);
+};
+export const refused = (level: number, slot: number) => level >= keptFrom(slot);
+export const onSale = (level: number, slot: number) => league() >= leagueOf(level) && !refused(level, slot);
 const categories = ['Silah', 'Gövde', 'Miğfer', 'Bilek', 'Çizme', 'Kalkan'];
 const effects = ['saldırı', 'savunma', 'can', 'saldırı', 'kritik', 'savunma'];
 export const saves = openSave(gear.map((slot) => slot.length));
@@ -594,6 +622,7 @@ function resetSave() {
 }
 export {
   s,
+  tie,
   audience,
   gatePay,
   signed,

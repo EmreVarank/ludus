@@ -23,15 +23,15 @@ test('İyilik ve kötülük üçer basamaktır ve çubukta sırayla ilerler', ()
 test('Kötü adla en iyi metaller satılmaz, iyilikle kapı yeniden açılır', () => {
   for (const [love, best] of [[0, 7], [-8, 6], [-15, 5], [-40, 4]]) {
     set(love, { rank: 18 });
-    assert.deepEqual([1, 2, 3, 4, 5, 6, 7].filter(R.onSale).at(-1), best);
+    assert.deepEqual([1, 2, 3, 4, 5, 6, 7].filter((i) => R.onSale(i, 1)).at(-1), best);
     if (love) {
       s.love += toTrust(love);
-      assert.ok(R.onSale(best + 1), love + ' için söylenen iyilik kapıyı açmalı');
+      assert.ok(R.onSale(best + 1, 1), love + ' için söylenen iyilik kapıyı açmalı');
     }
   }
   // Neither a good name nor a bad one opens a metal before its league.
   set(100, { rank: 0 });
-  assert.ok(!R.onSale(5));
+  assert.ok(!R.onSale(5, 1));
 });
 test('Ad kötüleştikçe fiyat artar, haydut korkutur ve daha çok kapı parası toplar', () => {
   const prices = [-40, -15, -8, 0, 8, 15, 40].map((love) => (set(love), R.price(1, 4)));
