@@ -161,6 +161,7 @@ Kaynak kapsamı `README.md`, giriş ve yapılandırma, `src/` altındaki 12 Type
 
 ### P1 · Şehir, mobil ve performans
 
+- [x] **27 Aralık 2026.** Şehirde ayak teması haritanın derinliğine ve ekran oranına göre hesaplanıyor. Yayalar viraj ve boy farkına göre adım atıyor. `tests/road-contact.test.mjs` içinde Cassius ve Valeria'nın üç rotada ölçülen en yüksek çizme ucu kayması 16,4 cm'den 2,9 cm'ye düştü. Yaya temas hedeflerinde ortalama 1,1 cm, en yüksek 5,7 cm kayma ölçüldü. Tarayıcıda altı dükkân yolu ve arena yolu sabah, ikindi ve gece, Cassius ve Valeria ile, farklı pencere boyutlarında eski sürümle karşılaştırıldı, bozulma görülmedi.
 - [x] **26 Aralık 2026.** Oyuncu yürüyüşü tavernada ve şehirde yenilendi: ivmeli kalkış ve duruş, adımla dönüş, yerinde kalan ayaklar, doğru yönde dönen kalça ve omuz. Kare süresi Emre'nin bilgisayarında ölçülmedi.
 - [x] **27 Aralık 2026.** Tavernanın ekran kartı yükü yarıya indi. Arenada dövüşçülere mürekkep kontur ve meşale ışığı geldi. Dövüş artık başladığı vakitte geçiyor: gündüz, ikindi veya gece.
 - [x] **27 Aralık 2026.** Taverna açılırken oyun uzun süre donmuyor. Oda küçük adımlarla kuruluyor, çizim programları hazır olmadan ilk kare çizilmiyor. Intel UHD'de en uzun donma ilk girişte yaklaşık 3,3 saniyeden 0,5 saniyeye, sayfa yenilendikten sonraki girişte 0,8–1,1 saniyeden 0,2–0,3 saniyeye indi. 100 ms hedefi henüz tutmuyor.

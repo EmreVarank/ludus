@@ -4,7 +4,8 @@ import { lighting } from '../arena/gladiator.js';
 import { sculpt, ink } from '../arena/forge.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { strider } from '../arena/stride.js';
-import { scaleAt } from './stroll.ts';
+import { streetFoot } from './life.ts';
+import { scaleAt, tilt, roadContact } from './stroll.ts';
 import { castShadow, aim } from './shadow.js';
 import { glowAt, palette } from './grounds.ts';
 
@@ -216,7 +217,9 @@ function citizen(kind) {
   head.position.set(0.027, 0.631, 0);
   const joints = [-1, 1].map((side) => {
     const hip = pivot(root, 0, 0.879, 0.091 * side),
-      knee = pivot(hip, 0, -0.403, 0);
+      knee = pivot(hip, 0, -0.403, 0),
+      ankle = pivot(knee, 0, -0.405, 0),
+      shoe = pivot(ankle, 0, 0.405, 0);
     const shoulder = pivot(body, 0, 0.408, side * 0.201);
     const elbow = pivot(shoulder, 0, -0.275, 0);
     if (!long)
@@ -235,12 +238,6 @@ function citizen(kind) {
         [-0.114, 0.08, 0.071, -0.015],
         [0.025, 0.062],
       ]);
-      shape(leather, [
-        [-0.478, 0.125, 0.064, 0.053],
-        [-0.435, 0.129, 0.064, 0.049],
-        [-0.413, 0.089, 0.052, 0.037],
-        [-0.377, 0.048, 0.053],
-      ]);
       for (const h of [-0.35, -0.29]) band(leather, h, 0.062, 0.062, 0.026);
       if (guard)
         shape('#a86a34', [
@@ -248,6 +245,14 @@ function citizen(kind) {
           [-0.112, 0.089],
           [0.03, 0.043, 0.067, 0.045],
         ]);
+    });
+    sculpt(shoe, ({ shape }) => {
+      shape(leather, [
+        [-0.478, 0.125, 0.064, 0.053],
+        [-0.435, 0.129, 0.064, 0.049],
+        [-0.413, 0.089, 0.052, 0.037],
+        [-0.377, 0.048, 0.053],
+      ]);
     });
     sculpt(shoulder, ({ shape, band }) => {
       shape(skin, [
@@ -294,21 +299,27 @@ function citizen(kind) {
         );
       }
     });
-    return { hip, knee, shoulder, elbow, side };
+    return { hip, knee, ankle, shoulder, elbow, side };
   });
   function pose(t, phase, activity, chat) {
-    const sway = Math.sin(phase) * activity;
-    body.position.y = 0.871 + 0.027 * Math.abs(sway) + 0.007 * Math.sin(t * 3);
+    const sway = Math.cos(phase - 0.125) * activity;
+    const height = activity ? 0.812 + 0.055 * (1 - Math.cos(2 * phase - 0.25)) / 2 : 0.87;
+    body.position.y = height + 0.007 * Math.sin(t * 3);
     body.rotation.set(0.033 * sway, 0.119 * sway, -0.038 - 0.037 * activity);
     head.rotation.set(
       0,
       0.22 * Math.sin(0.92 * t + kind) + chat * 0.19,
       0.051 * Math.sin(t * 3.3) - chat * 0.124,
     );
-    for (const { hip, knee, shoulder, elbow, side } of joints) {
+    for (const { hip, knee, ankle, shoulder, elbow, side } of joints) {
       const step = side * sway;
-      hip.rotation.z = 0.408 * step + 0.087 * activity;
-      knee.rotation.z = -0.073 - 0.594 * Math.max(0, side * Math.cos(phase)) * activity;
+      const { forward, lift } = streetFoot(phase, side, activity);
+      const down = height - 0.073 - lift;
+      hip.position.y = height;
+      const bend = Math.acos(T.MathUtils.clamp((forward ** 2 + down ** 2 - 0.403 ** 2 - 0.405 ** 2) / (2 * 0.403 * 0.405), -1, 1));
+      hip.rotation.z = Math.atan2(forward, down) + Math.atan2(0.405 * Math.sin(bend), 0.403 + 0.405 * Math.cos(bend));
+      knee.rotation.z = -bend;
+      ankle.rotation.z = bend - hip.rotation.z;
       shoulder.rotation.z = cargo ? 0.367 : guard && side === 1 ? 0.46 : -0.31 * step - 0.09 + 0.27 * chat;
       shoulder.rotation.x = -side * 0.133;
       elbow.rotation.z = cargo
@@ -500,16 +511,18 @@ export function population(lost) {
       identity = id;
     }
     const node = champion.root;
-    rig.pose(hero.state, t);
+
     node.position.set(hero.x - 793, 496 - hero.y, 2 * (hero.y - 550) + 8);
     const scale = scaleAt(hero.y);
     const ratio = (1.6 * height) / width;
+    const widthFactor = T.MathUtils.clamp(ratio, 0.72, 1.68);
+    rig.pose(hero.state, t, roadContact, widthFactor);
     node.scale.set(
-      scale * hero.outfit.build * Math.min(1.68, ratio),
-      scale * hero.outfit.height * Math.min(1, 1.68 / ratio),
+      scale * hero.outfit.build * widthFactor,
+      scale * hero.outfit.height * Math.min(1, 1.68 / ratio) * Math.cos(0.235) / Math.cos(tilt),
       scale,
     );
-    node.rotation.set(0.235, hero.state.heading, 0);
+    node.rotation.set(tilt, hero.state.heading, 0);
     // By day the sun leads. At night the closest flames take its place.
     const night = look.key === 'Gece' ? 1 : 0;
     key.color.setRGB(1, night ? 0.62 : 0.84 * look.key3[1], night ? 0.3 : 0.66 * look.key3[2]);
@@ -544,10 +557,10 @@ export function population(lost) {
         actor = get(kind, i);
       actor.node.visible = true;
       actor.node.position.set(x - 793, 496 - y, 2 * (y - 550));
-      actor.node.rotation.x = 0.29;
+      actor.node.rotation.x = tilt;
       const scale = size / 1.69;
       const aspect = (1.6 * h) / w;
-      actor.node.scale.set(scale * Math.min(1.76, aspect), scale * Math.min(1, 1.76 / aspect), scale);
+      actor.node.scale.set(scale * Math.min(1.76, aspect), scale * Math.min(1, 1.76 / aspect) * Math.cos(0.29) / Math.cos(tilt), scale);
       actor.clone.rotation.y = -angle;
       actor.pose(clock + i * 1.49, phase, activity, chat);
       actor.glow = glowAt(x, y, look);

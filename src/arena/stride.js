@@ -130,7 +130,7 @@ export function strider(actor, { relaxed = false } = {}) {
   const euler = new T.Euler(0, 0, 0, 'YXZ');
   const turn = (pitch, yaw, roll = 0) => r.setFromEuler(euler.set(pitch, yaw, roll));
 
-  function pose(state, t) {
+  function pose(state, t, ground = null, width = 1) {
     restore();
     if (state.home && !relaxed) return actor.pose('Idle', t % breath, 1, t);
     actor.pose('Walk', state.clip, relaxed ? 1 : state.swing, t, t % breath);
@@ -180,8 +180,9 @@ export function strider(actor, { relaxed = false } = {}) {
       cos = Math.cos(state.heading);
     sides.forEach((s, i) => {
       const f = state.feet[i],
-        dx = f.x - state.x,
-        dz = f.z - state.z,
+        offset = ground?.(state, f),
+        dx = offset ? offset.x : f.x - state.x,
+        dz = offset ? offset.z : f.z - state.z,
         yaw = f.yaw - state.heading;
       // The boot rolls over its tip when it leaves and over its heel when it lands.
       const pivot = f.pitch > 0 ? tip : heel,
@@ -189,7 +190,7 @@ export function strider(actor, { relaxed = false } = {}) {
         n = Math.sin(f.pitch);
       const along = pivot - pivot * c + s.ankle * n;
       ankles[i].set(
-        (dx * cos - dz * sin) / breadth + Math.sin(yaw) * along,
+        (dx * cos - dz * sin) / (breadth * width) + Math.sin(yaw) * along,
         s.ankle * c + pivot * n + f.lift,
         dx * sin + dz * cos + Math.cos(yaw) * along,
       );

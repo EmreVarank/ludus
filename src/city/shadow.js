@@ -31,7 +31,7 @@ export const castShadow = () =>
         height=max(0.,(back*world).y);
         vec3 spread=world.xyz-foot-up*height;
         // The paving is seen from above, so the depth of the body becomes height on screen.
-        vec2 ground=foot.xy+vec2(spread.x,spread.y*.5-spread.z*.7)+drop*height;
+        vec2 ground=foot.xy+vec2(spread.x,spread.y)+drop*height;
         gl_Position=projectionMatrix*viewMatrix*vec4(ground,0.,1.);
       }`,
     fragmentShader: `
