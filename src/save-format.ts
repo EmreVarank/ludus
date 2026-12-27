@@ -144,7 +144,7 @@ function validateProgress(g: GameSave) {
   if (follow !== undefined && follow !== null) {
     object(follow, 'follow');
     integer(follow.day, 'follow.day', 1);
-    check([1, 2, 5, 9].includes(follow.id), 'follow.id');
+    check([1, 2, 5, 9, 17, 18, 23, 24, 26, 27].includes(follow.id), 'follow.id');
   }
   if (news !== undefined) {
     object(news, 'news');
