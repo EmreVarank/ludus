@@ -223,21 +223,14 @@ function learn(i: number, amount: number) {
   s.known ??= Array(6).fill(0);
   s.known[i] = Math.min(2, s.known[i] + amount);
 }
-const cheerReady = () => !!s.fight && !s.fight.boon && s.fight.crowd === fullCrowd;
-/** Focus is capped, so the offer shows what it really gives. */
-const cheerFocus = () => Math.min(2, 5 - (s.fight?.focus ?? 5));
-/** Once a fight, the roaring stands lift the player or fill the purse. */
-function cheer(i: number) {
-  if (!cheerReady()) return false;
-  const f = s.fight!,
-    gain = cheerFocus();
-  if (!i && !gain) return false;
-  f.boon = i ? 'gold' : 'focus';
-  if (!i) f.focus += gain;
-  f.crowd = 2;
-  f.words = i ? 'Tribün keseni dolduracak. Kazanırsan +%25 altın.' : 'Tribün adını haykırıyor. +' + gain + ' odak!';
-  save();
-  return true;
+/** Once a fight the roaring stands lift the player. With full focus they fill the purse, so nothing is wasted. */
+function cheer() {
+  const f = s.fight!;
+  if (f.boon || f.crowd !== fullCrowd) return;
+  const gain = Math.min(2, 5 - f.focus);
+  f.boon = gain ? 'focus' : 'gold';
+  f.focus += gain;
+  return gain ? '+' + gain + ' odak' : 'Kazanırsan +%25 altın';
 }
 /** Decide what happens to the beaten rival. Returns false when there is nothing to decide. */
 function judge(i: number) {
@@ -427,8 +420,10 @@ function resolveTurn(index: number, random = Math.random) {
       delete f.next;
     }
   }
+  const roar = s.fight ? cheer() : undefined;
+  if (roar) s.fight.words += ' Tribün coştu! ' + roar + '.';
   save();
-  return { hit, damage, soaked, healed, critical, plan, broke, finisher, bared, stood };
+  return { cheer: roar, hit, damage, soaked, healed, critical, plan, broke, finisher, bared, stood };
 }
 
 gear.push(
@@ -588,9 +583,6 @@ export {
   forget,
   learn,
   poise,
-  cheer,
-  cheerReady,
-  cheerFocus,
   judge,
   publicMood,
   goodwill,

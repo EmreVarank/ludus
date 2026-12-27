@@ -24,7 +24,7 @@
 }
 @font-face {
   font-family: Cinzel;
-  font-weight: 800;
+  font-weight: 500 900;
   src: url(./art/cinzel.woff2) format('woff2');
 }
 /* A bronze medallion over a ribbon. The picture stays inside its frame, also under the pointer. */
@@ -540,25 +540,6 @@
   background: #1d0d08d9;
   border-radius: 0.4em;
 }
-.cheer {
-  position: absolute;
-  z-index: 3;
-  left: 50%;
-  top: 21.5%;
-  transform: translateX(-50%);
-  display: flex;
-  align-items: center;
-  gap: 0.6em;
-  padding: 0.5em 0.9em;
-  background: var(--wood);
-  border: 2px solid var(--gold);
-  border-radius: 0.6em;
-  white-space: nowrap;
-}
-.cheer[hidden],
-.busy .cheer {
-  display: none;
-}
 .move.finisher:not(:disabled) {
   background: linear-gradient(#c9421c, #7a130b);
   box-shadow: 0 0 0 2px var(--gold), 0 0 18px #ff8a2e;
@@ -578,77 +559,8 @@
 }
 .fight.finale .duelHUD,
 .fight.finale .tip,
-.fight.finale .actions,
-.fight.struck .actions {
+.fight.finale .actions {
   opacity: 0;
-}
-.entrance {
-  position: absolute;
-  inset: 0;
-  z-index: 6;
-  overflow: hidden;
-  cursor: pointer;
-}
-.leaf {
-  position: absolute;
-  inset: 0 50% 0 0;
-  background:
-    radial-gradient(circle, #b98a52 0 0.55vh, #0c0605 0.75vh 0.95vh, #0000 1.1vh) 0 0 / 7vh 25vh,
-    linear-gradient(#0000 41%, #59483f 41% 41.8%, #2b201c 41.8% 58%, #120b09 58% 59.4%, #0000 59.4%) 0 0 / 100% 25vh,
-    linear-gradient(90deg, #1c0d07 0 3%, #0000 3%) 0 0 / 7vh 100%,
-    linear-gradient(90deg, #5b3219, #7a4522 40%, #4b2613);
-  box-shadow: inset -10px 0 30px #000a, 0 0 40px #000;
-  animation: swing-left 0.95s 1.55s cubic-bezier(0.6, 0, 0.3, 1) forwards;
-}
-.leaf + .leaf {
-  inset: 0 0 0 50%;
-  box-shadow: inset 10px 0 30px #000a, 0 0 40px #000;
-  animation-name: swing-right;
-}
-.herald {
-  position: absolute;
-  inset: auto 0;
-  top: 50%;
-  translate: 0 -50%;
-  width: min(88%, 34em);
-  margin-inline: auto;
-  padding: 1.2em 1.6em;
-  text-align: center;
-  background: var(--wood);
-  border: 2px solid var(--gold);
-  border-radius: 0.6em;
-  box-shadow: var(--frame);
-  animation: herald 1.9s ease-out forwards;
-}
-.herald h2 {
-  margin: 0;
-  font-size: 2.3em;
-  color: var(--gold);
-}
-.herald p {
-  margin: 0.5em 0;
-}
-@keyframes swing-left {
-  to {
-    transform: translateX(-101%);
-  }
-}
-@keyframes swing-right {
-  to {
-    transform: translateX(101%);
-  }
-}
-@keyframes herald {
-  0% {
-    opacity: 0;
-  }
-  12%,
-  80% {
-    opacity: 1;
-  }
-  100% {
-    opacity: 0;
-  }
 }
 @media (max-aspect-ratio: 1/1) {
   .poise i {
@@ -665,19 +577,7 @@
   .fight .tip {
     top: 20.5%;
   }
-  .cheer {
-    top: 30%;
-  }
 }
-@media (max-height: 590px) and (orientation: landscape) {
-  /* Beside the fighters, under the player's own panel. */
-  .cheer {
-    left: 4%;
-    top: 31%;
-    transform: none;
-  }
-}
-
 /* Slanted bars over the arena, without a panel. Armour takes the blows before health does. */
 .duelHUD::before {
   content: '';
@@ -818,28 +718,6 @@ section:last-child > .vital {
     max-width: none;
     left: 0 !important;
   }
-}
-
-/* A great blow: the stands fall dark, the fighters stay lit and the blow gets its name. */
-.gloom,
-.feat {
-  position: absolute;
-  opacity: 0;
-  pointer-events: none;
-}
-.gloom {
-  inset: 0;
-  background: radial-gradient(ellipse 46% 62% at 50% 62%, #3a0d0899, #120406eb 78%);
-  will-change: opacity;
-}
-.feat {
-  z-index: 4;
-  inset: auto 0 9%;
-  font: 800 clamp(2rem, 4.6vw, 4.4rem) / 1 Cinzel, Georgia, serif;
-  text-align: center;
-  color: #ffdf9a;
-  text-shadow: 0 0.05em 0 #7c2a12, 0 0.09em 0.06em #000, 0 0 0.6em #000;
-  will-change: opacity;
 }
 
 /* Match terms on three hanging banners. The chosen one hangs lower and shines. */
@@ -1009,6 +887,7 @@ section:last-child > .vital {
 /* Six moves and more still fit one row on a desktop. */
 .moves.many {
   gap: 0.6vw;
+  align-items: stretch;
 }
 .moves.many .move {
   flex: 1 1 0;
@@ -1024,6 +903,9 @@ section:last-child > .vital {
 @media (max-width: 1500px) {
   .moves.many .move > :first-child {
     display: none;
+  }
+  .moves.many .move {
+    font-size: 0.84em;
   }
 }
 
@@ -1059,4 +941,133 @@ section:last-child > .vital {
 /* The camera leans in on great blows. As a texture the picture only stretches, or every step would paint it again. */
 #world.fight {
   will-change: transform;
+}
+
+/* The last blow alone: the stands fall dark and the fighters stay lit. */
+.gloom {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+  background: radial-gradient(ellipse 46% 62% at 50% 62%, #3a0d0899, #120406eb 78%);
+  will-change: opacity;
+}
+
+/* A word struck onto the picture like a seal. It never takes a click. */
+.stamp {
+  position: absolute;
+  z-index: 4;
+  left: 50%;
+  top: 26%;
+  width: max-content;
+  max-width: 92%;
+  pointer-events: none;
+  text-align: center;
+  color: #fff0cf;
+  font: 900 clamp(1.6rem, 3.3vw, 3.7rem) / 1 Cinzel, Georgia, serif;
+  will-change: transform, opacity;
+}
+.stamp div {
+  padding: 0.3em 0.62em 0.34em;
+  background: #a3160f;
+  outline: 0.05em solid #fff0cf;
+  outline-offset: -0.17em;
+  filter: url(#stamp-ink) drop-shadow(0 0.07em 0.05em #1a0504b0);
+}
+.stamp.crowd div {
+  color: #3a1206;
+  background: #f0b63c;
+  outline-color: #3a1206;
+}
+.stamp small {
+  display: block;
+  margin-top: 0.2em;
+  font: 900 0.5em/1 Cinzel, Georgia, serif;
+  color: inherit;
+}
+.stamp.last {
+  /* The leaning camera pushes it up, so it hangs lower than it seems. */
+  top: 25%;
+  font-size: clamp(2.4rem, 4.8vw, 5.4rem);
+}
+
+/* Carved Roman capitals inside the arena. */
+.fight,
+.fight button,
+.fight p,
+.fight small,
+.duelHUD .bar b {
+  font-family: Cinzel, Georgia, serif;
+  font-weight: 700;
+}
+.fight .move strong,
+.duelHUD > b,
+.duelHUD .vital strong,
+.fight .outcome h1 {
+  font-weight: 900;
+}
+
+/* Nothing but the arena shows behind the gate. */
+.fight:has(.entrance) :is(.duelHUD, .tip, .actions) {
+  opacity: 0;
+}
+
+/* The iron gate of the tunnel. It is drawn in src/gate.ts and hauled up on its chains. */
+.entrance {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  overflow: hidden;
+  cursor: pointer;
+}
+.entrance > canvas,
+.entrance .dusk {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.entrance > canvas {
+  will-change: transform, opacity;
+}
+.entrance .dusk {
+  background: radial-gradient(ellipse at 50% 60%, #0c060870, #060304c8 80%);
+}
+.entrance .grit {
+  position: absolute;
+  top: 6%;
+  width: 0.28em;
+  height: 0.28em;
+  border-radius: 40%;
+  background: #b79c78;
+  opacity: 0;
+}
+.herald {
+  position: absolute;
+  inset: 50% 0 auto;
+  translate: 0 -50%;
+  width: min(86%, 40em);
+  margin-inline: auto;
+  padding: 2.4em 1em;
+  font-size: clamp(1rem, 1.45vw, 1.7rem);
+  text-align: center;
+  color: #ffe9c4;
+  background: radial-gradient(closest-side, #0b0405f2 55%, #0b040500);
+  text-shadow: 0 2px 5px #000;
+}
+.herald h2 {
+  margin: 0;
+  font: 900 clamp(3rem, 7.5vw, 7.4rem) / 1 Cinzel, Georgia, serif;
+  color: #ffcf6e;
+  text-shadow: 0 0.03em 0 #7c2a12, 0 0.07em 0.1em #000;
+}
+.herald b {
+  font-size: 1.35em;
+  color: #ff8a5c;
+}
+.herald p {
+  margin: 0.55em 0;
+}
+.herald small {
+  font-size: 0.9em;
 }

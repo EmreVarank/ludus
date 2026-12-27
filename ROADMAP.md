@@ -42,7 +42,9 @@ Bu sonuçlar sınırsız ek gelir, yüksek ligler veya daha uzun döngüler içi
 
 **27 Aralık 2026 · Otopilot dalı (`claude/otopilot`)** — Emre'nin inceleyip birleştirmesini bekliyor.
 
-- Büyük vuruşta arena kararır, vuruşun adı çıkar. Her rakibin kendi gök, toz ve kenar ışığı rengi var.
+- Özel vuruşun adı ekrana damga gibi basılır. Arena yalnız son darbede kararır, "Son darbe" 2,5 saniye kalır.
+- Tribün coşunca seçim çıkmaz. Dövüşte bir kez en çok +2 odak, odak doluysa zaferde +%25 altın kendiliğinden gelir.
+- Girişte paslı demir kapı zincirle yukarı kalkar. Arena yazıları Cinzel. Her rakibin kendi gök, toz ve kenar ışığı rengi var.
 - Dövüşten önce maç sözleşmesi seçilir. Zor koşul daha çok kazandırır.
 - Kalkan, Kılıç ve Kum yolu, dörder adım. Yeni hamleler: Kalkan darbesi, Kasırga, Kum savur.
 - Altı yuvanın hepsinde yedi eşya seviyesi var. Platin 2., elmas 3., tanrısal 4. ligde satışa çıkar. Yalnız zafer ödülüyle oynayan oyuncu 4. ligi gümüş ve altınla bitirir, üst seviyeler için çalışması gerekir.

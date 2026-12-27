@@ -7,6 +7,7 @@ import { drills } from './motion';
 import { exchange, type Beat, type Shot } from './exchange';
 import { tremor } from './impact.js';
 import { closeness, feat, gloom, landing, pace, roar } from './finale';
+import { stamp } from '../stamp';
 import { applyBeat } from './bars';
 import { air, moods } from './mood';
 import { resumeCanvasTurn } from './fallback';
@@ -34,7 +35,7 @@ function loseArena() {
 function updateBars(state: Scene, b: Beat) {
   applyBeat(state, b.target, b.amount, b.type === 'heal');
 }
-function accent(state: Scene, b: Beat, dt: number, top: number) {
+function accent(state: Scene, b: Beat, dt: number, top: number, plain = false) {
   const { c, w, h, floor } = state;
   const x = w / 2 + (b.target ? 1 : -1) * Math.min(0.26 * w, 0.29 * h);
   const m = Math.min(w / 4.25, h / 3.95);
@@ -72,11 +73,12 @@ function accent(state: Scene, b: Beat, dt: number, top: number) {
     c.fillStyle = g;
     c.fillRect(px - r, py - r, 2 * r, 2 * r);
   }
-  if (dt >= 0 && dt < 0.55) {
+  // The seal of the last blow hangs where the number would.
+  if (!plain && dt >= 0 && dt < 0.55) {
     c.globalAlpha = Math.min(1, (0.55 - dt) / 0.18);
     const amount = (b.critical ? 'Kritik  ' : '') + (b.amount ? (heal ? '+' : '−') + b.amount : dust ? 'Kum!' : 'Blok');
     const ty = Math.max(top + 25, floor - m * (1.95 + dt * 0.82));
-    c.font = 'bold ' + Math.max(21, m * (b.critical ? 0.27 : 0.21)) + 'px Georgia';
+    c.font = 'bold ' + Math.max(21, m * (b.critical ? 0.27 : 0.21)) + 'px Cinzel, Georgia';
     c.textAlign = 'center';
     c.lineWidth = 5;
     c.lineJoin = 'round';
@@ -141,16 +143,12 @@ export function startLive(state: Scene, finish: () => void, resume: () => void) 
     el.parentElement?.querySelector('.terraces')?.remove();
     return false;
   }
-  // A shade between the stands and the fighters, and the name of a great blow above both.
-  const shade = document.createElement('div'),
-    title = document.createElement('div');
+  // A shade between the stands and the fighters. Only the last blow darkens the arena.
+  const shade = document.createElement('div');
   shade.className = 'gloom';
-  title.className = 'feat';
-  title.setAttribute('aria-hidden', 'true');
   const mood = air(state.enemy - 3, calm);
   screen.before(mood, shade);
-  el.after(title);
-  let great: { at: number; name: string } | undefined,
+  let great: { at: number; name: string; last: boolean; shown?: boolean } | undefined,
     dark = 0;
   let seq: ReturnType<typeof exchange> | undefined;
   let turn: { index: number; plan: string; fx: TurnEffect; won: boolean } | undefined;
@@ -181,7 +179,7 @@ export function startLive(state: Scene, finish: () => void, resume: () => void) 
   function rattle(shot?: Shot, time = 0) {
     const { x, y, scale } = tremor(shot?.move ?? 'quick', time, { shot }, calm || !shot);
     const size = Math.min(state.w, state.h);
-    const near = calm || !shot ? 0 : Math.max(closeness(last()), 0.24 * dark);
+    const near = calm || !shot ? 0 : closeness(last());
     const zoom = scale * (1 + 0.24 * near);
     // Lean toward the fighters. The whole picture grows, so nothing slides over the painted sand.
     const rise = near * 0.24 * (0.5 - state.floor / state.h + 0.2) * state.h;
@@ -222,11 +220,11 @@ export function startLive(state: Scene, finish: () => void, resume: () => void) 
     loser = s.result ? (s.result.win ? 1 : 0) : -1;
     great = undefined;
     for (const b of seq.beats) {
-      const name = feat(b, index, plan, fx.finisher, turn.won && b === seq.beats.at(-1));
-      if (name) great = { at: b.at, name };
+      const end = turn.won && b === seq.beats.at(-1),
+        name = feat(b, index, plan, fx.finisher, end);
+      if (name) great = { at: b.at, name, last: end };
     }
-    title.textContent = great?.name ?? '';
-    if (loser >= 0) seq.duration = Math.max(seq.duration, seq.beats.at(-1)!.at + 1.48 + landing);
+    if (loser >= 0) seq.duration = Math.max(seq.duration, seq.beats.at(-1)!.at + 2.2 + landing);
     prev = performance.now();
   }
   function draw(now: number) {
@@ -267,16 +265,19 @@ export function startLive(state: Scene, finish: () => void, resume: () => void) 
       for (const beat of seq.beats) {
         const dt = elapsed - beat.at;
         if (dt < -0.42 || dt > 0.55) continue;
-        accent(state, beat, dt, top);
+        accent(state, beat, dt, top, great?.last && beat.at === great.at);
         marked = true;
       }
     // Only the opacity changes, so the browser never paints these layers again.
-    const wanted = great ? gloom(elapsed - great.at) : 0;
+    const wanted = great?.last ? gloom(elapsed - great.at) : 0;
     if (wanted !== dark) {
       dark = wanted;
       shade.style.opacity = String(dark);
-      arena.classList.toggle('struck', dark > 0);
-      title.style.opacity = String(great && elapsed >= great.at ? dark : 0);
+    }
+    if (great && !great.shown && elapsed >= great.at) {
+      great.shown = true;
+      // It fades on its own clock, so the end of the turn cannot cut it short.
+      stamp(arena, great.name, great.last ? { kind: 'last', seconds: 2.5 } : { seconds: 1.15 });
     }
     rattle(shot, time);
   }
@@ -332,7 +333,6 @@ export function startLive(state: Scene, finish: () => void, resume: () => void) 
     arena.style.removeProperty('--arena-height');
     shade.remove();
     mood.remove();
-    title.remove();
     if (!el.isConnected) return;
     if (turn && seq) {
       state.turn = resumeCanvasTurn(

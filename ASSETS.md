@@ -31,7 +31,7 @@ Kılıç çeşitleri ve aslan kabartması oyunun mevcut `src/arena/forge.js` dos
 
 ## Yazı tipi
 
-Şehir tabelalarındaki `src/art/cinzel.woff2`, Cinzel ExtraBold yazı tipinin Türkçe harfler ve rakamlarla sınırlı hâlidir. 27 Aralık 2026'da Google Fonts'tan alındı. SIL Open Font License 1.1 ticari kullanıma ve oyuna gömmeye izin verir. Lisans metni `src/art/cinzel-OFL.txt`.
+Şehir tabelalarındaki `src/art/cinzel.woff2`, Cinzel yazı tipinin (500–900 arası kalınlık) Türkçe harfler, rakamlar ve noktalamayla sınırlı hâlidir. Arenanın bütün yazıları da bunu kullanır. 27 Aralık 2026'da Google Fonts'tan alındı. SIL Open Font License 1.1 ticari kullanıma ve oyuna gömmeye izin verir. Lisans metni `src/art/cinzel-OFL.txt`.
 
 ## Dövüş sesleri
 

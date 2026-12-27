@@ -31,9 +31,6 @@ import {
   resetSave,
   note,
   poise,
-  cheer,
-  cheerReady,
-  cheerFocus,
   judge,
   plunge,
   plunged,
@@ -44,6 +41,7 @@ import {
   forget,
 } from './rules';
 import { fullCrowd, fullPoise, quirks } from './tactics';
+import { stamp } from './stamp';
 import { entrance, skipEntrance } from './entrance';
 import { spriteArt, rack, item, hairNames, customize, draft, choose } from './identity';
 import { art, arenas } from './art';
@@ -93,6 +91,7 @@ function clearTravel() {
   active = '';
   stopTrip();
 }
+let uproar = '';
 function finishBattle() {
   locked = false;
   const f = s.fight;
@@ -111,6 +110,8 @@ function finishBattle() {
     button.classList.toggle('finisher', i === 1 && !!f.stagger);
   });
   world.classList.remove('busy');
+  if (uproar) stamp(world, 'Tribün coştu!', { sub: uproar, kind: 'crowd', seconds: 1.9, calm: s.calm });
+  uproar = '';
 }
 const pips = (n: number, full: number) =>
   Array.from({ length: full }, (_, i) => '<i class="' + (i < n ? 'lit' : '') + '"></i>').join('');
@@ -124,12 +125,6 @@ function tactics() {
   });
   world.querySelector('.note').textContent = note();
   world.querySelector('.crowd').innerHTML = 'Coşku ' + pips(f.crowd ?? 0, fullCrowd);
-  const ask = world.querySelector('.cheer');
-  if (ask.hasAttribute('hidden') === cheerReady()) ask.toggleAttribute('hidden', !cheerReady());
-  const gain = cheerFocus(),
-    lift = ask.querySelector('button');
-  lift.disabled = !gain;
-  lift.textContent = gain ? '+' + gain + ' odak' : 'Odağın dolu';
 }
 function moveLabel([n, c, hit, plus]: Move, i: number) {
   const f = s.fight;
@@ -950,10 +945,6 @@ function arena() {
     ' seyirci</strong><span class="focus crowd"></span>' +
     (f.term ? '<small class="term">' + terms[f.term].name + '</small>' : '') +
     '</div>' +
-    '<div class="cheer" hidden role="group" aria-label="Tribün coştu"><b>Tribün coştu!</b>' +
-    btn('+2 odak', 'cheer:0') +
-    btn('+%25 altın', 'cheer:1', false, 'quiet') +
-    '</div>' +
     '<canvas id="battlefx" aria-hidden="true"></canvas>' +
     '<footer class="actions"><div class="report" aria-live="polite">' +
     f.words +
@@ -1035,6 +1026,7 @@ function move(i: number) {
   const fx = resolveTurn(i);
   if (!fx) return;
   locked = true;
+  uproar = fx.cheer ?? '';
   playTurn(i, fx.plan, fx);
 }
 function render() {
@@ -1052,7 +1044,6 @@ function act(input: string) {
 
   if (s.fight) {
     if (a === 'move') move(i);
-    if (a === 'cheer' && cheer(i)) finishBattle();
     return;
   }
   if (s.result) {

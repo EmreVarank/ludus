@@ -147,6 +147,8 @@ export interface TurnEffect {
   /** Side that lost its balance: 0 player, 1 rival. */
   broke?: number;
   finisher?: boolean;
+  /** What the roaring stands just gave. */
+  cheer?: string;
   /** The last stand kept the player up. */
   stood?: boolean;
   /** Sides whose helmet flies off in this turn. */
