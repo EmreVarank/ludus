@@ -26,7 +26,7 @@ Antik Roma'da geçen özgün, Türkçe, sıra tabanlı gladyatör RPG'si ve yaş
 - Ahlaki seçimlere öncelik ver. Kimin ne gördüğünü, anlık kazancı, ilerideki karşılaşmayı ve oyuncunun sonucu nasıl anlayacağını tasarla. Sonucu kayıt yüklenince de test et.
 - Ekipman hem hesaplara hem karakter görünümüne yansımalı. Mesleklerde beceri ve karar önemli olmalı. İşlevsiz buton, etkisiz özellik, gereksiz panel ve emoji kalabalığı ekleme.
 - Görsel referans `src/art/rufus.png`. Belirgin mürekkep çizgileri, dokulu malzemeler, sıcak ocak ışığı ve soğuk mavi gölgeler. Doğal anatomi, dengeli ağırlık aktarımı, sabit ayak teması, hazırlık, ivme, darbe ve toparlanma ara. Geometrik uzuvlar, kukla eklemleri, düz resim kaydırma ve yapay esnetme kullanma.
-- Masaüstü öncelikli çalış. Dar ve yatay ekranda oranları, dokunma alanlarını ve okunabilirliği doğrula. Az hareket tercihini koru. Ses efektlerini özgün tasarla.
+- İlk aşamada hedef yalnızca PC. Emre 27 Aralık 2026'da telefonu erteledi: telefon için tasarım ve test yapma, var olan telefon düzenini de silme. Farklı PC pencere boyutlarında oranları ve okunabilirliği doğrula. Az hareket tercihini koru. Ses efektlerini özgün tasarla.
 
 ## Dükkânların güncel sanat yönü
 
@@ -85,4 +85,4 @@ Node.js 22.18+ veya 24 LTS. Temiz kurulum gerektiğinde `npm ci`. Windows PowerS
 | Tam paket | `npm run build` tip kontrolü, web derlemesi ve çevrimdışı HTML üretir |
 | Web çıktısını açma | `npm run preview` |
 
-Görsel değişiklikten sonra oyunu tarayıcıda aç, ilgili akışı oyna ve masaüstü ile mobil görünümü kontrol et. İlgili kayıtları yeniden yükle. Yeni kurala veya hataya test ekle. Büyük medya değişikliğinde paket boyutunu ve kare sürelerini karşılaştır. Teslimde değişeni, test sonucunu, açık riski ve varsa bekleyen kararı kısaca bildir. Kalıcı kararları burada, gerçekleşen işleri ve yeni bulguları yol haritasında güncelle.
+Görsel değişiklikten sonra oyunu tarayıcıda aç, ilgili akışı oyna ve masaüstü görünümünü kontrol et. İlgili kayıtları yeniden yükle. Yeni kurala veya hataya test ekle. Büyük medya değişikliğinde paket boyutunu ve kare sürelerini karşılaştır. Teslimde değişeni, test sonucunu, açık riski ve varsa bekleyen kararı kısaca bildir. Kalıcı kararları burada, gerçekleşen işleri ve yeni bulguları yol haritasında güncelle.
