@@ -8,7 +8,8 @@ const assets = new Map();
 const type = { glb: 'model/gltf-binary', webp: 'image/webp', png: 'image/png', mp4: 'video/mp4', mp3: 'audio/mpeg' };
 for (const f of files)
   if (type[f.split('.').pop()]) assets.set(f, [type[f.split('.').pop()], data(f).toString('base64')]);
-const css = source('.css').replace(/url\(\.\/([-\w.]+)\)/g, (_, name) => 'var(--' + name.split('.')[0] + ')');
+// A font face cannot read its file from a variable, so the small font goes straight into the styles.
+const css = source('.css').replace(/url\(\.\/([-\w]+\.woff2)\)/g, (_, name) => 'url(data:font/woff2;base64,' + data(name).toString('base64') + ')').replace(/url\(\.\/([-\w.]+)\)/g, (_, name) => 'var(--' + name.split('.')[0] + ')');
 let setup = 'const pictures = Object.create(null);\n',
   js = source('.js');
 for (const [f, [mime, bytes]] of assets) {
