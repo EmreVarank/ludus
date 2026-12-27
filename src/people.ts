@@ -28,6 +28,11 @@ export const people = {
   gaius: person('Gaius', 'Balıkçı', 'town'),
   sabina: person('Sabina', 'Şifacı', 'town'),
   tullus: person('Tullus', 'Vergi memuru', 'town'),
+  crispus: person('Crispus', 'Kumaş tüccarı', 'town'),
+  linus: person('Linus', 'Demirci çırağı', 'town'),
+  silvanus: person('Silvanus', 'Köylü', 'town'),
+  corvus: person('Corvus', 'Bahisçi', 'town'),
+  prisca: person('Prisca', 'Dokumacı', 'town'),
 } satisfies Record<string, Person>;
 export type PersonKey = keyof typeof people;
 /** Who a choice helped (1) or wronged (-1). */
