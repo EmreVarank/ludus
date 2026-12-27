@@ -111,7 +111,6 @@ export function gladiator(asset, style, side = 0) {
   }
   if (guard === 2) {
     const lion = add(insignia(shield, style.gold, 0.113));
-    lion.rotation.z = -Math.PI / 2;
     lion.position.y = -0.16;
   }
   if (guard === 3) shield.scale.set(1, 1, 1.41);
@@ -151,7 +150,6 @@ export function gladiator(asset, style, side = 0) {
   if (armor === 4) {
     const lion = add(insignia(chest, style.gold, 0.084));
     lion.position.set(0, -0.209, 1.308);
-    lion.rotation.z = -Math.PI / 2;
   }
   if (armor < 2) {
     const outfit = tailored('harness', style, body, () => harness(body, style));

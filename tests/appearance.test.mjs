@@ -5,6 +5,7 @@ import { playerOutfit, rivalOutfit, normalizeFeatures } from '../src/appearance.
 import * as T from 'three';
 import { model, bodies } from './glb-fixture.mjs';
 import { ink } from '../src/arena/athlete.js';
+import { insignia } from '../src/arena/forge.js';
 import { sleeveLength } from '../src/arena/features.js';
 
 test('İki gövdede ekipman konturu korunur, kumaş boyası ayrı renklendirilen parçalara taşmaz', () => {
@@ -194,4 +195,26 @@ test('Yalnız zincir gömleğin altındaki tunik kolludur', () => {
     sleeves.map((v) => v > 0),
     [false, false, true, false, false],
   );
+});
+
+test('Zırhtaki ve kalkandaki aslan başı dik durur ve dışarı bakar', () => {
+  const badge = insignia(new T.Group(), '#f4c870', 0.1);
+  const turned = (...v) =>
+    new T.Vector3(...v)
+      .applyQuaternion(badge.quaternion)
+      .toArray()
+      .map((n) => Math.round(n) + 0);
+  // Modelled with the crown along y and the muzzle along x.
+  assert.deepEqual(turned(0, 1, 0), [0, 0, 1]);
+  assert.deepEqual(turned(1, 0, 0), [0, -1, 0]);
+  const actor = model(playerOutfit({ ...newGame(), look: 0, gear: [0, 4, 0, 0, 0, 2] }));
+  try {
+    for (const part of [actor.chest, actor.shield]) {
+      const lion = part.children.find((o) => o.material === badge.material);
+      assert.ok(lion.quaternion.angleTo(badge.quaternion) < 1e-6);
+    }
+  } finally {
+    actor.release();
+    badge.geometry.dispose();
+  }
 });

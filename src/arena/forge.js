@@ -389,5 +389,8 @@ export function insignia(parent, gold, radius) {
     }
     bead(dark, [x + 0.065, y - 0.081 * size, 0], [0.01, 0.118 * size, 0.176 * size]);
   }
-  return sculpt(parent, ({ bead, relief }) => lion(0, 0, radius, bead, relief));
+  const badge = sculpt(parent, ({ bead, relief }) => lion(0, 0, radius, bead, relief));
+  // The head is modelled facing x with y up. Armour and shields face -y with z up.
+  badge.quaternion.setFromRotationMatrix(new T.Matrix4().makeBasis(V(0, -1, 0), V(0, 0, 1), V(-1, 0, 0)));
+  return badge;
 }
