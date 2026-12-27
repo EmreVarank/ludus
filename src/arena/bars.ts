@@ -1,8 +1,11 @@
 import type { Scene } from '../model';
 
-export function setBar(bar: Element | null | undefined, value: number, cap: number, label = 'Can') {
+export function setBar(bar: HTMLElement | null | undefined, value: number, cap: number, label = 'Can') {
   if (!bar) return;
-  bar.querySelector('div')!.style.width = Math.min(100, (100 * value) / cap) + '%';
+  const fill = Math.min(100, (100 * value) / cap) + '%';
+  bar.querySelector('div')!.style.width = fill;
+  // The pale strip behind follows late, so the size of the blow stays readable.
+  bar.style.setProperty('--fill', fill);
   bar.querySelector('b')!.textContent = value + ' / ' + cap;
   bar.setAttribute('aria-label', label + ' ' + value + ' / ' + cap);
 }

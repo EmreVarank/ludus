@@ -826,18 +826,21 @@ function arena() {
   world.className = 'fight ' + fightHour() + (s.stat[7] ? ' withSpell' : '') + (s.calm ? ' calm' : '');
   world.innerHTML =
     crowdArt() +
-    '<div class="duelHUD"><section>' +
-    s.name +
+    '<div class="duelHUD"><section><div class="vital">' +
     meter(s.hp, maxHp()) +
-    (maxPlate() ? '<div class="plateRow"><span>Zırh</span>' + meter(plate(), maxPlate(), 'plate', 'Zırh') + '</div>' : '') +
+    '<strong>' +
+    s.name +
+    '</strong></div>' +
+    (maxPlate() ? meter(plate(), maxPlate(), 'plate', 'Zırh') : '') +
     '<div class="focus">Odak ' +
     Array.from({ length: 5 }, (_, i) => '<i class="' + (i < f.focus ? 'lit' : '') + '"></i>').join('') +
     '</div><div class="focus poise"></div></section><b>Tur ' +
     f.turn +
-    '</b><section>' +
-    r.name +
+    '</b><section><div class="vital">' +
     meter(f.hp, r.hp) +
-    '<div class="focus poise"></div><div class="note" title="' +
+    '<strong>' +
+    r.name +
+    '</strong></div><div class="focus poise"></div><div class="note" title="' +
     quirks[r.i] +
     '"></div></section></div>' +
     '<div class="tip"><strong>' +
@@ -866,6 +869,8 @@ function arena() {
       })
       .join('') +
     '</div></footer>';
+  for (const bar of world.querySelectorAll<HTMLElement>('.duelHUD .bar'))
+    bar.style.setProperty('--fill', bar.querySelector('div').style.width);
   tactics();
   startBattle();
 }
