@@ -95,7 +95,7 @@ Kaynak kapsamı `README.md`, giriş ve yapılandırma, `src/` altındaki 12 Type
 
 ### Müzik
 
-- [x] **27 Aralık 2026 · Kızıl Kum.** Arenada "Kum ve Tunç"un yerini aldı. 100 BPM, 32 ölçü, 77 saniye. Ortalama düzeyi 9 dB daha düşük, vuruş sesleri öne çıkıyor. `node tools/muzik/render.mjs <dosya.mp3> --dovus` parçayı dövüş sesleriyle birlikte dosyaya çevirir.
+- [x] **27 Aralık 2026 · Kızıl Kum.** Arenada "Kum ve Tunç"un yerini aldı. 100 BPM, 32 ölçü, 77 saniye. Ortalama düzeyi 13 dB daha düşük, vuruş sesleri öne çıkıyor. `node tools/muzik/render.mjs <dosya.mp3> --dovus` parçayı dövüş sesleriyle birlikte dosyaya çevirir.
 
 - [x] **25 Aralık 2026 · Kum ve Tunç.** 114 BPM, 32 ölçü, boru, davul, lavta ve lir. Arena müziği tur başında yeniden başlamaz. Sonuç ekranında şehir teması sonraki ölçüye döner.
 
