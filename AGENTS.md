@@ -3,10 +3,10 @@
 ## Çalışmaya başlarken
 
 - Emre ile Türkçe, kısa ve doğrudan konuş. Gerekçeli itiraz et, daha iyi çözüm öner. Rutin işleri kendin yap ve test et. Ücretli servis veya kredi kullanmadan önce sor.
-- Ana çalışma dizini `C:\Users\Emre\Desktop\Ludos`. Klasör adı **Ludos**, oyun adı **Ludus · Arenanın Yükseleni**. Doğrudan bu projeyi düzenle. Her teslimde ZIP ya da yeni HTML oluşturma.
-- Emre oyunu sohbetin yan panelinde oynamak istiyor. Aynı önizleme sekmesini ve adresi koru. Her güncellemede yeniden indirme isteme. Yerel alternatif, proje içindeki güncel `portable/Ludus.html` dosyasıdır. Açık sekme bu dosyayı gösteriyorsa yeni derlemeden sonra yenilemek yeterli.
-- Önce bu dosyayı, `README.md`, `ROADMAP.md` ve ilgili kaynakları oku. `git status --short --branch` ile güncel durumu kontrol et. Belgelerle kod ayrışırsa farkı bildir. Yeni görev açıkça istenmedikçe listedeki fikirleri uygulamaya başlama.
-- Emre'nin değişikliklerini koru. Büyük değişiklikten önce geri dönüş noktası oluştur ve doğrula. İlk incelemede Git geçmişi boştu. İlk commit hâlâ yoksa dal açmak tek başına yedek sağlamaz. Kaynak, varlık, test, araç, kilit ve yapılandırma dosyalarını kapsayan yerel bir kopya veya uygun bir Git anlık görüntüsü kullan. Kullanıcı verilerini depoya ekleme.
+- Ana çalışma dizini `C:\Users\Emre\Desktop\Ludos`. Klasör adı **Ludos**, oyun adı **Ludus · Arenanın Yükseleni**. Doğrudan bu projeyi düzenle. Claude tek başına çalışırken bu dizini kullanır. Astra aynı anda burada çalışıyorsa Claude `C:\Users\Emre\Desktop\Ludos-claude` dizinine geçer.
+- Emre oyunu sohbetin yan panelinde oynamak istiyor. Aynı önizleme sekmesini ve adresi koru. Teslimde ZIP veya yeni HTML oluşturma, yeniden indirme isteme. Yerel alternatif, proje içindeki güncel `portable/Ludus.html` dosyasıdır. Açık sekme bu dosyayı gösteriyorsa yeni derlemeden sonra yenilemek yeterli.
+- `README.md` ve `ROADMAP.md` içinden göreve ilgili bölümleri ve ilgili kaynakları oku. `git status --short --branch` ile güncel durumu kontrol et. Belgelerle kod ayrışırsa farkı bildir. Yeni görev açıkça istenmedikçe listedeki fikirleri uygulamaya başlama.
+- Emre'nin değişikliklerini koru. Büyük değişiklikten önce geri dönüş noktası oluştur ve doğrula. Commit edilmemiş değişiklik varsa dal açmak tek başına yedek sağlamaz. Kaynak, varlık, test, araç, kilit ve yapılandırma dosyalarını kapsayan yerel bir kopya veya uygun bir Git anlık görüntüsü kullan. Kullanıcı verilerini depoya ekleme.
 
 ## Codex ve Claude Desktop ile ortak çalışma
 
@@ -14,31 +14,9 @@
 - Paralel geliştirmede aynı onaylı commit'ten ayrı Git worktree'leri aç. Atanmış worktree bu oturumun proje köküdür. Yukarıdaki ana dizine geçme. Başlangıçta `git worktree list` ve `git status -sb` ile konumu doğrula. Commit edilmemiş değişiklikler diğer worktree'ye otomatik geçmez.
 - Görevi devrederken dalı, commit'i, değişen dosyaları, test sonucunu ve açık riski bildir. Diğer oturumun sohbeti gördüğünü varsayma. İnceleyen ajan ilgili dalın farkını kontrol etsin. Emre istemeden birleştirme, push yapma veya sonraki aşamaya geçme.
 
-### Claude'dan Astra'ya doğrudan mesaj
+### Astra'yı çağırma
 
-Emre "Astra'ya sor" veya "Astra'ya incelet" dediğinde Claude, Codex komut satırını Git Bash ile çağırır:
-
-```bash
-C="$(ls -t "$LOCALAPPDATA"/OpenAI/Codex/bin/*/codex.exe | head -1)"
-"$C" exec --ignore-user-config -m gpt-6.3-astra -c model_reasoning_effort=low -c 'windows.sandbox="elevated"' -s read-only -C "<proje dizini>" --json -o "<geçici dizin>/yanit.txt" - <<'MESAJ'
-Mesaj metni
-MESAJ
-```
-
-- Aynı konuyu sürdürmek için sondaki `-` yerine `resume <thread_id> -` yaz. Kimlik, ilk çağrının `thread.started` satırındadır. Yeni konuda yeni oturum aç.
-- Astra soru ve incelemelerde `read-only` çalışır. Kod yazacaksa aşağıdaki akışı kullan.
-- Konu başına en fazla 3 mesaj gönder. Sonuç çıkmazsa durumu Emre'ye bildir. Çağrılar ChatGPT kotasından harcar, soruları toplu gönder.
-- `--ignore-user-config` gerekli, çünkü kişisel ayar başka bir modele yönlenebilir. Korumalı alan ayarı çıkarılırsa dosya okuma engellenir.
-- Bu oturum uygulamadaki Astra sohbetini bilmez. Gerekli bağlamı mesajda ver, ortak kararları `HANDOFF.md` dosyasına yaz. Astra'nın yanıtı Emre'nin onayı yerine geçmez.
-
-### Astra'ya kod yazdırma
-
-1. Hangi işi vereceğini Emre'ye söyle, onayını al. Onay yalnızca o iş için geçerli. Aynı anda tek Astra çalışsın.
-2. Onaylı commit'ten ayrı dal ve worktree aç: `git worktree add -b astra/<konu> ../Ludos-astra-<konu> <commit>`. Bağımlılıkları orada `npm ci` ile kendin kur. Bu worktree'ye iş bitene kadar başka oturum yazmasın.
-3. Yukarıdaki komutu `-s workspace-write`, `-c model_reasoning_effort=medium` ve `-C "<worktree>"` ile arka planda çalıştır. Daha geniş yetki verme.
-4. Görev metnini kısa tut, yalnızca kastettiğini yaz. Şunlar bulunsun: hedef, gerekli bağlam, değiştirebileceği dosyalar, dokunmayacağı dosyalar, istenen testler, bitti ölçütü. Commit atmamasını ve sınırı aşması gerekirse durup bildirmesini iste.
-5. Astra'nın "bitti" demesi kanıt değildir. `git status` ve tam farkı oku, kapsam dışı değişiklik ara, tip kontrolünü ve testleri kendin çalıştır. Görsel işte oyunu aç. Düzeltmeyi aynı oturumdan iste, 3 mesaj sınırı burada da geçerli.
-6. Kontrolden geçen işi `astra/<konu>` dalına sen commit et. Farkı, test sonucunu ve açık riski Emre'ye bildir. Emre istemeden birleştirme, push yapma veya worktree'yi silme.
+Emre "Astra'ya sor", "Astra'ya incelet" dediğinde veya Astra'ya kod yazdırılacağında Claude önce `docs/astra.md` dosyasını okur ve oradaki adımları izler. Astra'ya kod yazdırmadan önce işi Emre'ye söyle ve onayını al. Onay yalnızca o iş için geçerli. Astra'nın yanıtı Emre'nin onayı yerine geçmez.
 
 ## Oyun ve sanat yönü
 
@@ -54,7 +32,7 @@ Antik Roma'da geçen özgün, Türkçe, sıra tabanlı gladyatör RPG'si ve yaş
 
 Rufus **zırhçı**, Bruno **demirci**. Emre altı dükkânda da gerçek zamanlı Three.js sahnesi istedi. Karakterler, tezgâhlar ve araçlar kodda modellenir. Arka plan `src/art/interiors.webp` çizimlerinden gelir. WebGL yoksa `src/art/merchants.webp` içindeki ilgili sabit kareyi göster. Düzen değişirse her iki atlası da `src/shops/action.js` içindeki sırayla güncelle. Eski beş MP4 dosyasını yeniden pakete ekleme.
 
-Yaklaşık 3 saniye, 16:9, tek plan. Rufus çekici kaldırır, kızgın metale tek ağır darbe indirir. Maşa sabit kalır. Temasta kıvılcım, yüzde ışık ve hafif geri sekme görülür. Başını kaldırıp oyuncuyla göz teması kurar, kısa bir baş selamı verir. El, yüz, alet ve kadraj tutarlılığını kare kare kontrol et.
+Rufus sahnesi: Yaklaşık 3 saniye, 16:9, tek plan. Rufus çekici kaldırır, kızgın metale tek ağır darbe indirir. Maşa sabit kalır. Temasta kıvılcım, yüzde ışık ve hafif geri sekme görülür. Başını kaldırıp oyuncuyla göz teması kurar, kısa bir baş selamı verir. El, yüz, alet ve kadraj tutarlılığını kare kare kontrol et.
 
 Emre 26 Aralık 2026'da oyundan video değiştirmeyi ve tekrar oynatma düğmesini kaldırttı. Geri ekleme. Sahne yalnızca dükkân açıkken çalışır, kapanınca durur.
 
@@ -85,7 +63,7 @@ Rakibin hamlesi onaydan önce açıklanmaz. Menü, ipuçları ve hasar tahmini r
 ## Teknik kurallar
 
 - Vite, TypeScript, Three.js, Canvas 2D, DOM ve CSS. Ana kaynak `src/`. Eski `dist/` dosyalarını düzenleme veya kaynak sayma. Web çıktısı `build/`, çevrimdışı çıktı `portable/Ludus.html`. Yayından önce hedef dizini doğrula.
-- Emre 3D hareketleri onayladı. Şehir, dükkân ve dövüşte WebGL 2 varsa Three.js kullan, yoksa 2D yolu koru. Arka planlar katmanlı illüstrasyon. Kılıç izi ve kıvılcım konumunu saldırı pozundan hesapla. Şehirde vatandaşların işi, kıyafeti ve davranışı ayırt edilebilsin. Şöhret ve saat kalabalığı değiştirsin.
+- Şehir, dükkân ve dövüşte WebGL 2 varsa Three.js kullan, yoksa 2D yolu koru. Arka planlar katmanlı illüstrasyon. Kılıç izi ve kıvılcım konumunu saldırı pozundan hesapla. Şehirde vatandaşların işi, kıyafeti ve davranışı ayırt edilebilsin. Şöhret ve saat kalabalığı değiştirsin.
 - Yeni oyun kuralını mümkünse DOM'dan bağımsız ve test edilebilir yaz. Durum değişimini tek yerde yap. Tur sonucunu `resolveTurn` belirler. Animasyon sonucu oynatır. Yenileme, hızlı tıklama ve az hareket aynı oyun sonucunu vermeli.
 - LocalStorage anahtarı `ludus-1`, ilk incelemede kayıt sürümü `edition: 3`. Eski kayıtları taşı, alan ve dizi sıralarını göç olmadan değiştirme. Bozuk veriyi sessizce ezme. `ludus-1-corrupt` kopyasını doğrulamadan ve oyuncu onaylamadan ana kaydı değiştirme. Yeni kalıcı alanları doğrulama ve eski sürüm testleriyle birlikte güncelle. Gerçek profilde yeni oyun başlatma, kayıt veya tarayıcı verisi silme. Denemelerde ayrı profil kullan. Port, alan adı, protokol ve çevrimdışı dosya değişince kayıt alanı değişebilir.
 - IndexedDB `ludus-sahneler` artık okunmuyor. Eski kişisel klipler oyuncunun tarayıcısında duruyor, sessizce silme.
