@@ -1026,3 +1026,37 @@ section:last-child > .vital {
     display: none;
   }
 }
+
+/* The rival's own air, between the stands and the fighters. */
+.mood {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.mood i {
+  position: absolute;
+  left: -2%;
+  width: 0.42em;
+  height: 0.3em;
+  border-radius: 60% 10% 60% 20%;
+  opacity: 0.75;
+  animation: drift linear infinite;
+}
+@keyframes drift {
+  50% {
+    transform: translate(52vw, 5vh) rotate(260deg);
+  }
+  100% {
+    transform: translate(106vw, -2vh) rotate(540deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mood i {
+    display: none;
+  }
+}
+/* The camera leans in on great blows. As a texture the picture only stretches, or every step would paint it again. */
+#world.fight {
+  will-change: transform;
+}

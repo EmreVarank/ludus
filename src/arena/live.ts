@@ -8,6 +8,7 @@ import { exchange, type Beat, type Shot } from './exchange';
 import { tremor } from './impact.js';
 import { closeness, feat, gloom, landing, pace, roar } from './finale';
 import { applyBeat } from './bars';
+import { air, moods } from './mood';
 import { resumeCanvasTurn } from './fallback';
 import { soundBlow, soundLead } from '../music/player';
 
@@ -146,7 +147,8 @@ export function startLive(state: Scene, finish: () => void, resume: () => void) 
   shade.className = 'gloom';
   title.className = 'feat';
   title.setAttribute('aria-hidden', 'true');
-  screen.before(shade);
+  const mood = air(state.enemy - 3, calm);
+  screen.before(mood, shade);
   el.after(title);
   let great: { at: number; name: string } | undefined,
     dark = 0;
@@ -246,6 +248,7 @@ export function startLive(state: Scene, finish: () => void, resume: () => void) 
       crown,
       occupancy: crowd,
       hour,
+      tone: moods[state.enemy - 3].rim,
       exposed: shot?.exposed,
       flip: shot?.flip,
       action: shot?.action,
@@ -328,6 +331,7 @@ export function startLive(state: Scene, finish: () => void, resume: () => void) 
     rattle();
     arena.style.removeProperty('--arena-height');
     shade.remove();
+    mood.remove();
     title.remove();
     if (!el.isConnected) return;
     if (turn && seq) {

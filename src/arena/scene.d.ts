@@ -36,6 +36,8 @@ export interface Direction {
   crown?: number;
   occupancy?: number;
   hour?: Hour;
+  /** Colour of the edge light that the rival brings. */
+  tone?: number;
   /** Seconds since each side lost its helmet. */
   shed?: (number | undefined)[];
   /** How loud the stands are beyond the last blow. */

@@ -96,9 +96,10 @@ export function mount(canvas, styles = []) {
     return light;
   });
   let light, lit;
-  function shine(hour) {
-    if (hour === lit) return;
-    lit = hour;
+  const edge = new T.Color();
+  function shine(hour, tone) {
+    if (hour + tone === lit) return;
+    lit = hour + tone;
     light = hours[hour];
     sun.color.set(light.sun[0]);
     sun.intensity = light.sun[1];
@@ -106,6 +107,7 @@ export function mount(canvas, styles = []) {
     sky.groundColor.set(light.sky[1]);
     sky.intensity = light.sky[2];
     rim.color.set(light.rim[0]);
+    if (tone !== undefined) rim.color.lerp(edge.set(tone), 0.75);
     rim.intensity = light.rim[1];
     tint.value.setRGB(...light.stone);
     ground.material.opacity = light.shadow;
@@ -145,8 +147,9 @@ export function mount(canvas, styles = []) {
       occupancy = 1,
       hour = 'day',
       cheer = 0,
+      tone,
     } = options;
-    shine(hour);
+    shine(hour, tone);
     const drill = drills[name];
     const blow = impact.pose(stage, actors, name, time, clock, options, reduced);
     shed(options.shed);
