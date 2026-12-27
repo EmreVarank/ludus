@@ -1,5 +1,6 @@
 import type { StoryChoice } from './model';
-import { s, record, save, payoff, cost, possible, applyReward } from './rules';
+import { touch, s, record, save, payoff, cost, possible, applyReward } from './rules';
+import { told } from './ties';
 import { icon, active, town, openPanel } from './game';
 import { reputation } from './growth';
 import { after, ordinary, tales } from './tales';
@@ -42,14 +43,15 @@ function decide(i: number) {
   const id = todayStory(),
     choice = encounter()[3 + i] as StoryChoice;
   if (!choice || !possible(choice[1])) return;
-  const [label, effect, outcome] = choice;
+  const [label, effect, outcome, who] = choice;
   if (s.follow?.day !== s.day) s.storyCount = (s.storyCount ?? s.day - 1) + 1;
   s.follow = null;
   const next = after[id]?.[i];
   if (next != null) s.follow = { day: s.day + 1, id: next };
   const leveled = applyReward(effect);
+  touch(who);
   s.met = s.day;
-  s.news = { outcome, change: payoff(effect), leveled };
+  s.news = { outcome, change: payoff(effect), leveled, ...(who && { felt: told(who).join(' · ') }) };
   record(tales[id][0] + ' · ' + label + ' · ' + outcome + ' ' + payoff(effect));
   save();
   town();

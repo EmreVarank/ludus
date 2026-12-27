@@ -69,3 +69,19 @@ test('Gönüller kayıtta kalır, eski ve bozuk kayıtlar ayırt edilir', () => 
   for (const bad of [{ ties: { kimse: 1 } }, { ties: { rufus: 6 } }, { ties: { rufus: 0.5 } }, { ties: [1] }, { ties: null }, { amends: 9 }])
     assert.throws(() => load(bad), JSON.stringify(bad));
 });
+test('Taverna kararı ilgili kişilere işler, kırılan susar, iyilik gören hayduttan kaçmaz', async () => {
+  const { answer, idle, mealPrice, patrons, scene } = await import('../src/tavern/patrons.ts');
+  const at = (name) => patrons.findIndex((p) => p.name === name);
+  set({ energy: 6 });
+  delete s.tavern;
+  assert.equal(mealPrice(), 10);
+  assert.match(answer(at('Tullus'), 0).felt, /Livia.*−1.*Tullus.*\+1/);
+  assert.deepEqual(s.ties, { livia: -1, tullus: 1 });
+  assert.equal(mealPrice(), 14);
+  s.ties.marcus = -1;
+  assert.match(idle(at('Marcus')), /sözüm yok/);
+  s.love = -20;
+  assert.equal(scene(at('Kaeso')), null);
+  s.ties.kaeso = 1;
+  assert.ok(scene(at('Kaeso')));
+});

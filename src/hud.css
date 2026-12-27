@@ -1619,5 +1619,7 @@ dialog.bill {
 }
 .tie-change {
   color: #ffdc8d;
+}
+span.tie-change {
   white-space: nowrap;
 }

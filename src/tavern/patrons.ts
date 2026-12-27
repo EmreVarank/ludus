@@ -1,6 +1,8 @@
 import { shunned } from '../karma.ts';
 import type { StoryChoice } from '../model';
-import { s, record, payoff, cost, possible, applyReward, habit, rival } from '../rules.ts';
+import { fee, tie, touch, s, record, payoff, cost, possible, applyReward, habit, rival } from '../rules.ts';
+import { firm, told } from '../ties.ts';
+import type { PersonKey } from '../people.ts';
 import { seats } from './layout.ts';
 
 type Tale = [text: string, first: StoryChoice, second: StoryChoice];
@@ -280,12 +282,13 @@ export const patrons: Patron[] = [
   },
 ];
 const picks = (i: number) => s.tavern?.picks[i] ?? [];
+const feels = (i: number) => tie(patrons[i].name.toLowerCase() as PersonKey);
 
 /** Today's story of a guest, or null when there is only small talk. */
 export function scene(i: number) {
   const made = picks(i);
   // Strangers keep away from a villain. Those who already know the hero still talk.
-  if (!made.length && shunned(s.love)) return null;
+  if (!made.length && shunned(s.love) && patrons[i] && feels(i) <= 0) return null;
   if (!patrons[i] || made.length > 1 || (made.length && s.tavern.days[i] >= s.day)) return null;
   const [text, ...choices] = made.length ? patrons[i].after[made[0]] : patrons[i].open;
   return {
@@ -303,9 +306,10 @@ export function answer(i: number, pick: number) {
   if (!now?.choices[pick]?.possible) return null;
   const made = picks(i),
     tale = made.length ? patrons[i].after[made[0]] : patrons[i].open;
-  const [label, effect, outcome] = tale[pick + 1] as StoryChoice;
+  const [label, effect, outcome, who] = tale[pick + 1] as StoryChoice;
   s.energy--;
   const leveled = applyReward(effect);
+  touch(who);
   s.tavern ??= { picks: [], days: [] };
   while (s.tavern.picks.length <= i) {
     s.tavern.picks.push([]);
@@ -314,22 +318,26 @@ export function answer(i: number, pick: number) {
   s.tavern.picks[i].push(pick);
   s.tavern.days[i] = s.day;
   record(patrons[i].name + ' · ' + label + ' · ' + outcome + ' ' + payoff(effect));
-  return { outcome, change: payoff(effect), leveled };
+  return { outcome, change: payoff(effect), leveled, felt: told(who).join(' · ') };
 }
 /** Free small talk. The veteran shares only what every spectator can learn about the next rival. */
 export function idle(i: number) {
   if (i === 0) return rival().name + ' için sana şunu söyleyeyim. ' + habit();
+  if (feels(i) < 0) return 'Sana söyleyecek sözüm yok. Ne yaptığını biliyorsun.';
+  if (feels(i) >= firm) return s.name + '! Gel, yanıma otur. Senin yerin hep hazır.';
   if (shunned(s.love)) return 'Benden uzak dur. Başımı belaya sokmak istemiyorum.';
   if (s.love <= -8) return 'Hakkında anlatılanları duydum. Bardağıma yakın durma.';
   if (s.fame >= 80 && i % 2) return s.name + '! Dün tribündeydim, hâlâ sesim kısık.';
   return patrons[i].chat;
 }
 const taxed = 9;
-/** Livia remembers who stood by her when the tax collector came. */
-export function mealPrice() {
+/** Livia remembers who stood by her when the tax collector came: 1 yes, -1 no. */
+export function taxDay() {
   const [first, second] = picks(taxed);
-  return first === 1 ? 8 : first === 0 && second !== 0 ? 14 : 10;
+  return first === 1 ? 1 : first === 0 && second !== 0 ? -1 : 0;
 }
+// Her feelings about it take or give the last coin.
+export const mealPrice = () => fee('livia', [13, 10, 9][taxDay() + 1]);
 export interface Guest {
   patron: number;
   seat: number;

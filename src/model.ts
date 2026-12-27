@@ -114,7 +114,7 @@ export interface GameSave {
   storyCount?: number;
   follow?: { day: number; id: number } | null;
   cut?: boolean;
-  news?: { outcome: string; change: string; leveled: boolean };
+  news?: { outcome: string; change: string; leveled: boolean; felt?: string };
   /** Answers given to each tavern guest and the day of the last one. */
   tavern?: { picks: number[][]; days: number[] };
   /** How well each rival's habits are known, 0–2. */

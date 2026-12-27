@@ -518,6 +518,7 @@ function openPanel(id: string, keep = false) {
         '</p><h3>' +
         s.news.change +
         '</h3>' +
+        (s.news.felt ? '<p class="tie-change">' + s.news.felt + '</p>' : '') +
         (s.news.leveled ? '<p>Seviye atladın!</p>' : '') +
         reputation() +
         (s.follow ? '<small>Yarın meydana uğra. Biri seni bekliyor.</small>' : '') +

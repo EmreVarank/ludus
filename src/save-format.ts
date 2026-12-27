@@ -152,6 +152,7 @@ function validateProgress(g: GameSave) {
     object(news, 'news');
     plain(news.outcome, 'news.outcome');
     plain(news.change, 'news.change');
+    if (news.felt !== undefined) plain(news.felt, 'news.felt');
     check(typeof news.leveled === 'boolean', 'news.leveled');
   }
   if (tavern !== undefined) {
