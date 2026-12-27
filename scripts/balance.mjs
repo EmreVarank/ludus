@@ -6,6 +6,9 @@ import { terms, unarmoured } from '../src/terms.ts';
 const term = Number(process.argv.find((a) => a.startsWith('--term='))?.slice(7) ?? 0);
 if (!terms[term]) throw Error('Bilinmeyen sözleşme');
 
+// --love=N gives the player a good or an evil name.
+const love = Number(process.argv.find((a) => a.startsWith('--love='))?.slice(7) ?? 0);
+
 // --perks=K walks path K (0 shield, 1 sword, 2 sand) with every point the level gives, and adds the new moves.
 const way = process.argv.find((a) => a.startsWith('--perks='));
 const learned = (level) => (way ? [0, 1, 2, 3].map((t) => Number(way.slice(8)) * 4 + t).slice(0, Math.floor(level / 2)) : undefined);
@@ -23,7 +26,7 @@ const shopping = [[0, 1], [1, 1], [2, 1], [3, 1], [4, 1], [0, 2]];
 export function scenarios() {
   const cases = [];
   for (const [label, origin, order] of builds) {
-    Object.assign(s, newGame(), { created: true, origin });
+    Object.assign(s, newGame(), { created: true, origin, love });
     s.stat[origin]++;
     let next = 0, point = 0;
     for (let i = 0; i < foes.length; i++) {

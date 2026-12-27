@@ -1,3 +1,4 @@
+import { shunned } from '../karma.ts';
 import type { StoryChoice } from '../model';
 import { s, record, payoff, cost, possible, applyReward, habit, rival } from '../rules.ts';
 import { seats } from './layout.ts';
@@ -239,6 +240,8 @@ const picks = (i: number) => s.tavern?.picks[i] ?? [];
 /** Today's story of a guest, or null when there is only small talk. */
 export function scene(i: number) {
   const made = picks(i);
+  // Strangers keep away from a villain. Those who already know the hero still talk.
+  if (!made.length && shunned(s.love)) return null;
   if (!patrons[i] || made.length > 1 || (made.length && s.tavern.days[i] >= s.day)) return null;
   const [text, ...choices] = made.length ? patrons[i].after[made[0]] : patrons[i].open;
   return {
@@ -272,6 +275,7 @@ export function answer(i: number, pick: number) {
 /** Free small talk. The veteran shares only what every spectator can learn about the next rival. */
 export function idle(i: number) {
   if (i === 0) return rival().name + ' için sana şunu söyleyeyim. ' + habit();
+  if (shunned(s.love)) return 'Benden uzak dur. Başımı belaya sokmak istemiyorum.';
   if (s.love <= -8) return 'Hakkında anlatılanları duydum. Bardağıma yakın durma.';
   if (s.fame >= 80 && i % 2) return s.name + '! Dün tribündeydim, hâlâ sesim kısık.';
   return patrons[i].chat;

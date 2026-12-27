@@ -33,6 +33,10 @@ import {
   note,
   poise,
   judge,
+  mercy,
+  applause,
+  dawn,
+  refused,
   plunge,
   plunged,
   canPlunge,
@@ -42,12 +46,14 @@ import {
   forget,
 } from './rules';
 import { fullCrowd, fullPoise, quirks } from './tactics';
+import { feared, shunned, toTrust, withheld } from './karma';
+import { tierOf } from './tiers';
 import { ink, stamp } from './stamp';
 import { entrance, skipEntrance } from './entrance';
 import { spriteArt, rack, item, hairNames, customize, draft, choose } from './identity';
 import { art, arenas } from './art';
 import { encounter, square, decide } from './stories';
-import { equipment, venues, pending, reputation, sheet, tabs, paperDoll, storefront, crowdArt, assign } from './growth';
+import { equipment, venues, pending, karma, ladder, reputation, sheet, tabs, paperDoll, storefront, crowdArt, assign } from './growth';
 import { offer, desk, guild, grade, displayDesk, pay, wages, playShift, jobAct } from './guild';
 import { presentScene } from './cinema';
 import { mealPrice } from './tavern/patrons';
@@ -361,11 +367,18 @@ const badge = (i: number | 'moon', text: string | number, act: string, t: string
   icon(i) +
   text +
   '</button>';
+/** Names the metals a distrusted buyer cannot get and the way back. */
+const refusal = () =>
+  tierOf(withheld(s.love)).name.toLocaleLowerCase('tr') +
+  (withheld(s.love) < 7 ? ' ve üstü parçaları' : ' parçaları') +
+  ' sana satmıyor. ' +
+  toTrust(s.love) +
+  ' iyilik puanı daha kazanırsan fikri değişir.';
 function town() {
   // Inside the tavern, only the signs over the room change.
   if (inTavern()) return refreshTavern();
   musicScene(isNight() ? 'night' : 'city');
-  world.className = 'town' + (isNight() ? ' night' : period() === 'İkindi' ? ' evening' : '') + (s.calm ? ' calm' : '');
+  world.className = 'town' + (isNight() ? ' night' : period() === 'İkindi' ? ' evening' : '') + (s.calm ? ' calm' : '') + (s.love >= 8 ? ' good' : s.love <= -8 ? ' evil' : '');
   world.innerHTML =
     '<div class="map"><canvas aria-hidden="true" id="life"></canvas>' +
     places
@@ -471,7 +484,7 @@ function openPanel(id: string, keep = false) {
     row(
       mug(i),
       p.name + ' ' + hearts(i),
-      s.bonds[i] === 3 ? p.bonus : p.job,
+      s.bonds[i] === 3 ? p.bonus : shunned(s.love) ? 'Seninle görünmekten çekiniyor.' : p.job,
       btn(s.bonds[i] === 3 ? 'Dostum' : 'Konuş', 'talk:' + i),
     );
   panel.className = ['jobs', 'desk', 'pay', 'armor', 'weapon', 'bag'].includes(id) ? 'wide ' + id : '';
@@ -561,9 +574,10 @@ function openPanel(id: string, keep = false) {
         r.quote +
         '”</p><p>' +
         quirks[r.i] +
-        ['', ' Geçen sefer elini tuttun, dengesi eksik başlar.', ' Geçen sefer onu tribüne gösterdin, %10 sert vurur.'][
+        ['', ' Geçen sefer elini tuttun, dengesi eksik başlar.', ' Geçen sefer onu aşağıladın, %10 sert vurur.'][
           s.fates?.[r.i] ?? 0
         ] +
+        (feared(s.love) && s.fates?.[r.i] !== 1 ? ' Adından korkuyor, dengesi eksik başlar.' : '') +
         '</p><strong>' +
         r.hp +
         ' can · ' +
@@ -606,6 +620,7 @@ function openPanel(id: string, keep = false) {
             ? 'Esnaf zammı %' + -discount()
             : 'Bruno ile dostluk %20 indirim sağlar.') +
         '</small>' +
+        (refused(7) ? '<p class="refusal">' + (t ? 'Rufus ' : 'Bruno ') + refusal() + '</p>' : '') +
         stock(t) +
         (t ? '' : offer(0)) +
         btn('Çantayı aç', 'bag', false, 'quiet');
@@ -753,7 +768,8 @@ function openPanel(id: string, keep = false) {
         p = friends[i],
         n = s.bonds[i],
         today = s.chats[i] === s.day,
-        done = n === 3;
+        done = n === 3,
+        away = !done && shunned(s.love);
       head = p.name;
       lead = p.job;
       logo = 10;
@@ -763,10 +779,16 @@ function openPanel(id: string, keep = false) {
         '<strong>' +
         hearts(i) +
         '</strong></div><p class="quote">“' +
-        (today || done ? p.story[n - 1][2] : p.story[n][0]) +
+        (away
+          ? 'Yaptıklarını herkes duydu. Şu sıralar seninle görünemem. Önce adını düzelt.'
+          : today || done
+            ? p.story[n - 1][2]
+            : p.story[n][0]) +
         '”</p>' +
         (done
           ? ''
+          : away
+          ? '<p>' + toTrust(s.love) + ' iyilik puanı daha kazanırsan seninle yeniden konuşur.</p>'
           : today
             ? '<p>Bugün konuştunuz. Yarın yine uğra.</p>'
             : btn(p.story[n][1] + ' &nbsp; ' + energy(1), 'chat:' + i, low(), 'primary')) +
@@ -786,7 +808,6 @@ function openPanel(id: string, keep = false) {
       lead = s.rank + ' galibiyet · ' + s.loss + ' mağlubiyet · ' + s.fame + ' şöhret';
       html =
         reputation() +
-        '<p class="legend">Her şöhret puanı 40 seyirci getirir. 8 sevgiyle %5 indirim, 15 ile +1 başlangıç odağı, 20 ile %10 indirim kazanırsın. −8 ve altında ekipmanlar %8 pahalıdır.</p>' +
         row(icon(13), league() + '. Lig · ' + r.i + '/6', 'Sıradaki rakip ' + r.name, btn('Arena', 'arena')) +
         '<h3>Görevler</h3>' +
         (
@@ -805,6 +826,8 @@ function openPanel(id: string, keep = false) {
             ),
           )
           .join('') +
+        '<h3>Halkın gözünde</h3>' +
+        ladder() +
         '<h3>Geçmiş</h3>' +
         s.log.map((l) => '<p class="entry">' + l + '</p>').join('');
       break;
@@ -978,6 +1001,13 @@ function arena() {
   tactics();
   startBattle();
 }
+const verdict = (i: number, name: string, effect: string, wished: boolean) =>
+  btn(
+    '<span>' + name + '<small>' + effect + (wished ? ' · +' + applause + ' şöhret' : '') + '</small></span>',
+    'fate:' + i,
+    false,
+    i ? 'scorn' : 'respect',
+  );
 function result(judged = false) {
   musicScene(isNight() ? 'night' : 'city');
   const { win, xp, gold, fame, levels, boss, r, turn, msg, fate, wish, term: deal, dull } = s.result;
@@ -1001,10 +1031,10 @@ function result(judged = false) {
     turn +
     ' tur' +
     (deal ? ' · ' + terms[deal].name : '') +
-    '</span></p><p class="last-turn">' +
-    msg +
-    (dull ? ' Tribün sıkıldı, kesenin yarısı gitti.' : '') +
-    '</p><ul class="prizes">' +
+    '</span></p>' +
+    // Once the rival is judged the last blows are old news.
+    (judged ? '' : '<p class="last-turn">' + msg + (dull ? ' Tribün sıkıldı, kesenin yarısı gitti.' : '') + '</p>') +
+    '<ul class="prizes">' +
     prize(12, gold, 'Altın') +
     prize(13, fame, 'Şöhret') +
     prize(0, xp, 'Tecrübe') +
@@ -1015,11 +1045,12 @@ function result(judged = false) {
         (fate === 'ask'
           ? r.name +
             ' parmağını kaldırdı, teslim oluyor. ' +
-            (wish === 'spare' ? 'Tribün mendil sallıyor, onu ayakta görmek istiyor.' : 'Tribün gösteri istiyor.')
+            (wish === 'spare' ? 'Tribün ona saygı göstermeni istiyor.' : 'Tribün onu aşağılamanı istiyor.')
           : fate === 'spare'
             ? r.name + ' uzattığın eli tuttu. Bunu unutmayacak.'
             : r.name + ' tribünün kahkahaları arasında çıktı. Bunu unutmayacak.') +
-        '</p>'
+        '</p>' +
+        karma()
       : '') +
     (fate === 'ask'
       ? ''
@@ -1032,7 +1063,9 @@ function result(judged = false) {
         '</p>') +
     '<footer>' +
     (fate === 'ask'
-      ? btn('Elini uzat', 'fate:0') + btn('Tribüne göster · +10 altın', 'fate:1', false, 'quiet') + '</footer></section>'
+      ? verdict(0, 'Saygı göster', '+' + mercy + ' iyilik', wish === 'spare') +
+        verdict(1, 'Aşağıla', '+' + mercy + ' kötülük · +10 altın', wish === 'show') +
+        '</footer></section>'
       : btn('Şehre dön', 'finish:0') +
         btn(win ? 'Gladyatör' : 'Hamam', 'finish:' + (win ? 1 : 2), false, 'quiet') +
         '</footer></section>');
@@ -1134,9 +1167,8 @@ function act(input: string) {
       s.late = false;
       s.hp = maxHp();
       s.energy = maxEnergy();
-      if (s.bonds[0] === 3) s.salve++;
       to = '';
-      msg = s.day + '. gün başladı' + (s.bonds[0] === 3 ? ' · Livia’dan +1 merhem' : '');
+      msg = [s.day + '. gün başladı', ...dawn()].join(' · ');
       break;
     case 'heal':
       s.hp = maxHp();
@@ -1195,7 +1227,7 @@ function act(input: string) {
       person = i;
       return openPanel(a);
     case 'chat':
-      if (s.chats[i] === s.day || s.bonds[i] === 3 || !s.energy) return;
+      if (s.chats[i] === s.day || s.bonds[i] === 3 || !s.energy || shunned(s.love)) return;
       s.energy--;
       s.chats[i] = s.day;
       s.bonds[i]++;

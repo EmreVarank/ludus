@@ -1,3 +1,4 @@
+import { shunned } from './karma';
 import { s, isNight, period } from './rules';
 import { $, openPanel, places, panel } from './game';
 import { heroOnRoad, artCache } from './battle';
@@ -28,7 +29,7 @@ function ensurePopulation() {
 }
 export function warmTown() {
   if (!window.requestIdleCallback || !loaded(playerOutfit(s))) return;
-  const crowd = street(0, isNight(), s.fame, s.met !== s.day);
+  const crowd = street(0, isNight(), s.fame, s.met !== s.day, shunned(s.love));
   const kinds = [...new Set(crowd.map(p => p.kind))];
   function next() {
     if (s.created || unavailable) return;
@@ -203,7 +204,7 @@ function livingTown() {
           wing = 4 * Math.sin(t * 5 + i);
         for (let d of [-1, 1]) line(x, y, x + d * 6, y - wing - 2, 1.7, '#523e36');
       }
-    const crowd = street(t, dusk, s.fame, s.met !== s.day);
+    const crowd = street(t, dusk, s.fame, s.met !== s.day, shunned(s.love));
     const loc = body.at(),
       { state } = body;
     // Small changing reflections on the harbour, and wind along the arena steps.

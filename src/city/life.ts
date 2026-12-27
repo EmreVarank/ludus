@@ -18,7 +18,7 @@ function lane(distance: number, inner: boolean) {
     y: 552 + (inner ? 84 : 112) * Math.sin(a) - Math.max(0, -Math.sin(a)) ** 6 * (inner ? 62 : 63),
   };
 }
-export function street(t: number, night: boolean, fame: number, market: boolean): Citizen[] {
+export function street(t: number, night: boolean, fame: number, market: boolean, avoided = false): Citizen[] {
   const result: Citizen[] = [];
   function add(kind: number, x: number, y: number, angle: number, phase = 0, activity = 0, chat = 0) {
     result.push({
@@ -33,7 +33,7 @@ export function street(t: number, night: boolean, fame: number, market: boolean)
     });
   }
   // Equal headway within a lane. The two streams move at different speeds.
-  const count = (night ? 3 : 7) + Math.min(night ? 2 : 4, Math.floor(fame / 40));
+  const count = (night ? 3 : 7) + Math.min(night ? 2 : 4, Math.floor(fame / 40)) - (avoided ? (night ? 1 : 3) : 0);
   for (let i = 0; i < count; i++) {
     const inner = i % 2 === 0,
       sign = inner ? 1 : -1;
@@ -60,7 +60,8 @@ export function street(t: number, night: boolean, fame: number, market: boolean)
   // Two sentries maintain the approach to the arena. Neighbours alternate gestures.
   add(7, 690, 456, 0.72, 0, 0, 0.08 * Math.sin(t));
   add(7, 896, 456, 2.42, 0, 0, 0.08 * Math.cos(t));
-  if (!night) {
+  // Neighbours go home when a villain walks the square.
+  if (!night && !avoided) {
     const talk = Math.sin(2.14 * t + 0.62 * Math.sin(t));
     add(4, 526, 474, 0.44, 0, 0, Math.max(0, talk));
     add(3, 565, 483, 2.86, 0, 0, Math.max(0, -talk));

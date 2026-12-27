@@ -129,19 +129,21 @@ test('Tribünün altın ödülü yalnız galibiyette ve tam %25 eklenir', () => 
 
 test('Yenilen rakibin kaderi bir kez seçilir, sevgiyi ve sonraki karşılaşmayı değiştirir', () => {
   for (const [choice, wish, love, gold] of [
-    [0, 'spare', 2, 0],
-    [0, 'show', -1, 0],
-    [1, 'show', 2, 10],
-    [1, 'spare', -3, 10],
+    [0, 'spare', 5, 0],
+    [0, 'show', 5, 0],
+    [1, 'show', -5, 10],
+    [1, 'spare', -5, 10],
   ]) {
     const s = duel(3, {}, { hp: 1, crowd: wish === 'spare' ? 4 : 0 });
     play(0, 'l');
     assert.equal(s.result.fate, 'ask');
     assert.equal(s.result.wish, wish);
-    const before = [s.love, s.gold];
+    const before = [s.love, s.gold],
+      { fame } = s;
     assert.equal(R.judge(choice), true);
     assert.equal(R.judge(choice), false);
     assert.deepEqual([s.love - before[0], s.gold - before[1]], [love, gold]);
+    assert.equal(s.fame - fame, (choice ? 'show' : 'spare') === wish ? 5 : 0, 'tribünün istediği şöhret getirir');
     assert.deepEqual(reload().fates, s.fates);
     // The same rival comes back in the next league.
     const { fates } = s;

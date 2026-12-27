@@ -1,3 +1,4 @@
+import { deed, feared, infamy, morning, side, standing, withheld } from './karma.ts';
 import { newGame } from './save-format.ts';
 import { openSave } from './save-store.ts';
 import type { Hour, Move, Reward } from './model';
@@ -195,8 +196,8 @@ function begin(term = 0) {
     focus: 3 + Number(s.bonds[2] === 3) + support(),
     words: 'Sıra sende. Hamleni seç.',
     used: false,
-    // A rival who was spared starts with care.
-    poise: [fullPoise, s.fates?.[r.i] === 1 ? fullPoise - 1 : fullPoise],
+    // A rival who was spared starts with care, and so does one who fears the name.
+    poise: [fullPoise, s.fates?.[r.i] === 1 || feared(s.love) ? fullPoise - 1 : fullPoise],
     crowd: knows(darling) ? 2 : 0,
     plate: term === unarmoured ? 0 : maxPlate(),
     ...(term && { term }),
@@ -233,13 +234,37 @@ function cheer() {
   return gain ? '+' + gain + ' odak' : 'Kazanırsan +%25 altın';
 }
 /** Decide what happens to the beaten rival. Returns false when there is nothing to decide. */
+export const mercy = 5,
+  applause = 5;
+/** Every deed goes through here, so a new name is always written down. */
+function sway(v: number) {
+  const before = side(s.love);
+  s.love += v;
+  if (side(s.love) !== before) record('Halk artık sana “' + publicMood() + '” diyor.');
+}
+/** What waits at the door in the morning. */
+export function dawn() {
+  const gift = morning(s.love);
+  s.gold += gift.gold;
+  s.salve += gift.salve + Number(s.bonds[0] === 3);
+  return [
+    s.bonds[0] === 3 ? 'Livia’dan +1 merhem' : '',
+    gift.salve ? 'Kapında +1 merhem' : '',
+    gift.gold ? '+' + gift.gold + ' altın haraç' : '',
+  ].filter(Boolean);
+}
 function judge(i: number) {
   const r = s.result;
   if (r?.fate !== 'ask') return false;
   const foe = (s.rank - 1) % 6;
   r.fate = i ? 'show' : 'spare';
   const agreed = r.fate === r.wish;
-  s.love += agreed ? 2 : i ? -3 : -1;
+  // Respect is always good and scorn always evil. The stands reward whoever plays to them.
+  sway(i ? -mercy : mercy);
+  if (agreed) {
+    s.fame += applause;
+    r.fame += applause;
+  }
   if (i) {
     s.gold += 10;
     r.gold += 10;
@@ -470,7 +495,9 @@ gear.push(
 );
 /** Bronze to gold is always on the shelf. Each finer metal waits for the next league. */
 export const leagueOf = (level: number) => Math.max(1, level - 3);
-export const onSale = (level: number) => league() >= leagueOf(level);
+/** The smiths keep their finest work from somebody they distrust. */
+export const refused = (level: number) => level >= withheld(s.love);
+export const onSale = (level: number) => league() >= leagueOf(level) && !refused(level);
 const categories = ['Silah', 'Gövde', 'Miğfer', 'Bilek', 'Çizme', 'Kalkan'];
 const effects = ['saldırı', 'savunma', 'can', 'saldırı', 'kritik', 'savunma'];
 export const saves = openSave(gear.map((slot) => slot.length));
@@ -508,18 +535,16 @@ const fightHour = (): Hour => {
   const before = daylight() + (s.fight || s.result ? fightCost : 0);
   return s.late || before <= 2 ? 'night' : before <= maxEnergy() - 2 ? 'evening' : 'day';
 };
-const publicMood = () =>
-  s.love >= 20 ? 'Halkın kahramanı' : s.love >= 8 ? 'Sevilen' : s.love <= -8 ? 'Güvenilmez' : 'Yeni yüz';
-const goodwill = () => (s.love >= 20 ? 10 : s.love >= 8 ? 5 : s.love <= -8 ? -8 : 0);
+const publicMood = () => standing(s.love).name;
+const goodwill = () => standing(s.love).deal;
 const discount = () => (s.bonds[1] === 3 ? 20 : 0) + s.stat[5] * 3 + goodwill();
 const audience = () => Math.min(8000, 80 + s.fame * 40);
-const gatePay = () => Math.floor(audience() / 200);
-const support = () => (s.love >= 15 ? 1 : 0);
+const gatePay = () => Math.floor((audience() / 200) * infamy(s.love));
+const support = () => Number(side(s.love) >= 2);
 const seats = () => Math.ceil(((audience() - 80) * 100) / 7920);
 const signed = (x: number) => (x > 0 ? '+' : '') + x;
 const namesOf: Record<string, string> = {
   fame: 'şöhret',
-  love: 'sevgi',
   gold: 'altın',
   energy: 'enerji',
   salve: 'merhem',
@@ -527,7 +552,7 @@ const namesOf: Record<string, string> = {
 };
 const payoff = (r: Reward) =>
   Object.entries(r)
-    .map(([k, v]) => signed(v) + ' ' + namesOf[k])
+    .map(([k, v]) => (k === 'love' ? deed(v) : signed(v) + ' ' + namesOf[k]))
     .join(' · ');
 /** What a choice takes at once. Gains and moral consequences stay hidden until it is made. */
 const cost = (r: Reward) =>
@@ -539,6 +564,7 @@ function applyReward(r: Reward) {
   let leveled = false;
   for (const [k, v] of Object.entries(r)) {
     if (k === 'xp') leveled = gain(v) > 0;
+    else if (k === 'love') sway(v);
     else s[k as keyof Reward] += v;
   }
   return leveled;

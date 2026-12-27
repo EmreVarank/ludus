@@ -28,7 +28,7 @@ Bu sonuçlar sınırsız ek gelir, yüksek ligler veya daha uzun döngüler içi
 
 - Denge üç çentik. Rakibinki bitince bir tur vuramaz ve Ağır vur o tur Bitirici olur. Oyuncununki bitince 2 odak gider.
 - Rakip notları dövüştükçe açılır, Titus'la talim oranı da gösterir. Coşku dolunca dövüşte bir kez +2 odak veya zaferde +%25 altın seçilir.
-- Yenilen rakip teslim olur. Seçim halk sevgisini ve aynı rakibin sonraki ligdeki dengesini veya saldırısını değiştirir. Niko'da bu sahne yok.
+- Yenilen rakip teslim olur. Saygı göstermek +5 iyilik, aşağılamak +5 kötülük ve +10 altın getirir. Tribünün istediğini yapmak +5 şöhret ekler. Seçim aynı rakibin sonraki ligdeki dengesini veya saldırısını da değiştirir. Niko'da bu sahne yok.
 - Silahların ve rakiplerin birer huyu var. Umbra'nın saldırısı, kısa döngüler %60 sınırını aştığı için 50'den 54'e çıktı.
 - Son darbede zaman yavaşlar, görüntü yaklaşır. Can %35'in altına inince miğfer düşer, savunma değişmez. Giriş kapısı tıklama veya tuşla geçilir. Az hareket açıkken üçü de oynamaz.
 - Yapı başına 1.000 dövüş, tohum 42. Durumsal bot Selene'yi %91,0, Umbra'yı %87,4, Aurelius'u %85,7 yeniyor. Bu üçünde sabit taktiklerin en iyisi beş yapının ortalamasında %32'yi geçmedi.
@@ -60,7 +60,7 @@ Bu sonuçlar sınırsız ek gelir, yüksek ligler veya daha uzun döngüler içi
 | Karakter | 4 başlangıç görünümü, 4 yüz, 4 saç, 5 saç rengi, 3 sakal, 5 ten, 3 boy ve 4 gövde, 3 başlangıç tarzı, 6 serbest puan. Seviye başına 2 puan ve 5 can | Tarz başlangıç niteliği verir. Ayrı hamle dizileri yok |
 | Arena | 6 rakip, tekrarlanan ligler, 4 rakip planı, 4 temel hamle ve büyüyle 5. hamle. Odak, kritik, savuşturma ve karşılık çalışıyor | Lig yükseldikçe can ve saldırı artıyor. Rakipler kendi hamle ağırlıklarını koruyor. Hamle seçimden önce gösterilmiyor |
 | İtibar | Şöhret puanı başına 40 seyirci, başlangıç 80, tavan 8.000. Her tam 200 seyirci zaferde 1 ek altın | Tribün doluluğu resim maskesiyle değişir. Yatay 3D görünümde doluluğa bağlı ön sıra grupları darbede hareket eder |
-| Halk sevgisi | −8 ve altında ekipmana %8 zam, 8'de %5, 20'de %10 indirim. 15'ten itibaren +1 başlangıç odağı. Bazı selamlar değişiyor | Genel eşikler var. Tek tek esnafın olay hafızası yok |
+| İyilik ve kötülük | Tek çizgi, kayıtta `love`. Eşikler iki yönde 8, 15 ve 40. İyilik: %5, %10, %15 indirim, 15'te +1 başlangıç odağı, 40'ta her sabah 1 merhem. Kötülük: %8, %15, %25 zam, sırasıyla tanrısal, elmas ve platin üstü satılmaz. 15'te yeni dostlar ve yeni taverna müşterileri konuşmaz, meydan tenhalaşır, rakip dengesi eksik başlar, kapı parası %25 (40'ta %50) artar. 40'ta her sabah 15 altın haraç | Kötü yolun kendine özgü olayları, kaçakçısı ve görünüm değişimi yok. Tek tek esnafın olay hafızası yok |
 | Sosyal hayat | Livia, Bruno ve Titus ile günde birer sohbet. Üç kalpte sabah merhemi, ekipmanda %20 indirim veya +1 başlangıç odağı | Diyalog ilerleyişi doğrusal. Karizma sohbetleri değiştirmiyor |
 | Meydan | 12 ana olay, 4 devam olayı. Günlükte 3 ödüllü görev ve son 40 kayıt | Ana sıra sabit. Tek `follow` alanı yalnızca tam ertesi gün eşleşiyor |
 | Meslekler | Demircide zamanlama, hancıda sipariş, şifacıda ölçü. Üç vardiyada bir terfi, 4 rütbe. Okçuluk ayrı talim | Az hareket açıkken iki zamanlama oyunu merkezde sabitleniyor |
