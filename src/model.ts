@@ -1,3 +1,5 @@
+/** Hours of the day that have their own light. */
+export type Hour = 'day' | 'evening' | 'night';
 export type Move = [name: string, cost: number, hit: number, gain: number, damage: number, icon: number];
 export type Reward = Partial<Record<'love' | 'energy' | 'gold' | 'fame' | 'xp' | 'salve', number>>;
 export type StoryChoice = [label: string, reward: Reward, consequence: string];

@@ -5,6 +5,7 @@ import {
   maxHp,
   maxEnergy,
   period,
+  fightHour,
   rival,
   friends,
   league,
@@ -27,7 +28,7 @@ import {
   resetSave,
 } from './rules';
 import { spriteArt, rack, item, hairNames, customize, draft, choose } from './identity';
-import { art } from './art';
+import { art, arenas } from './art';
 import { encounter, square, decide } from './stories';
 import { venues, pending, reputation, sheet, tabs, paperDoll, storefront, crowdArt, assign } from './growth';
 import { offer, desk, guild, grade, displayDesk, pay, wages, playShift, jobAct } from './guild';
@@ -712,6 +713,8 @@ function openPanel(id: string, keep = false) {
     );
   }
   if (id === 'arena') {
+    // The styles would ask for these pictures only when the fight opens.
+    for (const url of arenas[fightHour()]) new Image().src = url;
     preview(panel.querySelector('.duelintro .reverse'), rivalOutfit(r.i), 'mini');
     panel.querySelectorAll('.ladder .rival-view').forEach((host, i) => {
       preview(host, rivalOutfit(i), 'mini');
@@ -757,7 +760,7 @@ function arena() {
   musicScene('arena');
   const f = s.fight,
     r = rival();
-  world.className = 'fight' + (s.stat[7] ? ' withSpell' : '') + (s.calm ? ' calm' : '');
+  world.className = 'fight ' + fightHour() + (s.stat[7] ? ' withSpell' : '') + (s.calm ? ' calm' : '');
   world.innerHTML =
     crowdArt() +
     '<div class="duelHUD"><section>' +
@@ -818,7 +821,7 @@ function arena() {
 function result() {
   musicScene(isNight() ? 'night' : 'city');
   const { win, xp, gold, fame, levels, boss, r, turn, msg } = s.result;
-  world.className = 'fight end';
+  world.className = 'fight end ' + fightHour();
   world.innerHTML =
     '<section class="outcome">' +
     icon(win ? 13 : 8) +
