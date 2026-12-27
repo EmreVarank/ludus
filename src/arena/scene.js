@@ -9,9 +9,9 @@ import { terraces } from './terraces';
 import { inker } from './ink.js';
 // Only the light changes with the hour. Every light stays in the scene, so no shader compiles again.
 const hours = {
-  day: { sun: [0xffd7a8, 3.35], sky: [0xe9e6f2, 0xa87458, 1.6], fire: 1, stone: [1, 1, 1], shadow: 0.49 },
-  evening: { sun: [0xffb469, 3.3], sky: [0xf3d3c4, 0xa8623c, 1.45], fire: 1.1, stone: [1.03, 0.84, 0.68], shadow: 0.52 },
-  night: { sun: [0xc3cdff, 1.9], sky: [0x93a4e6, 0x8a6048, 1.6], fire: 1.3, stone: [0.36, 0.38, 0.56], shadow: 0.42 },
+  day: { sun: [0xffd7a8, 3.35], sky: [0xe9e6f2, 0xa87458, 1.6], rim: [0x8ecaff, 4.1], fire: 1, stone: [1, 1, 1], shadow: 0.49 },
+  evening: { sun: [0xffb469, 3.3], sky: [0xf3d3c4, 0xa8623c, 1.45], rim: [0x8ecaff, 4.1], fire: 1.1, stone: [1.03, 0.84, 0.68], shadow: 0.52 },
+  night: { sun: [0xd3d8f8, 1.8], sky: [0xa6aeda, 0x8a6048, 1.5], rim: [0xb9c6e4, 2.7], fire: 1.3, stone: [0.36, 0.38, 0.56], shadow: 0.42 },
 };
 export function mount(canvas, styles = []) {
   const renderer = new T.WebGLRenderer({
@@ -52,7 +52,9 @@ export function mount(canvas, styles = []) {
   sun.shadow.radius = 1.5;
 
   const sky = scene.children.find((o) => o.isHemisphereLight);
-  // The two braziers behind the fighters edge them with fire.
+  const rim = scene.children.find((o) => o.isDirectionalLight && o !== sun);
+  // The two braziers behind the fighters edge them with fire. The right one stays low:
+  // it meets the player's face and chest, and would flatten the brow and turn steel to skin.
   const torches = [-1, 1].map((side) => {
     const light = new T.DirectionalLight(0xffbe72, 0);
     light.position.set(4 * side, 1.7, -1.5);
@@ -69,6 +71,8 @@ export function mount(canvas, styles = []) {
     sky.color.set(light.sky[0]);
     sky.groundColor.set(light.sky[1]);
     sky.intensity = light.sky[2];
+    rim.color.set(light.rim[0]);
+    rim.intensity = light.rim[1];
     tint.value.setRGB(...light.stone);
     ground.material.opacity = light.shadow;
   }
@@ -127,7 +131,7 @@ export function mount(canvas, styles = []) {
     camera.lookAt(0, center, 0);
     torches.forEach((torch, i) => {
       const flicker = reduced ? 0 : 0.13 * Math.sin(clock * 9.1 + i * 4) + 0.09 * Math.sin(clock * 16.7 + i * 7);
-      torch.intensity = (i ? 4 : 6) * light.fire * (1 + flicker);
+      torch.intensity = (i ? 1.2 : 6) * light.fire * (1 + flicker);
     });
     pen.render(scene, above, camera);
   }
