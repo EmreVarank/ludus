@@ -1,12 +1,13 @@
 import type { Scene, Pose, TurnEffect } from './model';
 import { fallbackEvents } from './arena/fallback';
 import { startLive, liveTurn } from './arena/live';
+import { applyBeat, setBar } from './arena/bars';
 import { exchange } from './arena/exchange';
 import { playerOutfit, rivalOutfit } from './appearance';
 import { soundBlow, soundLead } from './music/player';
 import { blowOf, kitOf } from './sound/blows';
 import { art } from './art';
-import { s, rival, maxHp } from './rules';
+import { s, rival, maxHp, plate, maxPlate } from './rules';
 import { spriteBox, $, world, finishBattle } from './game';
 
 const artCache: Record<string, HTMLImageElement> = {};
@@ -159,7 +160,7 @@ function heroOnRoad(
   c.fillText(s.name, 0, 0);
   c.restore();
 }
-function actorRig(c: CanvasRenderingContext2D, id: number, p: Pose, npc: boolean) {
+function actorRig(c: CanvasRenderingContext2D, id: number, p: Pose, npc: boolean, split = false) {
   const robe = robes[id],
     dark = id === 5 || (id >= 12 && id <= 14);
   const skin = dark ? '#a6542a' : '#dc8241',
@@ -416,7 +417,9 @@ function actorRig(c: CanvasRenderingContext2D, id: number, p: Pose, npc: boolean
   c.translate(sx, sy);
   c.rotate(-0.23 + guard * 0.22);
   const shield = npc ? Number(id === 6 || id === 8) + 1 : s.gear[5];
-  if (shield) {
+  if (split) {
+    // The broken shield is gone.
+  } else if (shield) {
     cut(c, 'relics', [1331, (shield - 1) * 444, 441, 442], -69, -94, 138, 188);
   } else {
     ellipse(0, 0, 63, 95, gradient(-43, -89, 39, 70, rim, metal, '#713517'), 4);
@@ -519,12 +522,16 @@ function startBattle() {
     hero: heroIndex(),
     hp: [s.hp, s.fight.hp],
     caps: [maxHp(), r.hp],
-    bars: world.querySelectorAll('.duelHUD .bar'),
+    bars: world.querySelectorAll('.duelHUD .bar.red'),
+    plate: plate(),
+    plateCap: maxPlate(),
+    plateBar: world.querySelector('.duelHUD .bar.plate'),
     actions: world.querySelector('.actions'),
     tip: world.querySelector('.tip'),
     calm: s.calm || globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches,
     kits: [playerOutfit(s), rivalOutfit(r.i)].map(kitOf),
   });
+  scene.split = (s.fight.cracks ?? 0) >= 2;
   const resize = () => {
     const { width: w, height: h, top } = el.getBoundingClientRect(),
       d = Math.min(2, globalThis.devicePixelRatio || 1);
@@ -586,16 +593,18 @@ function completeTurn(scene: Scene) {
     scene.ob?.disconnect();
     fightScene = null;
   } else {
+    scene.split = (s.fight.cracks ?? 0) >= 2;
     // Calm mode and suspended tabs can skip the frame that moved a bar.
     const hp = [s.hp, s.fight.hp];
     hp.forEach((value, i) => {
       if (scene.hp[i] === value) return;
       scene.hp[i] = value;
-      const bar = scene.bars[i], cap = scene.caps[i];
-      bar.querySelector('div').style.width = (100 * value) / cap + '%';
-      bar.querySelector('b').textContent = value + ' / ' + cap;
-      bar.setAttribute('aria-label', 'Can ' + value + ' / ' + cap);
+      setBar(scene.bars[i], value, scene.caps[i]);
     });
+    if (scene.plate !== plate()) {
+      scene.plate = plate();
+      setBar(scene.plateBar, scene.plate, scene.plateCap, 'Zırh');
+    }
   }
   finishBattle();
 }
@@ -669,12 +678,7 @@ function drawBattle(scene: Scene, now: number) {
     if (dt >= 0 && !e.done) {
       e.done = true;
       const idx = e.kind === 'heal' ? 0 : 1 - e.side;
-      const val = (scene.hp[idx] += e.amount * (e.kind === 'heal' ? 1 : -1)),
-        cap = scene.caps[idx],
-        bar = scene.bars[idx];
-      bar.querySelector('div').style.width = (100 * val) / cap + '%';
-      bar.querySelector('b').textContent = val + ' / ' + cap;
-      bar.setAttribute('aria-label', 'Can ' + val + ' / ' + cap);
+      applyBeat(scene, idx, e.amount, e.kind === 'heal');
     }
     if (e.kind === 'heal') {
       att.casting = pulse(dt, -0.26, -0.04, 0.02, 0.26);
@@ -751,7 +755,7 @@ function drawBattle(scene: Scene, now: number) {
       }
       c.globalAlpha = 1;
     }
-    actorRig(c, side ? scene.enemy : scene.hero, p, !!side);
+    actorRig(c, side ? scene.enemy : scene.hero, p, !!side, !!side && scene.split);
     c.restore();
   }
 

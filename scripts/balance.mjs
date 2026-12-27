@@ -66,6 +66,8 @@ function adaptive() {
   const { previous, focus, hp } = s.fight;
   const i = s.rank % foes.length;
   if (canCast() && hp <= 15 + 5 * s.stat[7]) return moon;
+  // A staggered rival cannot answer: finish, heal or catch a breath.
+  if (s.fight.stagger) return focus >= 2 ? heavy : canHeal() ? salve : parry;
   if (previous === 'g' && hp <= power()) return quick;
   if (i < 2) {
     if (focus >= 3 && hp <= Math.ceil(power() * 1.85) + 4 * s.stat[3]) return heavy;
@@ -78,6 +80,10 @@ function adaptive() {
     return focus >= 3 ? heavy : parry;
   }
   if (!previous) return i === 5 ? parry : quick;
+  if (i === 5 && hp * 2 <= rival().hp) {
+    if (previous === 'l') return parry;
+    if (previous === 'h' || previous === 'g') return quick;
+  }
   if (i === 4) {
     if (previous === 'g') return parry;
     if (previous === 'h') return quick;

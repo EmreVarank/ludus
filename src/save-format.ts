@@ -100,6 +100,24 @@ function validateProgress(g: GameSave) {
     integer(f.focus, 'fight.focus', 0, 5);
     plain(f.words, 'fight.words');
     check(typeof f.used === 'boolean' && typeof f.cast === 'boolean', 'fight');
+    if (f.poise !== undefined) {
+      list(f.poise, 2, 'fight.poise');
+      integer(f.poise[0], 'fight.poise', 1, 3);
+      integer(f.poise[1], 'fight.poise', 0, 3);
+    }
+    // A rival is off balance exactly when nothing is left.
+    check((f.poise?.[1] === 0) === !!f.stagger, 'fight.stagger');
+    if (f.bare !== undefined) {
+      list(f.bare, 2, 'fight.bare');
+      check(f.bare.every((b) => typeof b === 'boolean'), 'fight.bare');
+    }
+    if (f.stagger !== undefined) check(typeof f.stagger === 'boolean', 'fight.stagger');
+    if (f.crowd !== undefined) integer(f.crowd, 'fight.crowd', 0, 5);
+    if (f.plate !== undefined) integer(f.plate, 'fight.plate');
+    if (f.last !== undefined) integer(f.last, 'fight.last', 0, 4);
+    if (f.tired !== undefined) integer(f.tired, 'fight.tired', 0, 3);
+    if (f.cracks !== undefined) integer(f.cracks, 'fight.cracks', 0, 2);
+    check(f.boon === undefined || f.boon === 'focus' || f.boon === 'gold', 'fight.boon');
     for (const plan of [f.plan, f.next, f.previous]) {
       check(plan === undefined || ['l', 'g', 'h', 'p'].includes(plan), 'fight.plan');
     }
@@ -112,6 +130,10 @@ function validateProgress(g: GameSave) {
     check(typeof r.win === 'boolean' && typeof r.boss === 'boolean', 'result');
     integer(r.turn, 'result.turn', 1);
     for (const n of [r.gold, r.xp, r.fame, r.levels]) integer(n, 'result');
+    check(r.fate === undefined || ['ask', 'spare', 'show'].includes(r.fate), 'result.fate');
+    check(r.wish === undefined || ['spare', 'show'].includes(r.wish), 'result.wish');
+    // The rival of the last win is read from the rank.
+    if (r.fate !== undefined) check(r.win && g.rank > 0 && r.wish !== undefined, 'result.fate');
   }
   if (follow !== undefined && follow !== null) {
     object(follow, 'follow');
@@ -134,6 +156,12 @@ function validateProgress(g: GameSave) {
       made.forEach((n) => integer(n, 'tavern.picks', 0, 1));
       integer(days[i], 'tavern.days', made.length ? 1 : 0, made.length ? g.day : 0);
     });
+  }
+  for (const key of ['known', 'fates'] as const) {
+    const values = g[key];
+    if (values === undefined) continue;
+    list(values, 6, key);
+    values.forEach((n) => integer(n, key, 0, 2));
   }
   validateShift(g.shift);
 }
@@ -190,6 +218,11 @@ export function decodeSave(text: string, slots: readonly number[]): GameSave {
   integer(g.xp, 'xp', 0, 59 + 10 * (g.level - 1));
   if (g.met !== undefined) integer(g.met, 'met');
   if (g.storyCount !== undefined) integer(g.storyCount, 'storyCount');
+  if (g.plunge !== undefined) {
+    check(!!g.plunge && typeof g.plunge === 'object', 'plunge');
+    integer(g.plunge.day, 'plunge', 1, g.day);
+    integer(g.plunge.energy, 'plunge', 1, 3);
+  }
   list(g.stat, 8, 'stat');
   list(g.jobs, 4, 'jobs');
   list(g.bonds, 3, 'bonds');

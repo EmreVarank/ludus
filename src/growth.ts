@@ -12,6 +12,7 @@ import {
   levelNeed,
   power,
   armor,
+  maxPlate,
   maxHp,
   crit,
   maxEnergy,
@@ -90,6 +91,8 @@ function sheet() {
     ' saldırı</b><b>' +
     armor() +
     ' savunma</b><b>' +
+    maxPlate() +
+    ' zırh</b><b>' +
     maxHp() +
     ' can</b><b>%' +
     crit() +

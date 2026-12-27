@@ -1,3 +1,5 @@
+import * as T from 'three';
+import { pin } from './eye.js';
 import { sculpt } from './forge.js';
 
 // The stone has its own painted light, so the hour tints the finished colour.
@@ -11,12 +13,14 @@ function tinted(mesh, tint) {
 
 // The viewer stands in the shade of the entrance, in front of the fighting floor.
 export function portico(scene, tint) {
+  const stand = new T.Group();
+  scene.add(stand);
   const pillars = [-1, 1].map((side) => {
     const marble = '#96654b',
       light = '#cd9560',
       brass = '#a86a34',
       shade = '#43272a';
-    const column = sculpt(scene, ({ shape, band, relief, bead }) => {
+    const column = sculpt(stand, ({ shape, band, relief, bead }) => {
       shape(marble, [
         [0, 0.41],
         [0.09, 0.41],
@@ -76,7 +80,7 @@ export function portico(scene, tint) {
     tinted(column, tint);
     return column;
   });
-  const grit = sculpt(scene, ({ relief }) => {
+  const grit = sculpt(stand, ({ relief }) => {
     for (let j = 0; j < 310; j++) {
       const a = j * 2.39996,
         r = 0.95 + (j % 113) / 58;
@@ -95,7 +99,7 @@ export function portico(scene, tint) {
   tinted(grit, tint);
   grit.material.depthWrite = false;
   grit.renderOrder = 1;
-  return (width, view, angle) => {
+  function frame(width, view, angle) {
     pillars.forEach((o, i) => {
       o.visible = width > 5.05 && width / view > 1.25;
       if (!o.visible) return;
@@ -108,5 +112,9 @@ export function portico(scene, tint) {
       o.position.set(x * Math.cos(a) + z * Math.sin(a), 0, z * Math.cos(a) - x * Math.sin(a));
       o.rotation.y = a;
     });
-  };
+  }
+  // The columns and pebbles belong to the painted arena. They hold still while the camera leans into a blow.
+  frame.pillars = stand;
+  frame.hold = (camera, zoom) => pin(stand, camera, zoom);
+  return frame;
 }

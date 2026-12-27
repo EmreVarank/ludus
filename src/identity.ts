@@ -1,4 +1,6 @@
 import { s, record, save, gear, price, effects } from './rules';
+import { tierOf } from './tiers';
+import { plating, traits } from './tactics';
 import {
   panel,
   notice,
@@ -296,7 +298,8 @@ function rack(t: number, bag = false) {
         const current = now === i,
           own = s.owned[t].includes(i),
           cost = price(t, i),
-          diff = v - gear[t][now][1];
+          diff = v - gear[t][now][1],
+          tier = tierOf(i);
         if ((bag && !own) || (!bag && !i)) return '';
         return (
           '<section class="goods tier' +
@@ -307,6 +310,7 @@ function rack(t: number, bag = false) {
           '<strong>' +
           name +
           '</strong>' +
+          (tier ? '<em class="metal" style="--metal:' + tier.metal + '">' + tier.name + ' · ' + i + '. seviye</em>' : '') +
           '<small>+' +
           v +
           ' ' +
@@ -316,6 +320,8 @@ function rack(t: number, bag = false) {
             ? ' <b class="' + (diff > 0 ? 'pos' : 'neg') + '">(' + (diff > 0 ? '+' : '') + diff + ')</b>'
             : '') +
           '</small>' +
+          (plating[t][i] ? '<small class="trait">+' + plating[t][i] + ' zırh</small>' : '') +
+          (!t && traits[i] ? '<small class="trait">' + traits[i] + '</small>' : '') +
           btn(
             current ? 'Kuşanıldı' : own ? 'Kuşan' : coins(cost) + ' Satın al',
             'equip:' + t + ':' + i,

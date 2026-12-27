@@ -1,6 +1,8 @@
 import { newGame } from './save-format.ts';
 import { openSave } from './save-store.ts';
 import type { Hour, Move, Reward } from './model';
+import { rivalOutfit } from './appearance.ts';
+import { excitement, finisherCost, fullCrowd, fullPoise, helmetLoss, platesOf, shaken, tendency } from './tactics.ts';
 
 const gear: [string, number, number][][] = [
   [
@@ -91,8 +93,8 @@ const foes: [string, string, number, number, string, string][] = [
   ['Niko', 'Liman faresi', 62, 12, 'lhglh', 'Küçük bir çizik bile bırakmadan döneceğim.'],
   ['Boran', 'Dağ kıran', 135, 21, 'hhllg', 'Çekiç gibi vururum. Kalkanını hazırla.'],
   ['Darius', 'Mavi duvar', 212, 31, 'glghl', 'Kılıcımı çeker çekmez kalkanımın arkasına dönerim.'],
-  ['Selene', 'Yel mızrağı', 296, 44, 'llhgl', 'Hızlı bir kesik, ağır bir darbe… Sonra kalkanımı aş da görelim.'],
-  ['Umbra', 'Gece gölgesi', 340, 50, 'phglp', 'Zırhını deler, gölgeye çekilirim. Kalkanım inince ağır vururum.'],
+  ['Selene', 'Yel mızrağı', 296, 48, 'llhgl', 'Hızlı bir kesik, ağır bir darbe… Sonra kalkanımı aş da görelim.'],
+  ['Umbra', 'Gece gölgesi', 340, 54, 'phglp', 'Zırhını deler, gölgeye çekilirim. Kalkanım inince ağır vururum.'],
   ['Aurelius', 'Altın aslan', 388, 56, 'hplgh', 'Ağır vuruştan sonra gardımı alırım. Hızlı kesiği delici darbe izler.'],
 ];
 // Weighted follow-ups, indexed only by the last *resolved* move. No current input or queued tell.
@@ -102,7 +104,10 @@ const followUps: Record<number, Record<string, string>> = {
   4: { p: 'gggph', l: 'gggph', g: 'hhhp', h: 'ppplg' },
   5: { h: 'ggglp', g: 'llllh', l: 'ppppg', p: 'hhhhl' },
 };
+// Aurelius fights another way once he is hurt.
+const hurtFollowUps: Record<string, string> = { h: 'lllhp', l: 'hhhhg', g: 'ppphl', p: 'gggph' };
 const plans: Record<string, string> = {
+  s: 'dengesini toplamaya çalıştı',
   l: 'hızlı vurdu',
   h: 'ağır vurdu',
   g: 'savunma yaptı',
@@ -113,6 +118,9 @@ const league = () => Math.floor(s.rank / 6) + 1;
 const maxHp = () => 100 + val(2) + s.stat[1] * 15 + (s.level - 1) * 5;
 const power = () => 14 + val(3) + s.stat[0] * 2 + gear[0][s.gear[0]][1] + (s.meal ? 3 : 0);
 const armor = () => val(1) + val(5) + s.stat[4];
+/** Armour points soak up damage before health does. Unlike `armor`, they run out. */
+const maxPlate = () => platesOf(s.gear);
+const plate = () => Math.min(maxPlate(), s.fight?.plate ?? maxPlate());
 const crit = () => 5 + s.stat[2] * 5 + val(4);
 const price = (t: number, i: number) => Math.ceil((gear[t][i][2] * (100 - discount())) / 100);
 function record(message: string) {
@@ -141,7 +149,8 @@ function rival() {
     name,
     title,
     hp: hp + 145 * k,
-    atk: atk + 14 * k,
+    // A rival shown off to the stands comes back angry.
+    atk: Math.round((atk + 14 * k) * (s.fates?.[i] === 2 ? 1.1 : 1)),
     pattern,
     quote,
     gate: gatePay(),
@@ -162,11 +171,74 @@ function begin() {
     focus: 3 + Number(s.bonds[2] === 3) + support(),
     words: 'Sıra sende. Hamleni seç.',
     used: false,
+    // A rival who was spared starts with care.
+    poise: [fullPoise, s.fates?.[r.i] === 1 ? fullPoise - 1 : fullPoise],
+    crowd: 0,
+    plate: maxPlate(),
   };
 }
+const poise = () => s.fight?.poise ?? [fullPoise, fullPoise];
+/** Every move the rival may make next. Depends only on completed turns. */
+function pool() {
+  const f = s.fight!,
+    r = rival();
+  if (r.i === 2 && (f.cracks ?? 0) >= 2) return 'lhl';
+  const habits = r.i === 5 && f.hp * 2 <= r.hp ? hurtFollowUps : followUps[r.i];
+  return habits?.[f.previous ?? ''] ?? (f.previous === 'g' ? r.pattern.replaceAll('g', '') : r.pattern);
+}
+/** What the player's notes say about the coming turn. They grow in fights, and faster with Titus. */
+function note() {
+  const f = s.fight!,
+    i = s.rank % 6;
+  if (f.stagger) return 'Dengesi bozuk. Bu tur vuramaz.';
+  const level = Math.min(2, (s.known?.[i] ?? 0) + Number(f.turn > 4));
+  return tendency(pool(), f.previous, level, i === 4 && f.turn % 3 === 0);
+}
+function learn(i: number, amount: number) {
+  s.known ??= Array(6).fill(0);
+  s.known[i] = Math.min(2, s.known[i] + amount);
+}
+const cheerReady = () => !!s.fight && !s.fight.boon && s.fight.crowd === fullCrowd;
+/** Focus is capped, so the offer shows what it really gives. */
+const cheerFocus = () => Math.min(2, 5 - (s.fight?.focus ?? 5));
+/** Once a fight, the roaring stands lift the player or fill the purse. */
+function cheer(i: number) {
+  if (!cheerReady()) return false;
+  const f = s.fight!,
+    gain = cheerFocus();
+  if (!i && !gain) return false;
+  f.boon = i ? 'gold' : 'focus';
+  if (!i) f.focus += gain;
+  f.crowd = 2;
+  f.words = i ? 'Tribün keseni dolduracak. Kazanırsan +%25 altın.' : 'Tribün adını haykırıyor. +' + gain + ' odak!';
+  save();
+  return true;
+}
+/** Decide what happens to the beaten rival. Returns false when there is nothing to decide. */
+function judge(i: number) {
+  const r = s.result;
+  if (r?.fate !== 'ask') return false;
+  const foe = (s.rank - 1) % 6;
+  r.fate = i ? 'show' : 'spare';
+  const agreed = r.fate === r.wish;
+  s.love += agreed ? 2 : i ? -3 : -1;
+  if (i) {
+    s.gold += 10;
+    r.gold += 10;
+  }
+  s.fates ??= Array(6).fill(0);
+  s.fates[foe] = i ? 2 : 1;
+  record(r.r.name + (i ? ' tribüne gösterildi.' : ' elinden tutulup kaldırıldı.'));
+  save();
+  return true;
+}
 function incoming(p: string) {
-  const atk = rival().atk;
-  return p === 'g'
+  const { i, atk: strength } = rival(),
+    f = s.fight;
+  let atk = strength;
+  if (i === 1 && p === 'h') atk *= 1 - 0.1 * (f?.tired ?? 0);
+  if (i === 3 && p === 'l' && f && poise()[1] === fullPoise) atk *= 1.2;
+  return p === 'g' || p === 's'
     ? 0
     : p === 'p'
       ? Math.ceil(atk * 0.8)
@@ -174,19 +246,24 @@ function incoming(p: string) {
 }
 // The menu only gets base values. Resolve the opponent's move after validation.
 function options(plan = ''): Move[] {
+  const f = s.fight,
+    weapon = s.gear[0],
+    open = !!f?.stagger,
+    // The curved blade flows from one quick cut into the next.
+    flow = weapon === 1 && f?.last === 0 ? 1.2 : 1;
   const a = power(),
     attack = plan ? incoming(plan) : 0;
   const heavy = plan === 'h',
     guard = plan === 'g',
     fast = plan === 'l' || plan === 'p';
-  const heavyHit = Math.ceil(a * (guard ? 2.25 : fast ? 0.6 : 1.85)) + s.stat[3] * 4;
+  const heavyHit = Math.ceil(a * (open ? 2.6 : guard ? 2.25 : fast ? 0.6 : 1.85)) + s.stat[3] * 4;
   return [
-    ['Hızlı vur', 0, guard ? Math.ceil(a * 0.22) : a, 1, fast ? Math.ceil(attack * 0.22) : attack, 0],
-    ['Ağır vur', 3, heavyHit, 0, attack, 3],
+    ['Hızlı vur', 0, Math.ceil(guard ? a * 0.22 : a * flow), 1, fast ? Math.ceil(attack * 0.22) : attack, 0],
+    [open ? 'Bitirici' : 'Ağır vur', open ? finisherCost : 3, heavyHit, 0, attack, 3],
     [
       'Savuştur',
       0,
-      heavy ? Math.ceil(a * 1.2) + 2 * s.stat[3] : 0,
+      heavy ? Math.ceil(a * 1.2 * (weapon === 2 ? 1.35 : 1)) + 2 * s.stat[3] : 0,
       2,
       heavy ? 0 : attack,
       4,
@@ -206,15 +283,30 @@ function resolveTurn(index: number, random = Math.random) {
     (index === 3 && (!s.salve || s.hp >= maxHp() || f.used))
   )
     return;
-  const pool =
-    followUps[r.i]?.[f.previous ?? ''] ??
-    (f.previous === 'g' ? r.pattern.replaceAll('g', '') : r.pattern);
+  const moves = pool();
   // Honour moves already committed in older mid-fight saves.
-  const plan = f.plan ?? pool[Math.floor(random() * pool.length)];
+  const plan = f.stagger ? 's' : (f.plan ?? moves[Math.floor(random() * moves.length)]);
   const m = options(plan)[index];
   const critical = m[2] > 0 && random() * 100 < crit();
   const hit = Math.min(f.hp, Math.floor(m[2] * (critical ? 1.5 : 1)));
   let healed = 0;
+  // Balance, fatigue and the crowd move on completed exchanges only.
+  const [own, other] = poise(),
+    { foe, hero } = shaken(index, plan, s.gear[0], critical);
+  let broke: number | undefined;
+  let left = Math.max(0, other - foe),
+    kept = Math.max(0, own - hero);
+  if (plan === 'g' && !foe) left = Math.min(fullPoise, left + 1);
+  const finisher = plan === 's' && index === 1;
+  if (plan === 's') left = fullPoise;
+  else if (!left) broke = 1;
+  if (!kept) broke ??= 0;
+  f.stagger = broke === 1;
+  if (r.i === 1 && plan !== 's') f.tired = plan === 'g' ? 0 : Math.min(3, (f.tired ?? 0) + Number(plan === 'h'));
+  const cracked = r.i === 2 && index === 1 && plan === 'g' && (f.cracks ?? 0) < 2;
+  if (cracked) f.cracks = (f.cracks ?? 0) + 1;
+  f.crowd = excitement(f.crowd ?? 0, index, f.last, foe > 0 || finisher);
+  if (index !== 3) f.last = index;
   if (index === 3) {
     s.salve--;
     healed = Math.min(45, maxHp() - s.hp);
@@ -228,15 +320,32 @@ function resolveTurn(index: number, random = Math.random) {
   }
   f.hp -= hit;
   f.focus = Math.min(5, f.focus + m[3] - m[1]);
-  const damage = f.hp > 0 ? Math.min(s.hp, m[4]) : 0;
-  s.hp -= damage;
+  const damage = f.hp > 0 ? Math.min(s.hp + plate(), m[4]) : 0,
+    soaked = Math.min(plate(), damage);
+  f.plate = plate() - soaked;
+  s.hp -= damage - soaked;
+  // Losing the balance costs breath, not a turn.
+  if (!kept) {
+    kept = fullPoise;
+    f.focus = Math.max(0, f.focus - 2);
+  }
+  f.poise = [kept, left];
+  f.bare ??= [false, false];
+  const worn = [s.gear[2], rivalOutfit(r.i).gear?.[2]];
+  const bared = [s.hp <= maxHp() * helmetLoss && damage > soaked, f.hp <= r.hp * helmetLoss && hit].flatMap((blow, side) =>
+    blow && worn[side] && !f.bare![side] ? [side] : [],
+  );
+  for (const side of bared) f.bare[side] = true;
   const msg = [
     f.hp ? r.name + ' ' + plans[plan] + '.' : '',
     critical ? 'Kritik!' : '',
-    index === 2 && hit ? 'Karşı saldırı!' : '',
+    finisher ? 'Bitirici!' : index === 2 && hit ? 'Karşı saldırı!' : '',
     healed ? '+' + healed + ' can.' : '',
     hit ? hit + ' hasar verdin.' : '',
-    f.hp ? (damage ? damage + ' hasar aldın.' : plan === 'g' ? '' : 'Darbeyi engelledin.') : '',
+    f.hp ? (damage ? damage + ' hasar aldın' + (soaked ? ' (' + soaked + ' zırhtan).' : '.') : plan === 'g' || plan === 's' ? '' : 'Darbeyi engelledin.') : '',
+    f.hp && cracked && f.cracks === 2 ? 'Kalkanı kırıldı!' : '',
+    f.hp && s.hp && f.stagger ? 'Rakibin dengesi bozuldu!' : '',
+    f.hp && s.hp && kept === fullPoise && own - hero <= 0 ? 'Dengen bozuldu, 2 odak kaybettin.' : '',
   ]
     .filter(Boolean)
     .join(' ');
@@ -244,7 +353,7 @@ function resolveTurn(index: number, random = Math.random) {
   if (!s.hp || !f.hp) {
     const win = !f.hp,
       xp = win ? r.xp : 15,
-      gold = win ? r.gold : 10,
+      gold = win ? Math.round(r.gold * (f.boon === 'gold' ? 1.25 : 1)) : 10,
       fame = win ? (r.i + 1) * 10 : 0;
     s.gold += gold;
     s.fame += fame;
@@ -259,19 +368,24 @@ function resolveTurn(index: number, random = Math.random) {
         ? r.name + ' yenildi. +' + gold + ' altın, +' + fame + ' şöhret.'
         : r.name + ' karşısında yenildin.',
     );
+    learn(r.i, 1);
     s.result = { win, xp, gold, fame, levels, boss: win && r.i === 5, r, turn: f.turn, msg };
+    // A good fight earns the beaten one a second chance.
+    if (win) Object.assign(s.result, { fate: 'ask', wish: f.crowd >= 3 ? 'spare' : 'show' });
     s.fight = null;
     s.meal = false;
     s.style = false;
   } else {
     f.turn++;
-    f.previous = plan;
-    if (f.next) f.plan = f.next;
-    else delete f.plan;
-    delete f.next;
+    if (plan !== 's') f.previous = plan;
+    if (plan !== 's') {
+      if (f.next) f.plan = f.next;
+      else delete f.plan;
+      delete f.next;
+    }
   }
   save();
-  return { hit, damage, healed, critical, plan };
+  return { hit, damage, soaked, healed, critical, plan, broke, finisher, bared };
 }
 
 gear.push(
@@ -312,11 +426,25 @@ function save() {
 }
 const val = (t: number) => gear[t][s.gear[t]][1];
 const maxEnergy = () => 6 + s.stat[6];
-const isNight = () => s.late || s.energy <= 2;
-const period = () => (isNight() ? 'Gece' : s.energy <= maxEnergy() - 2 ? 'İkindi' : 'Sabah');
+const plungeCost = 20;
+const plunged = () => s.plunge?.day === s.day;
+/** The hour follows spent energy. Energy bought at the bath must not turn the clock back. */
+const daylight = () => s.energy - (plunged() ? s.plunge!.energy : 0);
+const isNight = () => s.late || daylight() <= 2;
+const period = () => (isNight() ? 'Gece' : daylight() <= maxEnergy() - 2 ? 'İkindi' : 'Sabah');
+const canPlunge = () => !plunged() && s.gold >= plungeCost && s.energy < maxEnergy();
+/** Once a day the cold pool gives back up to 3 energy. */
+function plunge() {
+  if (!canPlunge()) return 0;
+  const energy = Math.min(3, maxEnergy() - s.energy);
+  s.gold -= plungeCost;
+  s.energy += energy;
+  s.plunge = { day: s.day, energy };
+  return energy;
+}
 /** A fight keeps the hour in which it began, although its energy is spent at the start. */
 const fightHour = (): Hour => {
-  const before = s.energy + (s.fight || s.result ? fightCost : 0);
+  const before = daylight() + (s.fight || s.result ? fightCost : 0);
   return s.late || before <= 2 ? 'night' : before <= maxEnergy() - 2 ? 'evening' : 'day';
 };
 const publicMood = () =>
@@ -387,6 +515,13 @@ export {
   possible,
   applyReward,
   habit,
+  note,
+  learn,
+  poise,
+  cheer,
+  cheerReady,
+  cheerFocus,
+  judge,
   publicMood,
   goodwill,
   support,
@@ -395,9 +530,15 @@ export {
   levelNeed,
   power,
   armor,
+  plate,
+  maxPlate,
   maxHp,
   crit,
   maxEnergy,
+  plunge,
+  plunged,
+  canPlunge,
+  plungeCost,
   save,
   seats,
   isNight,

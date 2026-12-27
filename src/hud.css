@@ -466,3 +466,198 @@
     transition: none;
   }
 }
+
+/* Fight tactics: balance, notes, the mood of the stands. */
+.duelHUD section {
+  position: relative;
+}
+.poise {
+  margin-top: 0.2em;
+}
+.poise i {
+  transform: none;
+  width: 1.5em;
+  height: 0.5em;
+  border-radius: 2px;
+}
+.poise .lit {
+  background: #ffcf75;
+  box-shadow: none;
+}
+.poise.broken {
+  color: #ff8a5c;
+}
+.crowd i {
+  border-radius: 50%;
+  transform: none;
+}
+.crowd .lit {
+  background: #ff9a3d;
+  box-shadow: 0 0 7px #ff8a2e;
+}
+.note {
+  position: absolute;
+  inset: calc(100% + 0.5em) 0 auto;
+  padding: 0.35em 0.7em;
+  font-size: 0.74em;
+  font-weight: 400;
+  line-height: 1.25;
+  color: #ffe7b8;
+  background: #1d0d08d9;
+  border-radius: 0.4em;
+}
+.cheer {
+  position: absolute;
+  z-index: 3;
+  left: 50%;
+  top: 21.5%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 0.6em;
+  padding: 0.5em 0.9em;
+  background: var(--wood);
+  border: 2px solid var(--gold);
+  border-radius: 0.6em;
+  white-space: nowrap;
+}
+.cheer[hidden],
+.busy .cheer {
+  display: none;
+}
+.move.finisher:not(:disabled) {
+  background: linear-gradient(#c9421c, #7a130b);
+  box-shadow: 0 0 0 2px var(--gold), 0 0 18px #ff8a2e;
+}
+.verdict {
+  max-width: 34em;
+  margin-inline: auto;
+}
+.trait {
+  color: #ffcf75;
+}
+/* The picture leans in on the last blow, so the panels step aside. */
+.fight .duelHUD,
+.fight .tip,
+.fight .actions {
+  transition: opacity 0.18s;
+}
+.fight.finale .duelHUD,
+.fight.finale .tip,
+.fight.finale .actions {
+  opacity: 0;
+}
+.entrance {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  overflow: hidden;
+  cursor: pointer;
+}
+.leaf {
+  position: absolute;
+  inset: 0 50% 0 0;
+  background:
+    radial-gradient(circle, #b98a52 0 0.55vh, #0c0605 0.75vh 0.95vh, #0000 1.1vh) 0 0 / 7vh 25vh,
+    linear-gradient(#0000 41%, #59483f 41% 41.8%, #2b201c 41.8% 58%, #120b09 58% 59.4%, #0000 59.4%) 0 0 / 100% 25vh,
+    linear-gradient(90deg, #1c0d07 0 3%, #0000 3%) 0 0 / 7vh 100%,
+    linear-gradient(90deg, #5b3219, #7a4522 40%, #4b2613);
+  box-shadow: inset -10px 0 30px #000a, 0 0 40px #000;
+  animation: swing-left 0.95s 1.55s cubic-bezier(0.6, 0, 0.3, 1) forwards;
+}
+.leaf + .leaf {
+  inset: 0 0 0 50%;
+  box-shadow: inset 10px 0 30px #000a, 0 0 40px #000;
+  animation-name: swing-right;
+}
+.herald {
+  position: absolute;
+  inset: auto 0;
+  top: 50%;
+  translate: 0 -50%;
+  width: min(88%, 34em);
+  margin-inline: auto;
+  padding: 1.2em 1.6em;
+  text-align: center;
+  background: var(--wood);
+  border: 2px solid var(--gold);
+  border-radius: 0.6em;
+  box-shadow: var(--frame);
+  animation: herald 1.9s ease-out forwards;
+}
+.herald h2 {
+  margin: 0;
+  font-size: 2.3em;
+  color: var(--gold);
+}
+.herald p {
+  margin: 0.5em 0;
+}
+@keyframes swing-left {
+  to {
+    transform: translateX(-101%);
+  }
+}
+@keyframes swing-right {
+  to {
+    transform: translateX(101%);
+  }
+}
+@keyframes herald {
+  0% {
+    opacity: 0;
+  }
+  12%,
+  80% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+@media (max-aspect-ratio: 1/1) {
+  .poise i {
+    width: 1.1em;
+  }
+  /* One line across the screen, under both panels. */
+  .duelHUD section {
+    position: static;
+  }
+  .note {
+    font-size: 0.86em;
+    text-align: center;
+  }
+  .fight .tip {
+    top: 20.5%;
+  }
+  .cheer {
+    top: 30%;
+  }
+}
+@media (max-height: 590px) and (orientation: landscape) {
+  /* Beside the fighters, under the player's own panel. */
+  .cheer {
+    left: 4%;
+    top: 31%;
+    transform: none;
+  }
+}
+
+/* Armour points take the blows before health does. */
+.plateRow {
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+}
+.plateRow span {
+  font-size: 0.76em;
+  color: #c9d3dc;
+}
+.duelHUD .plateRow .bar {
+  flex: 1;
+  height: 0.84em;
+  margin: 0 0 0.2em;
+}
+.plateRow .bar div {
+  background: linear-gradient(#dfe8ee, #8b9dab 48%, #55656f);
+}

@@ -89,6 +89,7 @@ export function terraces(canvas: HTMLCanvasElement) {
     side: number,
     view: number,
     hour: Hour = 'day',
+    roar = 0,
   ) {
     // The crowd costs as much as the fighters. It moves 30 times a second, also at the blow.
     if (previous >= 0 && t >= previous && t - previous < 0.03) return;
@@ -97,7 +98,7 @@ export function terraces(canvas: HTMLCanvasElement) {
     if (calm) {
       t = 0;
       cheer = 0;
-    } else cheer = Math.max(cheer * Math.exp(-elapsed * 2.7), dt < 0.09 ? force : 0);
+    } else cheer = Math.max(cheer * Math.exp(-elapsed * 2.7), dt < 0.09 ? force : 0, roar);
     c.clearRect(0, 0, w, h);
     const unit = Math.min(w / 1060, h / 700);
     if (w > h) {

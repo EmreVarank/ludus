@@ -1,4 +1,5 @@
 import * as T from 'three';
+import { tiers, tierOf } from '../tiers.ts';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
 export const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z);
@@ -14,6 +15,7 @@ const alloy = new Set([
   '#e6edf0',
   '#765041',
   '#7795a1',
+  ...tiers.flatMap((t) => [t.metal, t.trim]),
 ]);
 // Beaten bronze shines less than steel. A full highlight would bleach the broad blade to wood.
 const bronze = ['#8f4a1a', '#b9702c'];
@@ -169,8 +171,12 @@ const light = '#f4c870',
   hide = '#502720';
 // Adapt the original weapon catalogue to the GLB palm. Hands now belong to the skin.
 export function weaponMesh(root, style) {
-  const { dye, gold, metal } = style;
+  const { dye, metal } = style;
   const [weapon] = style.gear;
+  // Rivals keep their own colours. The player's weapon shows its level.
+  const tier = style.rival === undefined ? tierOf(weapon) : undefined;
+  const gold = tier?.trim ?? style.gold,
+    pommel = tier?.metal ?? brass;
   const sword = sculpt(root, ({ shape, band, bead, relief, trim }) => {
     shape(hide, [
       [-0.17, 0.018],
@@ -178,7 +184,7 @@ export function weaponMesh(root, style) {
       [0.087, 0.022],
       [0.108, 0.03],
     ]);
-    bead(brass, [0, -0.146, 0], [0.047, 0.04, 0.042]);
+    bead(pommel, [0, -0.146, 0], [0.047, 0.04, 0.042]);
     bead(gold, [0, 0.101, 0], [0.096, 0.039, 0.043]);
     band(dark, 0.127, 0.077, 0.03, 0.022);
     if (weapon === 7) {
@@ -273,7 +279,7 @@ export function weaponMesh(root, style) {
           0.009,
         );
     } else {
-      const edge = weapon === 1 ? '#d3a052' : weapon === 4 ? '#f4c870' : '#e6edf0';
+      const edge = tier ? tier.trim : weapon === 1 ? '#d3a052' : weapon === 4 ? '#f4c870' : '#e6edf0';
       const width = [0.035, 0.068, 0.047, 0.058, 0.075][weapon];
       const curve = weapon === 1 ? 0.089 : weapon === 3 ? -0.046 : 0;
       for (const s of [-1, 1]) {
@@ -286,9 +292,13 @@ export function weaponMesh(root, style) {
                 : bronze[1]
               : weapon === 4
                 ? sunsteel
-                : k === 1
-                  ? '#b0c8d2'
-                  : '#7795a1',
+                : tier
+                  ? k === 1
+                    ? tier.trim
+                    : tier.metal
+                  : k === 1
+                    ? '#b0c8d2'
+                    : '#7795a1',
             [
               ridge,
               [k * width, 0.134, 0],
@@ -353,7 +363,9 @@ export function weaponMesh(root, style) {
   sword.geometry.scale(1, 1, 0.771 / 0.735);
   return sword;
 }
-export function insignia(parent, gold, radius) {
+export function insignia(parent, gold, radius, tier) {
+  const light = tier?.trim ?? '#f4c870',
+    brass = tier?.metal ?? '#d3a052';
   function lion(x, y, size, bead, relief) {
     for (let j = 0; j < 16; j++) {
       const a = (j * Math.PI) / 8;

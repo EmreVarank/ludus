@@ -7,7 +7,7 @@ const limit = 14;
 
 /** Result of `build` for this look. Equipment does not change the body under it. */
 export function fitted(kind, style, build) {
-  const key = kind + JSON.stringify({ ...style, gear: 0 });
+  const key = kind + JSON.stringify({ ...style, gear: 0, loose: undefined });
   const found = kept.has(key) ? kept.get(key) : build();
   kept.delete(key);
   kept.set(key, found);

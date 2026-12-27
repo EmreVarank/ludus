@@ -1,5 +1,6 @@
 import type { Features, GameSave } from './model';
 import type { Outfit } from './arena/scene.js';
+import { tierOf } from './tiers.ts';
 
 export const tones = ['#f2b88a', '#d98b5b', '#b2653e', '#89452e', '#5b3025'];
 export const tints = ['#28181a', '#60331c', '#a44322', '#d19b52', '#c6bab0'];
@@ -45,8 +46,8 @@ export function playerOutfit(s: GameSave, draft: Identity = s): Outfit {
     muscle: strength,
     agility: speed,
     dye: ['#ae251d', '#167d81', '#305595', '#753488'][look],
-    metal: ['#805337', '#b16a2c', '#7795a1', '#536471', '#d3a052'][s.gear[1]],
-    gold: s.gear[2] === 2 || s.gear[1] === 4 ? '#f4c870' : '#d3a052',
+    metal: tierOf(s.gear[1])?.metal ?? '#805337',
+    gold: tierOf(s.gear[1])?.trim ?? '#d3a052',
     gear: [...s.gear],
   };
 }

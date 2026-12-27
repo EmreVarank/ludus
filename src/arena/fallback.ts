@@ -10,9 +10,10 @@ export function fallbackEvents(i: number, plan: string, fx: TurnEffect, won: boo
   const add = (side: number, kind: string, t: number, amount: number, guard = false) =>
     events.push({ side, kind, t, amount, guard, critical: side === 0 && kind !== 'heal' && fx.critical });
   const incomingType = plan === 'h' ? 'heavy' : plan === 'p' ? 'pierce' : 'quick';
-  const retaliate = plan !== 'g' && !won;
+  const idle = plan === 'g' || plan === 's';
+  const retaliate = !idle && !won;
   if (i === 2) {
-    if (plan !== 'g') add(1, incomingType, plan === 'h' ? 0.43 : 0.29, fx.damage, held);
+    if (!idle) add(1, incomingType, plan === 'h' ? 0.43 : 0.29, fx.damage, held);
     if (fx.hit) add(0, 'counter', 0.84, fx.hit);
   } else {
     const t = [0.29, 0.46, 0, 0.28, 0.54][i];

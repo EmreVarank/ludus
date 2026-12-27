@@ -249,7 +249,7 @@ export function duel(actors) {
       else if (action === 'moon' && guard === 'missed') {
         const phase = (f * 1.04) / 0.64;
         guardPose(b, 0.4 * Math.min(1, phase * 2), 1 - ease(phase, 0.79, 1));
-      } else if (action === 'brace' || guard === 'held') guardPose(b, 0.86 * f);
+      } else if (guard === 'held' || (action === 'brace' && guard !== 'none')) guardPose(b, 0.86 * f);
       else play(b, 'Idle', 0);
     } else if (t <= 0 || t >= seq.duration) {
       actors.forEach((actor, i) => actor.pose('Idle', (clock + i * 0.83) % 2.4, 1, clock + i * 0.83));

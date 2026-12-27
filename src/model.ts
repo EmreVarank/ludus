@@ -25,6 +25,22 @@ interface Fight {
   plan?: string;
   next?: string;
   previous?: string;
+  /** Balance left: player, rival. */
+  poise?: number[];
+  /** The rival lost its balance and skips the coming turn. */
+  stagger?: boolean;
+  crowd?: number;
+  /** The player's last move. */
+  last?: number;
+  /** Heavy blows since the last guard. */
+  tired?: number;
+  /** Heavy blows taken on a raised shield. */
+  cracks?: number;
+  boon?: 'focus' | 'gold';
+  /** Armour points left. Full at the start of every fight. */
+  plate?: number;
+  /** Helmets knocked off: player, rival. */
+  bare?: boolean[];
 }
 interface Result {
   win: boolean;
@@ -36,6 +52,9 @@ interface Result {
   r: { name: string };
   turn: number;
   msg: string;
+  /** What the stands want for the beaten rival, and what the player chose. */
+  wish?: 'spare' | 'show';
+  fate?: 'ask' | 'spare' | 'show';
 }
 export interface Features {
   face: number;
@@ -87,6 +106,12 @@ export interface GameSave {
   news?: { outcome: string; change: string; leveled: boolean };
   /** Answers given to each tavern guest and the day of the last one. */
   tavern?: { picks: number[][]; days: number[] };
+  /** How well each rival's habits are known, 0–2. */
+  known?: number[];
+  /** How each rival was treated after the last defeat: 0 never, 1 spared, 2 shown off. */
+  fates?: number[];
+  /** The last cold plunge: its day and the energy it gave. */
+  plunge?: { day: number; energy: number };
 }
 export interface Pose {
   casting: number;
@@ -104,9 +129,16 @@ export interface Pose {
 }
 export interface TurnEffect {
   damage: number;
+  /** The part of the damage that the armour took. */
+  soaked?: number;
   hit: number;
   healed: number;
   critical: boolean;
+  /** Side that lost its balance: 0 player, 1 rival. */
+  broke?: number;
+  finisher?: boolean;
+  /** Sides whose helmet flies off in this turn. */
+  bared?: number[];
 }
 export interface Strike {
   side: number;
@@ -129,7 +161,12 @@ export interface Scene {
   actions: Element;
   tip: Element;
   calm: boolean;
+  plate: number;
+  plateCap: number;
+  plateBar: Element | null;
   kits: Kit[];
+  /** The rival's shield is broken. */
+  split?: boolean;
   ob?: ResizeObserver;
   tick?: number;
   w?: number;

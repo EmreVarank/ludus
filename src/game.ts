@@ -15,6 +15,8 @@ import {
   discount,
   power,
   armor,
+  plate,
+  maxPlate,
   levelNeed,
   saves,
   onSaveFailure,
@@ -26,7 +28,19 @@ import {
   price,
   record,
   resetSave,
+  note,
+  poise,
+  cheer,
+  cheerReady,
+  cheerFocus,
+  judge,
+  plunge,
+  plunged,
+  canPlunge,
+  plungeCost,
 } from './rules';
+import { fullCrowd, fullPoise, quirks } from './tactics';
+import { entrance, skipEntrance } from './entrance';
 import { spriteArt, rack, item, hairNames, customize, draft, choose } from './identity';
 import { art, arenas } from './art';
 import { encounter, square, decide } from './stories';
@@ -78,22 +92,60 @@ function finishBattle() {
   if (!f || s.result) return render();
   // Keep the live region, focused button, scenery and canvas nodes mounted.
   world.querySelector('.duelHUD > b').textContent = 'Tur ' + f.turn;
-  world.querySelectorAll('.focus i').forEach((gem, i) => gem.classList.toggle('lit', i < f.focus));
+  world.querySelectorAll('.focus:not(.poise) i').forEach((gem, i) => gem.classList.toggle('lit', i < f.focus));
   world.querySelector('.report').textContent = f.words;
+  tactics();
   const choices = options();
   world.querySelectorAll<HTMLButtonElement>('.moves .move').forEach((button, i) => {
     button.disabled = moveDisabled(i, choices[i][1]);
-    if (i === 3 && f.used) button.querySelector('small').previousSibling.textContent = choices[i][0] + ' × ' + s.salve;
-    if ((i === 3 && f.used) || (i === 4 && f.cast)) button.querySelector('small').textContent = 'Kullanıldı';
+    // The icon of an item is a span too. The label is always last.
+    button.lastElementChild.innerHTML = moveLabel(choices[i], i);
+    button.classList.toggle('finisher', i === 1 && !!f.stagger);
   });
   world.classList.remove('busy');
+}
+const pips = (n: number, full: number) =>
+  Array.from({ length: full }, (_, i) => '<i class="' + (i < n ? 'lit' : '') + '"></i>').join('');
+/** Balance, notes and the mood of the stands. None of them reads the rival's coming move. */
+function tactics() {
+  const f = s.fight,
+    balance = poise();
+  world.querySelectorAll('.poise').forEach((el, side) => {
+    el.innerHTML = 'Denge ' + pips(f.stagger && side ? 0 : balance[side], fullPoise);
+    el.classList.toggle('broken', !!(f.stagger && side));
+  });
+  world.querySelector('.note').textContent = note();
+  world.querySelector('.crowd').innerHTML = 'Coşku ' + pips(f.crowd ?? 0, fullCrowd);
+  const ask = world.querySelector('.cheer');
+  if (ask.hasAttribute('hidden') === cheerReady()) ask.toggleAttribute('hidden', !cheerReady());
+  const gain = cheerFocus(),
+    lift = ask.querySelector('button');
+  lift.disabled = !gain;
+  lift.textContent = gain ? '+' + gain + ' odak' : 'Odağın dolu';
+}
+function moveLabel([n, c, hit, plus]: ReturnType<typeof options>[number], i: number) {
+  const f = s.fight;
+  const effect =
+    i === 4
+      ? f.cast
+        ? 'Kullanıldı'
+        : hit + ' hasar · +' + (8 + s.stat[7] * 4) + ' can · −2 odak'
+      : i === 3
+        ? f.used
+          ? 'Kullanıldı'
+          : '+45 can'
+        : (i === 2 ? (f.stagger ? 'Soluklan' : 'Ağır darbeye karşı') : (f.stagger ? 'Hasar ' : 'Temel hasar ') + hit) +
+          ' · ' +
+          (c ? '−' + c : '+' + plus) +
+          ' odak';
+  return n + (i === 3 ? ' × ' + s.salve : '') + '<small>' + effect + '</small>';
 }
 function moveDisabled(i: number, cost: number) {
   const f = s.fight;
   return f.focus < cost || (i === 4 && f.cast) || (i === 3 && (f.used || !s.salve || s.hp === maxHp()));
 }
 let active = '',
-  locked = false,
+  locked = true, // until the first screen is up
   timer: number,
   selectedHair = 0;
 const icon = (i: number | 'moon') =>
@@ -402,7 +454,12 @@ function openPanel(id: string, keep = false) {
         r.title +
         '</b><p>“' +
         r.quote +
-        '”</p><strong>' +
+        '”</p><p>' +
+        quirks[r.i] +
+        ['', ' Geçen sefer elini tuttun, dengesi eksik başlar.', ' Geçen sefer onu tribüne gösterdin, %10 sert vurur.'][
+          s.fates?.[r.i] ?? 0
+        ] +
+        '</p><strong>' +
         r.hp +
         ' can · ' +
         r.atk +
@@ -462,7 +519,7 @@ function openPanel(id: string, keep = false) {
     case 'bag':
       head = 'Çanta';
       logo = 9;
-      lead = power() + ' saldırı · ' + armor() + ' savunma';
+      lead = power() + ' saldırı · ' + armor() + ' savunma · ' + maxPlate() + ' zırh';
       html =
         paperDoll() +
         gear.map((g, k) => (k < 2 || s.owned[k].length > 1 ? stock(k, true) : '')).join('') +
@@ -530,6 +587,12 @@ function openPanel(id: string, keep = false) {
           'Kaplıca',
           'Canın tamamen yenilenir.',
           btn(coins(12), 'heal', s.hp >= maxHp() || s.gold < 12),
+        ) +
+        row(
+          '<b class="bolt">ϟ</b>',
+          'Soğuk havuz',
+          'Günde bir kez en fazla 3 enerji verir.',
+          btn(plunged() ? 'Yarın yine gel' : coins(plungeCost), 'plunge', !canPlunge()),
         ) +
         row(item(10), 'Merhem', 'Çantana eklenir. 45 can yeniler.', btn(coins(18), 'buySalve', s.gold < 18)) +
         row(icon(14), 'Geceyi geçir', 'Yeni güne tam can ve enerjiyle başla.', btn('Ücretsiz', 'sleep')) +
@@ -766,61 +829,49 @@ function arena() {
     '<div class="duelHUD"><section>' +
     s.name +
     meter(s.hp, maxHp()) +
+    (maxPlate() ? '<div class="plateRow"><span>Zırh</span>' + meter(plate(), maxPlate(), 'plate', 'Zırh') + '</div>' : '') +
     '<div class="focus">Odak ' +
     Array.from({ length: 5 }, (_, i) => '<i class="' + (i < f.focus ? 'lit' : '') + '"></i>').join('') +
-    '</div></section><b>Tur ' +
+    '</div><div class="focus poise"></div></section><b>Tur ' +
     f.turn +
     '</b><section>' +
     r.name +
     meter(f.hp, r.hp) +
-    '<div class="plan">' +
-    r.title +
-    '</div></section></div>' +
+    '<div class="focus poise"></div><div class="note" title="' +
+    quirks[r.i] +
+    '"></div></section></div>' +
     '<div class="tip"><strong>' +
     audience().toLocaleString('tr-TR') +
-    ' seyirci</strong><span>' +
-    league() +
-    '. Lig · ' +
-    (r.i + 1) +
-    '. karşılaşma' +
-    '</span></div>' +
+    ' seyirci</strong><span class="focus crowd"></span></div>' +
+    '<div class="cheer" hidden role="group" aria-label="Tribün coştu"><b>Tribün coştu!</b>' +
+    btn('+2 odak', 'cheer:0') +
+    btn('+%25 altın', 'cheer:1', false, 'quiet') +
+    '</div>' +
     '<canvas id="battlefx" aria-hidden="true"></canvas>' +
     '<footer class="actions"><div class="report" aria-live="polite">' +
     f.words +
     '</div><div class="moves">' +
     options()
-      .map(([n, c, hit, plus, , i], idx) =>
-        btn(
+      .map((choice, idx) => {
+        const [, c, , , , i] = choice;
+        return btn(
           (idx === 3 ? item(10) : idx === 0 ? item(s.gear[0]) : icon(i)) +
             '<span>' +
-            n +
-            (idx === 3 ? ' × ' + s.salve : '') +
-            '<small>' +
-            (idx === 4
-              ? f.cast
-                ? 'Kullanıldı'
-                : hit + ' hasar · +' + (8 + s.stat[7] * 4) + ' can · −2 odak'
-              : idx === 3
-                ? f.used
-                  ? 'Kullanıldı'
-                  : '+45 can'
-                : (idx === 2 ? 'Ağır darbeye karşı' : 'Temel hasar ' + hit) +
-                  ' · ' +
-                  (c ? '−' + c : '+' + plus) +
-                  ' odak') +
-            '</small></span>',
+            moveLabel(choice, idx) +
+            '</span>',
           'move:' + idx,
           moveDisabled(idx, c),
-          'move',
-        ),
-      )
+          'move' + (idx === 1 && f.stagger ? ' finisher' : ''),
+        );
+      })
       .join('') +
     '</div></footer>';
+  tactics();
   startBattle();
 }
 function result() {
   musicScene(isNight() ? 'night' : 'city');
-  const { win, xp, gold, fame, levels, boss, r, turn, msg } = s.result;
+  const { win, xp, gold, fame, levels, boss, r, turn, msg, fate, wish } = s.result;
   world.className = 'fight end ' + fightHour();
   world.innerHTML =
     '<section class="outcome">' +
@@ -846,10 +897,24 @@ function result() {
         ? 'Sıradaki rakip ' + rival().name + '. '
         : 'Hamamda dinlenip yeniden dene. ') +
     (levels ? 'Seviye ' + s.level + ' oldun. +' + levels * 2 + ' puan!' : '') +
-    '</p><footer>' +
-    btn('Şehre dön', 'finish:0') +
-    btn(win ? 'Gladyatör' : 'Hamam', 'finish:' + (win ? 1 : 2), false, 'quiet') +
-    '</footer></section>';
+    '</p>' +
+    (fate
+      ? '<p class="verdict">' +
+        (fate === 'ask'
+          ? r.name +
+            ' parmağını kaldırdı, teslim oluyor. ' +
+            (wish === 'spare' ? 'Tribün mendil sallıyor, onu ayakta görmek istiyor.' : 'Tribün gösteri istiyor.')
+          : fate === 'spare'
+            ? r.name + ' uzattığın eli tuttu. Bunu unutmayacak.'
+            : r.name + ' tribünün kahkahaları arasında çıktı. Bunu unutmayacak.') +
+        '</p>'
+      : '') +
+    '<footer>' +
+    (fate === 'ask'
+      ? btn('Elini uzat', 'fate:0') + btn('Tribüne göster · +10 altın', 'fate:1', false, 'quiet') + '</footer></section>'
+      : btn('Şehre dön', 'finish:0') +
+        btn(win ? 'Gladyatör' : 'Hamam', 'finish:' + (win ? 1 : 2), false, 'quiet') +
+        '</footer></section>');
 }
 function move(i: number) {
   const fx = resolveTurn(i);
@@ -872,10 +937,12 @@ function act(input: string) {
 
   if (s.fight) {
     if (a === 'move') move(i);
+    if (a === 'cheer' && cheer(i)) finishBattle();
     return;
   }
   if (s.result) {
-    if (a !== 'finish') return;
+    if (a === 'fate' && judge(i)) result();
+    if (a !== 'finish' || s.result.fate === 'ask') return;
     s.result = null;
     save();
     town();
@@ -918,7 +985,12 @@ function act(input: string) {
       dismissPanel();
       begin();
       save();
-      return render();
+      render();
+      if (s.fight && !s.calm && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        locked = true;
+        entrance(world, () => (locked = false));
+      }
+      return;
     case 'rest':
       leaveTavern();
       s.day++;
@@ -934,6 +1006,12 @@ function act(input: string) {
       s.gold -= 12;
       msg = 'Canın yenilendi.';
       break;
+    case 'plunge': {
+      const gained = plunge();
+      if (!gained) return;
+      msg = '+' + gained + ' enerji. Soğuk su seni kendine getirdi.';
+      break;
+    }
     case 'buySalve':
       s.salve++;
       s.gold -= 18;
@@ -1051,6 +1129,7 @@ document.addEventListener('keydown', (e) => {
     return;
   }
   if (!e.repeat) startMusic();
+  if (!e.repeat && skipEntrance()) return e.preventDefault();
   if (draft) {
     if (e.key === 'Enter' && (e.target as Element).id === 'charName') act('create');
     if (e.key === 'Escape' && draft.old) act('discard');
@@ -1064,6 +1143,7 @@ document.addEventListener('keydown', (e) => {
 });
 onSaveFailure(warnSave);
 prepareBodies().catch(error => console.warn('2D çizime geçildi.', error)).finally(() => {
+  locked = false;
   render();
   if (!s.created) afterPortraits(warmTown);
   warnSave();

@@ -1,4 +1,4 @@
-import { s, save, gain, record } from './rules';
+import { s, save, gain, record, learn } from './rules';
 import { icon, coins, btn, active, $, panel, energy, openPanel } from './game';
 import { rand, item } from './identity';
 
@@ -248,6 +248,8 @@ function jobAct(a: string, n: number) {
       xp = t === 3 ? 15 + j.score * 6 : 10;
     let old = grade(t);
     s.jobs[t]++;
+    // Titus also explains how the next rival fights.
+    if (t === 3) learn(s.rank % 6, 2);
     s.gold += gold;
     if (t === 2) s.salve++;
     const level = gain(xp);

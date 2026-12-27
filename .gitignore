@@ -6,3 +6,4 @@ portable/*
 !portable/Ludus.html
 *.log
 .DS_Store
+tools/ses/

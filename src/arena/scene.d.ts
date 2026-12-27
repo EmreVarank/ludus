@@ -19,6 +19,8 @@ export interface Outfit {
   beard?: number;
   hair?: string;
   cut?: number;
+  /** The helmet can come off during the fight. */
+  loose?: boolean;
 }
 export interface Direction {
   flip?: boolean;
@@ -34,6 +36,10 @@ export interface Direction {
   crown?: number;
   occupancy?: number;
   hour?: Hour;
+  /** Seconds since each side lost its helmet. */
+  shed?: (number | undefined)[];
+  /** How loud the stands are beyond the last blow. */
+  cheer?: number;
 }
 export function mount(
   canvas: HTMLCanvasElement,

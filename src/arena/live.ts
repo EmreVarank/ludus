@@ -6,6 +6,8 @@ import { mount } from './scene.js';
 import { drills } from './motion';
 import { exchange, type Beat, type Shot } from './exchange';
 import { tremor } from './impact.js';
+import { closeness, landing, pace, roar } from './finale';
+import { applyBeat } from './bars';
 import { resumeCanvasTurn } from './fallback';
 import { soundBlow, soundLead } from '../music/player';
 
@@ -29,13 +31,7 @@ function loseArena() {
   }
 }
 function updateBars(state: Scene, b: Beat) {
-  const target = b.target;
-  const hp = (state.hp[target] += b.type === 'heal' ? b.amount : -b.amount);
-  const max = state.caps[target];
-  const bar = state.bars[target];
-  bar.querySelector('div')!.style.width = (hp * 100) / max + '%';
-  bar.querySelector('b')!.textContent = hp + ' / ' + max;
-  bar.setAttribute('aria-label', 'Can ' + hp + ' / ' + max);
+  applyBeat(state, b.target, b.amount, b.type === 'heal');
 }
 function accent(state: Scene, b: Beat, dt: number, top: number) {
   const { c, w, h, floor } = state;
@@ -118,12 +114,18 @@ export function warmLive(enemy: number) {
     console.warn('Arena önceden hazırlanamadı.', error);
   }
 }
+/** Darius fights on without the shield once it is broken. */
+function looks(enemy: number) {
+  const foe = rivalOutfit(enemy);
+  if ((s.fight?.cracks ?? 0) >= 2) foe.gear = foe.gear!.map((v, i) => (i === 5 ? 0 : v));
+  return [playerOutfit(s), foe];
+}
 export function startLive(state: Scene, finish: () => void, resume: () => void) {
   active = undefined;
   if (unavailable) return false;
   const { el, c, calm } = state;
   const arena = el.parentElement!;
-  const look = [playerOutfit(s), rivalOutfit(state.enemy - 3)],
+  const look = looks(state.enemy - 3),
     key = JSON.stringify(look);
   if (!look.every(loaded)) return false;
   try {
@@ -148,6 +150,9 @@ export function startLive(state: Scene, finish: () => void, resume: () => void) 
     top = 0;
   let frame = 0,
     marked = true;
+  // Seconds in the air for each lost helmet. A restored fight finds them on the ground.
+  const shed = [0, 1].map((i) => (s.fight?.bare?.[i] ? 99 : undefined)) as (number | undefined)[];
+  const last = () => (loser >= 0 && seq ? elapsed - seq.beats.at(-1)!.at : -9);
   const crowd = seats() / 100,
     hour = fightHour();
   const ob = new ResizeObserver(() => {
@@ -163,7 +168,11 @@ export function startLive(state: Scene, finish: () => void, resume: () => void) 
   function rattle(shot?: Shot, time = 0) {
     const { x, y, scale } = tremor(shot?.move ?? 'quick', time, { shot }, calm || !shot);
     const size = Math.min(state.w, state.h);
-    const next = scale === 1 ? '' : `translate(${x * size}px, ${y * size}px) scale(${scale})`;
+    const near = calm || !shot ? 0 : closeness(last());
+    const zoom = scale * (1 + 0.24 * near);
+    // Lean toward the fighters. The whole picture grows, so nothing slides over the painted sand.
+    const rise = near * 0.24 * (0.5 - state.floor / state.h + 0.2) * state.h;
+    const next = zoom === 1 ? '' : `translate(${x * size}px, ${y * size + rise}px) scale(${zoom})`;
     if (arena.style.transform !== next) arena.style.transform = next;
   }
   function stop() {
@@ -172,11 +181,24 @@ export function startLive(state: Scene, finish: () => void, resume: () => void) 
     ob.disconnect();
     state.ob?.disconnect();
   }
+  /** Shows gear lost in the last turn. */
+  function redress() {
+    const next = looks(state.enemy - 3),
+      key = JSON.stringify(next);
+    if (key === styleKey) return false;
+    stage.dress(next);
+    styleKey = key;
+    return true;
+  }
   function play(index: number, plan: string, fx: TurnEffect) {
     if (calm) {
       if (s.result) {
         stop();
         active = undefined;
+      } else {
+        const changed = redress();
+        for (const side of fx.bared ?? []) shed[side] = 99;
+        if (changed || fx.bared?.length) draw(0);
       }
       window.setTimeout(finish, 100);
       return;
@@ -185,7 +207,7 @@ export function startLive(state: Scene, finish: () => void, resume: () => void) 
     turn = { index, plan, fx, won: !!s.result?.win };
     seq = exchange(index, plan, fx, turn.won);
     loser = s.result ? (s.result.win ? 1 : 0) : -1;
-    if (loser >= 0) seq.duration = Math.max(seq.duration, seq.beats.at(-1)!.at + 1.48);
+    if (loser >= 0) seq.duration = Math.max(seq.duration, seq.beats.at(-1)!.at + 1.48 + landing);
     prev = performance.now();
   }
   function draw(now: number) {
@@ -214,6 +236,8 @@ export function startLive(state: Scene, finish: () => void, resume: () => void) 
       guard: shot?.guard,
       shot,
       loser,
+      shed,
+      cheer: Math.max(roar(last()), 0.13 * Math.max(0, (s.fight?.crowd ?? 0) - 2)),
       fall: loser < 0 ? 0 : Math.min(1, Math.max(0, since / 1.35)),
     });
     // Touching the layer makes the browser upload it again, so an empty one is left alone.
@@ -233,9 +257,13 @@ export function startLive(state: Scene, finish: () => void, resume: () => void) 
       stop();
       return;
     }
+    const jump = Math.max(0, (now - prev) / 1000);
+    const step = Math.min(0.095, jump) * (calm ? 1 : pace(last()));
+    // A turn can end while the helmet is still in the air.
+    for (const i of [0, 1]) if (shed[i] !== undefined) shed[i]! += step;
     if (seq) {
-      const jump = Math.max(0, (now - prev) / 1000);
-      elapsed += Math.min(0.095, jump);
+      elapsed += step;
+      if (loser >= 0 && last() > -0.34) arena.classList.add('finale');
       // Ask for the sound early by the delay of the sound card, so it lands with the picture.
       // On a stalled frame the fight runs slower than the clock and an early sound would run ahead.
       const lead = jump > 0.095 ? 0 : soundLead();
@@ -246,6 +274,7 @@ export function startLive(state: Scene, finish: () => void, resume: () => void) 
         elapsed = beat.at;
         updateBars(state, beat);
         cursor++;
+        if (beat.amount && beat.type !== 'heal' && turn?.fx.bared?.includes(beat.target)) shed[beat.target] ??= 0;
       }
       if (elapsed >= seq.duration) {
         if (s.result) {
@@ -255,13 +284,14 @@ export function startLive(state: Scene, finish: () => void, resume: () => void) 
           return;
         }
         seq = turn = undefined;
+        redress();
         elapsed = cursor = heard = lastDraw = 0;
         rattle();
         finish();
       }
     }
     prev = now;
-    if (!lastDraw || now - lastDraw >= 30 || seq) {
+    if (!lastDraw || now - lastDraw >= 30 || seq || shed.some((t) => t! < 2)) {
       draw(calm ? 0 : now);
       lastDraw = now;
     }
