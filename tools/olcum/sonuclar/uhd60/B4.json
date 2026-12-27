@@ -1,0 +1,204 @@
+{
+ "tarih": "2026-12-26T20:09:13.623Z",
+ "secenek": {
+  "url": "http://localhost:4319/",
+  "hz": "60",
+  "kart": "intel",
+  "grup": "B",
+  "sahne": "B4",
+  "out": "B4.json",
+  "saniye": "30",
+  "tekrar": "3",
+  "isinma": "10",
+  "en": "1366",
+  "boy": "768",
+  "deneme": false,
+  "yalin": false,
+  "gpu-kapali": false
+ },
+ "sahneler": {
+  "B4-Rufus": {
+   "aralik": {
+    "ortanca": 16.7,
+    "p95": 33.2,
+    "enUzun": 50,
+    "sayi": 800
+   },
+   "js": {
+    "ortanca": 0.8,
+    "p95": 1.6,
+    "enUzun": 34.4,
+    "sayi": 805
+   },
+   "gpu": {
+    "ortanca": 7.26,
+    "p95": 7.49,
+    "enUzun": 7.72,
+    "sayi": 82
+   },
+   "cagri": 47,
+   "uzunIs": [
+    108,
+    106,
+    102,
+    121,
+    94
+   ],
+   "parca": 5
+  },
+  "B4-Bruno": {
+   "aralik": {
+    "ortanca": 16.7,
+    "p95": 16.8,
+    "enUzun": 17,
+    "sayi": 866
+   },
+   "js": {
+    "ortanca": 1,
+    "p95": 1.4,
+    "enUzun": 2.1,
+    "sayi": 871
+   },
+   "gpu": {
+    "ortanca": 6.8,
+    "p95": 6.9,
+    "enUzun": 6.97,
+    "sayi": 86
+   },
+   "cagri": 38,
+   "uzunIs": [
+    79,
+    76,
+    97,
+    84,
+    74
+   ],
+   "parca": 5
+  },
+  "B4-Milo": {
+   "aralik": {
+    "ortanca": 16.7,
+    "p95": 16.8,
+    "enUzun": 49.9,
+    "sayi": 848
+   },
+   "js": {
+    "ortanca": 0.8,
+    "p95": 1.6,
+    "enUzun": 2.4,
+    "sayi": 853
+   },
+   "gpu": {
+    "ortanca": 7.65,
+    "p95": 7.8,
+    "enUzun": 8.03,
+    "sayi": 87
+   },
+   "cagri": 52,
+   "uzunIs": [
+    131,
+    105,
+    103,
+    106,
+    108
+   ],
+   "parca": 5
+  },
+  "B4-Flora": {
+   "aralik": {
+    "ortanca": 16.7,
+    "p95": 16.8,
+    "enUzun": 50,
+    "sayi": 855
+   },
+   "js": {
+    "ortanca": 1.2,
+    "p95": 1.5,
+    "enUzun": 2.1,
+    "sayi": 860
+   },
+   "gpu": {
+    "ortanca": 6.72,
+    "p95": 6.86,
+    "enUzun": 7.02,
+    "sayi": 86
+   },
+   "cagri": 53,
+   "uzunIs": [
+    109,
+    101,
+    95,
+    103,
+    115
+   ],
+   "parca": 5
+  },
+  "B4-Titus": {
+   "aralik": {
+    "ortanca": 16.7,
+    "p95": 16.8,
+    "enUzun": 50,
+    "sayi": 863
+   },
+   "js": {
+    "ortanca": 0.9,
+    "p95": 1.2,
+    "enUzun": 1.9,
+    "sayi": 868
+   },
+   "gpu": {
+    "ortanca": 6.06,
+    "p95": 6.5,
+    "enUzun": 6.55,
+    "sayi": 87
+   },
+   "cagri": 38,
+   "uzunIs": [
+    79,
+    85,
+    84,
+    80,
+    84
+   ],
+   "parca": 5
+  }
+ },
+ "hatalar": [],
+ "kartlar": {
+  "B4": {
+   "contexts": [
+    {
+     "on": "silindi",
+     "gpu": "ANGLE (Intel, Intel(R) UHD Graphics (0x00009A68) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+     "timer": true,
+     "lost": true
+    },
+    {
+     "on": "residents",
+     "gpu": "ANGLE (Intel, Intel(R) UHD Graphics (0x00009A68) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+     "timer": true,
+     "lost": false
+    },
+    {
+     "on": "adsiz",
+     "gpu": "ANGLE (Intel, Intel(R) UHD Graphics (0x00009A68) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+     "timer": true,
+     "lost": false
+    },
+    {
+     "on": "adsiz",
+     "gpu": "ANGLE (Intel, Intel(R) UHD Graphics (0x00009A68) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+     "timer": true,
+     "lost": false
+    }
+   ],
+   "canvases": 3,
+   "size": [
+    1366,
+    768,
+    1
+   ]
+  }
+ },
+ "ekranHz": 59.9
+}

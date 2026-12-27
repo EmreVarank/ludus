@@ -1,0 +1,50 @@
+{
+ "tarih": "2026-12-26T20:18:45.643Z",
+ "secenek": {
+  "url": "http://localhost:4319/",
+  "hz": "60",
+  "kart": "intel",
+  "grup": "D",
+  "out": "D.json",
+  "saniye": "30",
+  "tekrar": "3",
+  "isinma": "10",
+  "en": "1366",
+  "boy": "768",
+  "sahne": "",
+  "deneme": false,
+  "yalin": false,
+  "gpu-kapali": false
+ },
+ "sahneler": {
+  "D": [
+   {
+    "tur": 1,
+    "bellekMB": 16.2,
+    "dugum": 422,
+    "dinleyici": 27,
+    "baglam": 5,
+    "tuval": 10
+   },
+   {
+    "tur": 10,
+    "bellekMB": 18.6,
+    "dugum": 497,
+    "dinleyici": 27,
+    "baglam": 5,
+    "tuval": 10
+   },
+   {
+    "tur": 20,
+    "bellekMB": 18.9,
+    "dugum": 497,
+    "dinleyici": 27,
+    "baglam": 5,
+    "tuval": 10
+   }
+  ]
+ },
+ "hatalar": [],
+ "kartlar": {},
+ "ekranHz": 59.9
+}

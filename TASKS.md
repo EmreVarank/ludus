@@ -38,7 +38,7 @@ Durum: `bekliyor`, `sürüyor`, `incelemede`, `bitti`. İlk üç öncelik bitene
 | A3 | Arena paneli ilk açılışta yedi gladyatörü aynı anda kuruyordu. Artık kare başına bir portre | Claude (Emre devretti) | `main` içinde |
 | A4 | Şehir, arena kartı, ilk dövüş ve tur geçişleri | Astra | `main` içinde, gerçek GPU ölçümü bekliyor |
 | A5 | WebGL kaybında arena aynı turda 2B çizime, portreler yedek görsellere geçer | Astra | incelemede |
-| C5 | Kare sürelerini normal Chrome'da ölç. Tarayıcı panelindeki FPS sonucu kısıtlama yüzünden geçersiz | Claude | bekliyor |
+| C5 | Kare sürelerini normal Chrome'da ölç. Tarayıcı panelindeki FPS sonucu kısıtlama yüzünden geçersiz | Claude | Intel UHD 60 Hz ölçüldü, sonuçlar `OLCUM-PLANI.md` 8. bölümde. 144 Hz, RTX ve telefon bekliyor |
 
 Süreler geliştirme sürümünde, Intel UHD ve 1366×768 ile bir kez ölçüldü. Düzeltmeden önce ve sonra aynı koşulda tekrarlanmalı.
 

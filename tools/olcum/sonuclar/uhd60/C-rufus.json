@@ -1,0 +1,140 @@
+{
+ "tarih": "2026-12-26T20:17:22.668Z",
+ "secenek": {
+  "url": "http://localhost:4319/",
+  "hz": "60",
+  "kart": "intel",
+  "grup": "C",
+  "sahne": "rufus",
+  "out": "C-rufus.json",
+  "saniye": "30",
+  "tekrar": "3",
+  "isinma": "10",
+  "en": "1366",
+  "boy": "768",
+  "deneme": false,
+  "yalin": false,
+  "gpu-kapali": false
+ },
+ "sahneler": {
+  "C-rufus": {
+   "soguk": [
+    {
+     "ilkKare": 2705,
+     "enUzunDonma": 390,
+     "uzunIs": [
+      297,
+      390
+     ]
+    },
+    {
+     "ilkKare": 2621,
+     "enUzunDonma": 389,
+     "uzunIs": [
+      215,
+      389
+     ]
+    },
+    {
+     "ilkKare": 2725,
+     "enUzunDonma": 394,
+     "uzunIs": [
+      300,
+      394
+     ]
+    },
+    {
+     "ilkKare": 2738,
+     "enUzunDonma": 418,
+     "uzunIs": [
+      288,
+      418
+     ]
+    },
+    {
+     "ilkKare": 2712,
+     "enUzunDonma": 397,
+     "uzunIs": [
+      282,
+      397
+     ]
+    }
+   ],
+   "sicak": [
+    {
+     "ilkKare": 2288,
+     "enUzunDonma": 158,
+     "uzunIs": [
+      158
+     ]
+    },
+    {
+     "ilkKare": 2285,
+     "enUzunDonma": 155,
+     "uzunIs": [
+      155
+     ]
+    },
+    {
+     "ilkKare": 2283,
+     "enUzunDonma": 151,
+     "uzunIs": [
+      151
+     ]
+    },
+    {
+     "ilkKare": 2292,
+     "enUzunDonma": 153,
+     "uzunIs": [
+      153
+     ]
+    },
+    {
+     "ilkKare": 2310,
+     "enUzunDonma": 170,
+     "uzunIs": [
+      170
+     ]
+    }
+   ]
+  }
+ },
+ "hatalar": [],
+ "kartlar": {
+  "C-rufus": {
+   "contexts": [
+    {
+     "on": "silindi",
+     "gpu": "ANGLE (Intel, Intel(R) UHD Graphics (0x00009A68) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+     "timer": true,
+     "lost": true
+    },
+    {
+     "on": "residents",
+     "gpu": "ANGLE (Intel, Intel(R) UHD Graphics (0x00009A68) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+     "timer": true,
+     "lost": false
+    },
+    {
+     "on": "adsiz",
+     "gpu": "ANGLE (Intel, Intel(R) UHD Graphics (0x00009A68) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+     "timer": true,
+     "lost": false
+    },
+    {
+     "on": "shop-stage armor live",
+     "gpu": "ANGLE (Intel, Intel(R) UHD Graphics (0x00009A68) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+     "timer": true,
+     "lost": false
+    }
+   ],
+   "canvases": 4,
+   "size": [
+    1366,
+    768,
+    1
+   ]
+  }
+ },
+ "ekranHz": 59.9
+}
