@@ -64,8 +64,8 @@ export function inker(renderer) {
   });
   const smooth = quad({
     depthFunc: T.AlwaysDepth,
-    uniforms: { drawn: { value: drawn.texture }, depth: { value: picture.depthTexture }, texel },
-    fragmentShader: `varying vec2 p;uniform sampler2D drawn,depth;uniform vec2 texel;
+    uniforms: { drawn: { value: drawn.texture }, depth: { value: picture.depthTexture }, texel, range },
+    fragmentShader: `varying vec2 p;uniform sampler2D drawn,depth;uniform vec2 texel;uniform float range;
       // Dark hair against nothing is still an edge, so coverage counts as brightness.
       float grey(vec4 t){return dot(t,vec4(.299,.587,.114,.6));}
       void main(){
@@ -84,7 +84,11 @@ export function inker(renderer) {
           vec4 near=.5*(texture2D(drawn,p-dir/6.)+texture2D(drawn,p+dir/6.));
           vec4 wide=.5*near+.25*(texture2D(drawn,p-dir*.5)+texture2D(drawn,p+dir*.5));
           float g=grey(wide);
-          m=g<low||g>high?near:wide;
+          // Outlines are smoothed fully. Inside a shape a full blur would wipe out the eyes and the brows.
+          vec2 q=vec2(texel.x,-texel.y);
+          float f0=texture2D(depth,p-texel).x,f1=texture2D(depth,p+texel).x,f2=texture2D(depth,p-q).x,f3=texture2D(depth,p+q).x;
+          float outline=step(.05,(max(max(f0,f1),max(f2,f3))-min(min(f0,f1),min(f2,f3)))*range);
+          m=mix(m,g<low||g>high?near:wide,mix(.4,1.,outline));
         }
         gl_FragColor=m;
       }`,

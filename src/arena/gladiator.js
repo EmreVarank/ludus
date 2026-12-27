@@ -17,6 +17,17 @@ export function lighting(scene, intensity = 1) {
   return key;
 }
 
+const grip = [-0.026, 0, -0.03];
+const curl = [
+  ...['index', 'middle', 'ring', 'pinky'].flatMap((f) => [
+    [f + '_01', 0.3, 0, 0],
+    [f + '_02', 0.45, 0, 0],
+    [f + '_03', 0.35, 0, 0],
+  ]),
+  ['thumb_02', 0.4, 0, 0],
+  ['thumb_03', 0.4, 0, 0],
+];
+
 export function gladiator(asset, style, side = 0) {
   const actor = athlete(asset, side, true);
   const { root, blade, materials } = actor;
@@ -25,7 +36,8 @@ export function gladiator(asset, style, side = 0) {
   const body = get('Athlete'),
     helmet = get('Galea'),
     chest = get('Lorica'),
-    shield = get('Clipeus');
+    shield = get('Clipeus'),
+    hand = get('hand_l');
   const owned = new Set();
   const expression = new T.Vector4(0, 0, 0, 0);
   const portrait = fitBody(body, style, expression);
@@ -35,6 +47,8 @@ export function gladiator(asset, style, side = 0) {
   body.parent.add(gaze);
   function pose(name, t, weight = 1, clock = t, rest = 0) {
     actor.pose(name, t, weight, rest);
+    for (const [bone, turn] of fist) bone.quaternion.copy(turn);
+    if (fist.length) hand.updateMatrixWorld(true);
     expressionAt(name, t, clock, style.face ?? 0, expression);
   }
   owned.add(body.geometry).add(gaze.geometry).add(gaze.material);
@@ -58,6 +72,8 @@ export function gladiator(asset, style, side = 0) {
     });
   };
   for (const m of materials.values()) {
+    // The painted steel is already blue. Under the night sky it would glow like a spell.
+    if (m.name === 'Steel') m.color.setRGB(1.05, 1, 0.9);
     if (m.name === 'Vermilion') {
       m.color.set(style.dye).multiplyScalar(2.4);
       m.onBeforeCompile = (shader) => {
@@ -79,13 +95,22 @@ export function gladiator(asset, style, side = 0) {
     weaponPart.name = 'Weapon' + weapon;
   }
   shield.visible = !!guard;
+  // The bar belongs in the hollow of the hand. The shipped pose leaves the fingers half open.
+  const fist = [];
+  if (guard) {
+    actor.pose('Idle', 0);
+    shield.position.add(new T.Vector3(...grip).applyQuaternion(shield.quaternion));
+    for (const [name, x, y, z] of curl) {
+      const bone = get(name + '_l');
+      fist.push([bone, bone.quaternion.clone().multiply(new T.Quaternion().setFromEuler(new T.Euler(x, y, z)))]);
+    }
+  }
   if (guard === 1) {
     shield.scale.set(0.95, 1, 0.97);
     shade(shield, '#b97a42');
   }
   if (guard === 2) {
     const lion = add(insignia(shield, style.gold, 0.113));
-    lion.rotation.z = -Math.PI / 2;
     lion.position.y = -0.16;
   }
   if (guard === 3) shield.scale.set(1, 1, 1.41);
@@ -125,7 +150,6 @@ export function gladiator(asset, style, side = 0) {
   if (armor === 4) {
     const lion = add(insignia(chest, style.gold, 0.084));
     lion.position.set(0, -0.209, 1.308);
-    lion.rotation.z = -Math.PI / 2;
   }
   if (armor < 2) {
     const outfit = tailored('harness', style, body, () => harness(body, style));
