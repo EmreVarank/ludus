@@ -5,7 +5,7 @@
 - Emre ile Türkçe, kısa ve doğrudan konuş. Gerekçeli itiraz et, daha iyi çözüm öner. Rutin işleri kendin yap ve test et. Ücretli servis veya kredi kullanmadan önce sor.
 - Ana çalışma dizini `C:\Users\Emre\Desktop\Ludos`. Klasör adı **Ludos**, oyun adı **Ludus · Arenanın Yükseleni**. Doğrudan bu projeyi düzenle. Claude tek başına çalışırken bu dizini kullanır. Astra aynı anda burada çalışıyorsa Claude `C:\Users\Emre\Desktop\Ludos-claude` dizinine geçer.
 - Emre oyunu sohbetin yan panelinde oynamak istiyor. Aynı önizleme sekmesini ve adresi koru. Teslimde ZIP veya yeni HTML oluşturma, yeniden indirme isteme. Yerel alternatif, proje içindeki güncel `portable/Ludus.html` dosyasıdır. Açık sekme bu dosyayı gösteriyorsa yeni derlemeden sonra yenilemek yeterli.
-- `README.md` ve `ROADMAP.md` içinden göreve ilgili bölümleri ve ilgili kaynakları oku. `git status --short --branch` ile güncel durumu kontrol et. Belgelerle kod ayrışırsa farkı bildir. Yeni görev açıkça istenmedikçe listedeki fikirleri uygulamaya başlama.
+- `docs/gelistirme.md` ve `ROADMAP.md` içinden göreve ilgili bölümleri ve ilgili kaynakları oku. `README.md` oyunun tanıtımıdır, ekran görüntüleri `docs/ekran/` içinde. `git status --short --branch` ile güncel durumu kontrol et. Belgelerle kod ayrışırsa farkı bildir. Yeni görev açıkça istenmedikçe listedeki fikirleri uygulamaya başlama.
 - Emre'nin değişikliklerini koru. Büyük değişiklikten önce geri dönüş noktası oluştur ve doğrula. Commit edilmemiş değişiklik varsa dal açmak tek başına yedek sağlamaz. Kaynak, varlık, test, araç, kilit ve yapılandırma dosyalarını kapsayan yerel bir kopya veya uygun bir Git anlık görüntüsü kullan. Kullanıcı verilerini depoya ekleme.
 
 ## Codex ve Claude Desktop ile ortak çalışma
