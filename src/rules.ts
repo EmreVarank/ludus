@@ -2,7 +2,7 @@ import { newGame } from './save-format.ts';
 import { openSave } from './save-store.ts';
 import type { Hour, Move, Reward } from './model';
 import { rivalOutfit } from './appearance.ts';
-import { excitement, finisherCost, fullCrowd, fullPoise, helmetLoss, shaken, tendency } from './tactics.ts';
+import { excitement, finisherCost, fullCrowd, fullPoise, helmetLoss, platesOf, shaken, tendency } from './tactics.ts';
 
 const gear: [string, number, number][][] = [
   [
@@ -93,7 +93,7 @@ const foes: [string, string, number, number, string, string][] = [
   ['Niko', 'Liman faresi', 62, 12, 'lhglh', 'Küçük bir çizik bile bırakmadan döneceğim.'],
   ['Boran', 'Dağ kıran', 135, 21, 'hhllg', 'Çekiç gibi vururum. Kalkanını hazırla.'],
   ['Darius', 'Mavi duvar', 212, 31, 'glghl', 'Kılıcımı çeker çekmez kalkanımın arkasına dönerim.'],
-  ['Selene', 'Yel mızrağı', 296, 44, 'llhgl', 'Hızlı bir kesik, ağır bir darbe… Sonra kalkanımı aş da görelim.'],
+  ['Selene', 'Yel mızrağı', 296, 48, 'llhgl', 'Hızlı bir kesik, ağır bir darbe… Sonra kalkanımı aş da görelim.'],
   ['Umbra', 'Gece gölgesi', 340, 54, 'phglp', 'Zırhını deler, gölgeye çekilirim. Kalkanım inince ağır vururum.'],
   ['Aurelius', 'Altın aslan', 388, 56, 'hplgh', 'Ağır vuruştan sonra gardımı alırım. Hızlı kesiği delici darbe izler.'],
 ];
@@ -118,6 +118,9 @@ const league = () => Math.floor(s.rank / 6) + 1;
 const maxHp = () => 100 + val(2) + s.stat[1] * 15 + (s.level - 1) * 5;
 const power = () => 14 + val(3) + s.stat[0] * 2 + gear[0][s.gear[0]][1] + (s.meal ? 3 : 0);
 const armor = () => val(1) + val(5) + s.stat[4];
+/** Armour points soak up damage before health does. Unlike `armor`, they run out. */
+const maxPlate = () => platesOf(s.gear);
+const plate = () => Math.min(maxPlate(), s.fight?.plate ?? maxPlate());
 const crit = () => 5 + s.stat[2] * 5 + val(4);
 const price = (t: number, i: number) => Math.ceil((gear[t][i][2] * (100 - discount())) / 100);
 function record(message: string) {
@@ -171,6 +174,7 @@ function begin() {
     // A rival who was spared starts with care.
     poise: [fullPoise, s.fates?.[r.i] === 1 ? fullPoise - 1 : fullPoise],
     crowd: 0,
+    plate: maxPlate(),
   };
 }
 const poise = () => s.fight?.poise ?? [fullPoise, fullPoise];
@@ -316,8 +320,10 @@ function resolveTurn(index: number, random = Math.random) {
   }
   f.hp -= hit;
   f.focus = Math.min(5, f.focus + m[3] - m[1]);
-  const damage = f.hp > 0 ? Math.min(s.hp, m[4]) : 0;
-  s.hp -= damage;
+  const damage = f.hp > 0 ? Math.min(s.hp + plate(), m[4]) : 0,
+    soaked = Math.min(plate(), damage);
+  f.plate = plate() - soaked;
+  s.hp -= damage - soaked;
   // Losing the balance costs breath, not a turn.
   if (!kept) {
     kept = fullPoise;
@@ -326,7 +332,7 @@ function resolveTurn(index: number, random = Math.random) {
   f.poise = [kept, left];
   f.bare ??= [false, false];
   const worn = [s.gear[2], rivalOutfit(r.i).gear?.[2]];
-  const bared = [s.hp <= maxHp() * helmetLoss && damage, f.hp <= r.hp * helmetLoss && hit].flatMap((blow, side) =>
+  const bared = [s.hp <= maxHp() * helmetLoss && damage > soaked, f.hp <= r.hp * helmetLoss && hit].flatMap((blow, side) =>
     blow && worn[side] && !f.bare![side] ? [side] : [],
   );
   for (const side of bared) f.bare[side] = true;
@@ -336,7 +342,7 @@ function resolveTurn(index: number, random = Math.random) {
     finisher ? 'Bitirici!' : index === 2 && hit ? 'Karşı saldırı!' : '',
     healed ? '+' + healed + ' can.' : '',
     hit ? hit + ' hasar verdin.' : '',
-    f.hp ? (damage ? damage + ' hasar aldın.' : plan === 'g' || plan === 's' ? '' : 'Darbeyi engelledin.') : '',
+    f.hp ? (damage ? damage + ' hasar aldın' + (soaked ? ' (' + soaked + ' zırhtan).' : '.') : plan === 'g' || plan === 's' ? '' : 'Darbeyi engelledin.') : '',
     f.hp && cracked && f.cracks === 2 ? 'Kalkanı kırıldı!' : '',
     f.hp && s.hp && f.stagger ? 'Rakibin dengesi bozuldu!' : '',
     f.hp && s.hp && kept === fullPoise && own - hero <= 0 ? 'Dengen bozuldu, 2 odak kaybettin.' : '',
@@ -379,7 +385,7 @@ function resolveTurn(index: number, random = Math.random) {
     }
   }
   save();
-  return { hit, damage, healed, critical, plan, broke, finisher, bared };
+  return { hit, damage, soaked, healed, critical, plan, broke, finisher, bared };
 }
 
 gear.push(
@@ -524,6 +530,8 @@ export {
   levelNeed,
   power,
   armor,
+  plate,
+  maxPlate,
   maxHp,
   crit,
   maxEnergy,

@@ -37,6 +37,8 @@ interface Fight {
   /** Heavy blows taken on a raised shield. */
   cracks?: number;
   boon?: 'focus' | 'gold';
+  /** Armour points left. Full at the start of every fight. */
+  plate?: number;
   /** Helmets knocked off: player, rival. */
   bare?: boolean[];
 }
@@ -127,6 +129,8 @@ export interface Pose {
 }
 export interface TurnEffect {
   damage: number;
+  /** The part of the damage that the armour took. */
+  soaked?: number;
   hit: number;
   healed: number;
   critical: boolean;
@@ -157,6 +161,9 @@ export interface Scene {
   actions: Element;
   tip: Element;
   calm: boolean;
+  plate: number;
+  plateCap: number;
+  plateBar: Element | null;
   kits: Kit[];
   /** The rival's shield is broken. */
   split?: boolean;

@@ -113,6 +113,7 @@ function validateProgress(g: GameSave) {
     }
     if (f.stagger !== undefined) check(typeof f.stagger === 'boolean', 'fight.stagger');
     if (f.crowd !== undefined) integer(f.crowd, 'fight.crowd', 0, 5);
+    if (f.plate !== undefined) integer(f.plate, 'fight.plate');
     if (f.last !== undefined) integer(f.last, 'fight.last', 0, 4);
     if (f.tired !== undefined) integer(f.tired, 'fight.tired', 0, 3);
     if (f.cracks !== undefined) integer(f.cracks, 'fight.cracks', 0, 2);

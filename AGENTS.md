@@ -58,7 +58,7 @@ Emre 26 Aralık 2026'da oyundan video değiştirmeyi ve tekrar oynatma düğmesi
 | Taverna odası | `src/tavern/` içine girilen oda. `patrons.ts` müşteriler ve kararlar, `layout.ts` oturaklar ve yol bulma, `visit.ts` ekran ve etkileşim, `room.js` çizim. WebGL 2 yoksa eski panel. Test `tests/tavern.test.mjs` |
 | Doğrulama | `tests/ludus.test.mjs`, `vite.config.ts`, `scripts/portable.mjs` |
 
-Rakibin hamlesi onaydan önce açıklanmaz. Rakip notları yalnızca olası hamlelerden hesaplanır, seçilmiş plana bakmaz. Menü, ipuçları ve hasar tahmini rakibin planına göre değişmemeli. Eski dövüş kayıtlarındaki iki hamleyi sırayla tüket. Titus +1 başlangıç odağı verir. Emre şehir müziğini beğendi, savaş müziği ayrı kalsın.
+Rakibin hamlesi onaydan önce açıklanmaz. Rakip notları yalnızca olası hamlelerden hesaplanır, seçilmiş plana bakmaz. Menü, ipuçları ve hasar tahmini rakibin planına göre değişmemeli. Eski dövüş kayıtlarındaki iki hamleyi sırayla tüket. Zırh puanı savunmadan ayrıdır: hasar önce zırhı, bitince canı azaltır ve her dövüşte dolar. Parça değerleri `src/tactics.ts` içindeki `plating` tablosunda, yeni eşya eklenince orası da güncellenir. Titus +1 başlangıç odağı verir. Emre şehir müziğini beğendi, savaş müziği ayrı kalsın.
 
 Şehirde Arena ve Meydan ile altı işletme var. Sahne anahtarları `armor` Rufus, `weapon` Bruno, `tavern` Livia, `barber` Milo, `bath` Flora, `train` Titus. Dostluk hikâyeleri şimdilik Livia, Bruno ve Titus için var.
 

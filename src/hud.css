@@ -638,7 +638,26 @@
   /* Beside the fighters, under the player's own panel. */
   .cheer {
     left: 4%;
-    top: 24%;
+    top: 31%;
     transform: none;
   }
+}
+
+/* Armour points take the blows before health does. */
+.plateRow {
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+}
+.plateRow span {
+  font-size: 0.76em;
+  color: #c9d3dc;
+}
+.duelHUD .plateRow .bar {
+  flex: 1;
+  height: 0.84em;
+  margin: 0 0 0.2em;
+}
+.plateRow .bar div {
+  background: linear-gradient(#dfe8ee, #8b9dab 48%, #55656f);
 }

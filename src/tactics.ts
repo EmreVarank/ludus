@@ -5,6 +5,17 @@ export const finisherCost = 2;
 /** Share of full health at which a hard blow knocks the helmet off. Only the picture changes. */
 export const helmetLoss = 0.35;
 
+/** Armour points of each item by slot and level: weapon, body, helmet, wrist, boots, shield. */
+export const plating = [
+  [0, 0, 0, 0, 0],
+  [0, 6, 12, 19, 27],
+  [0, 4, 9],
+  [0, 2, 5],
+  [0, 3, 7],
+  [0, 5, 10],
+];
+export const platesOf = (gear: number[]) => gear.reduce((sum, item, slot) => sum + (plating[slot][item] ?? 0), 0);
+
 /** What each weapon does besides its attack, by level. */
 export const traits = [
   '',

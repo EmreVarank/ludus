@@ -34,6 +34,8 @@ Bu sonuçlar sınırsız ek gelir, yüksek ligler veya daha uzun döngüler içi
 - Yapı başına 1.000 dövüş, tohum 42. Durumsal bot Selene'yi %91,0, Umbra'yı %87,4, Aurelius'u %85,7 yeniyor. Bu üçünde sabit taktiklerin en iyisi beş yapının ortalamasında %32'yi geçmedi.
 - Kare süresi 145 Hz ekranda önceki sürümle aynı: beklerken ortanca 34,7 ms, hamlede 13,8 ms, 131–132 çizim çağrısı.
 
+**27 Aralık 2026 · Zırh barı** — Gövde, miğfer, bilek, çizme ve kalkan savunma veya diğer bonuslarına ek olarak seviyeyle artan zırh puanı verir. Dövüşte hasar önce bu barı azaltır. Zırh her dövüşte dolar, merhem onu onarmaz. Rakiplerin zırh barı yok, pantolon yuvası da yok. Oyuncu güçlendiği için Selene'nin saldırısı 44'ten 48'e çıktı. Yapı başına 1.000 dövüşte durumsal bot Selene'yi %89,7, Umbra'yı %89,6, Aurelius'u %87,8 yeniyor. 150 dövüşlük döngü taramasında Umbra %66 göründü, 2.000 dövüşte en güçlü döngü %54,3 çıktı. Kare süresi değişmedi: beklerken ortanca 34,7 ms, hamlede 13,8 ms.
+
 ## 1. Bugün çalışan oyun
 
 | Sistem | Doğrulanan davranış | Sınır |
@@ -174,5 +176,7 @@ Kaynak kapsamı `README.md`, giriş ve yapılandırma, `src/` altındaki 12 Type
 - [ ] Her özelliği işlerken ilgili kuralı `game.ts` dışına taşı. Durum, sunum ve girdi arasındaki döngüleri azalt. Karar dallarını ve kaynak maliyetlerini DOM olmadan test et. CSS'i ekran bazında ayırırken görsel karşılaştırma kullan.
 
 ### Daha sonra değerlendirilecek fikirler
+
+- Son sürümden önce bakılacak: WebGL 2 olmayan tarayıcılardaki 2D yedek çizimde miğfer düşmüyor, çünkü rakiplerin miğfersiz kafası çizili değil. Hesaplar doğru, yalnızca görüntü eksik. Emre 27 Aralık 2026'da erteledi.
 
 Rakip ilişkileri, turnuva ve özel rakipler, farklı dövüş stilleri, yetenek ağacı, yaralanma ve iyileşme, ev, ileri meslekler, dinamik ekonomi ve hava durumu. Bunlar henüz kapsam taahhüdü taşımıyor. Her aday için oyuncunun vereceği karar, görünür sonuç, kayıt etkisi ve üretim maliyeti netleşince öncelik ver.

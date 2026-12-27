@@ -7,6 +7,7 @@ import { drills } from './motion';
 import { exchange, type Beat, type Shot } from './exchange';
 import { tremor } from './impact.js';
 import { closeness, landing, pace, roar } from './finale';
+import { applyBeat } from './bars';
 import { resumeCanvasTurn } from './fallback';
 import { soundBlow, soundLead } from '../music/player';
 
@@ -30,13 +31,7 @@ function loseArena() {
   }
 }
 function updateBars(state: Scene, b: Beat) {
-  const target = b.target;
-  const hp = (state.hp[target] += b.type === 'heal' ? b.amount : -b.amount);
-  const max = state.caps[target];
-  const bar = state.bars[target];
-  bar.querySelector('div')!.style.width = (hp * 100) / max + '%';
-  bar.querySelector('b')!.textContent = hp + ' / ' + max;
-  bar.setAttribute('aria-label', 'Can ' + hp + ' / ' + max);
+  applyBeat(state, b.target, b.amount, b.type === 'heal');
 }
 function accent(state: Scene, b: Beat, dt: number, top: number) {
   const { c, w, h, floor } = state;

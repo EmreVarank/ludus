@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { exchange } from '../src/arena/exchange.ts';
 import { fallbackEvents } from '../src/arena/fallback.ts';
 import { decodeSave } from '../src/save-format.ts';
-import { excitement, quirks, shaken, tendency, traits } from '../src/tactics.ts';
+import { excitement, plating, platesOf, quirks, shaken, tendency, traits } from '../src/tactics.ts';
 import * as R from '../src/rules.ts';
 
 const { s: first, gear, foes } = R;
@@ -238,9 +238,49 @@ test('Miğfer sert darbede bir kez düşer, kayıtta kalır ve can hesabını de
   assert.deepEqual(play(0, 'l').bared, []);
 });
 
+test('Her zırh parçası seviyesiyle artan zırh puanı verir', () => {
+  assert.deepEqual(plating.map((slot) => slot.length), slots);
+  assert.equal(platesOf([4, 0, 0, 0, 0, 0]), 0);
+  for (const slot of plating.slice(1)) slot.slice(1).forEach((n, i) => assert.ok(n > slot[i]));
+});
+
+test('Darbe önce zırhı, zırh bitince canı azaltır ve zırh yeni dövüşte dolar', () => {
+  const owned = [[0], [0, 1], [0, 1], [0], [0, 1], [0]];
+  const worn = { gear: [0, 1, 1, 0, 1, 0], owned };
+  const s = duel(5, worn, { hp: 5000 });
+  assert.equal(R.plate(), 6 + 4 + 3);
+  let hp = s.hp;
+  const first = play(2, 'l');
+  assert.deepEqual([first.soaked, R.plate(), hp - s.hp], [13, 0, first.damage - 13]);
+  assert.match(s.fight.words, /hasar aldın \(13 zırhtan\)/);
+  assert.equal(reload().fight.plate, 0);
+  hp = s.hp;
+  const next = play(2, 'l');
+  assert.deepEqual([next.soaked, hp - s.hp], [0, next.damage]);
+  // Healing never mends armour, a new fight does.
+  play(3, 'g');
+  assert.equal(R.plate(), 0);
+  duel(5, worn);
+  assert.equal(R.plate(), 13);
+  // A weak blow stays in the armour and cannot kill.
+  duel(0, worn, { hp: 5000 });
+  R.s.hp = 1;
+  const { damage, soaked } = play(0, 'l');
+  assert.ok(damage > 0 && soaked === damage);
+  assert.equal(R.s.hp, 1);
+});
+
+test('Can ve zırh birlikte bitince dövüş kaybedilir', () => {
+  const s = duel(5, { gear: [0, 1, 0, 0, 0, 0], owned: [[0], [0, 1], [0], [0], [0], [0]] }, { hp: 5000 });
+  s.hp = 2;
+  const fx = play(2, 'l');
+  assert.deepEqual([fx.damage, fx.soaked], [8, 6]);
+  assert.equal(s.result.win, false);
+});
+
 test('Eski kayıtlı dövüş yeni alanlar olmadan sürer, bozuk alan reddedilir', () => {
   duel(3);
-  for (const key of ['poise', 'crowd']) delete R.s.fight[key];
+  for (const key of ['poise', 'crowd', 'plate']) delete R.s.fight[key];
   const old = reload();
   Object.assign(R.s, old);
   assert.deepEqual(R.poise(), [3, 3]);
@@ -258,6 +298,8 @@ test('Eski kayıtlı dövüş yeni alanlar olmadan sürer, bozuk alan reddedilir
     { poise: [3, 0], stagger: false },
     { cracks: 3 },
     { tired: 4 },
+    { plate: -1 },
+    { plate: 1.5 },
   ])
     assert.throws(() => decodeSave(JSON.stringify({ ...good, fight: { ...good.fight, ...bad } }), slots));
   duel(3, {}, { hp: 1 });

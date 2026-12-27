@@ -15,6 +15,8 @@ import {
   discount,
   power,
   armor,
+  plate,
+  maxPlate,
   levelNeed,
   saves,
   onSaveFailure,
@@ -517,7 +519,7 @@ function openPanel(id: string, keep = false) {
     case 'bag':
       head = 'Çanta';
       logo = 9;
-      lead = power() + ' saldırı · ' + armor() + ' savunma';
+      lead = power() + ' saldırı · ' + armor() + ' savunma · ' + maxPlate() + ' zırh';
       html =
         paperDoll() +
         gear.map((g, k) => (k < 2 || s.owned[k].length > 1 ? stock(k, true) : '')).join('') +
@@ -827,6 +829,7 @@ function arena() {
     '<div class="duelHUD"><section>' +
     s.name +
     meter(s.hp, maxHp()) +
+    (maxPlate() ? '<div class="plateRow"><span>Zırh</span>' + meter(plate(), maxPlate(), 'plate', 'Zırh') + '</div>' : '') +
     '<div class="focus">Odak ' +
     Array.from({ length: 5 }, (_, i) => '<i class="' + (i < f.focus ? 'lit' : '') + '"></i>').join('') +
     '</div><div class="focus poise"></div></section><b>Tur ' +
