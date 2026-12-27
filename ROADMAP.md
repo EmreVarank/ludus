@@ -40,6 +40,16 @@ Bu sonuçlar sınırsız ek gelir, yüksek ligler veya daha uzun döngüler içi
 
 **27 Aralık 2026 · Şehir tabelaları** — Emre beşer taslaktan dükkânlar için tunç madalyonu, arena için defne çelengini seçti. Tabelalar üstüne gelince yalnızca parlıyor, boyutları değişmiyor. Arena tabelası merdivenin üstüne taşındı ve ligi sürekli gösteriyor. Yazı tipi Cinzel, 11 KB.
 
+**27 Aralık 2026 · Otopilot dalı (`claude/otopilot`)** — Emre'nin inceleyip birleştirmesini bekliyor.
+
+- Büyük vuruşta arena kararır, vuruşun adı çıkar. Her rakibin kendi gök, toz ve kenar ışığı rengi var.
+- Dövüşten önce maç sözleşmesi seçilir. Zor koşul daha çok kazandırır.
+- Kalkan, Kılıç ve Kum yolu, dörder adım. Yeni hamleler: Kalkan darbesi, Kasırga, Kum savur.
+- Altı yuvanın hepsinde yedi eşya seviyesi var. Platin 2., elmas 3., tanrısal 4. ligde satışa çıkar. Yalnız zafer ödülüyle oynayan oyuncu 4. ligi gümüş ve altınla bitirir, üst seviyeler için çalışması gerekir.
+- Kutu biçimli botların yerini bağcıklı kaliga aldı. En ağır takım 29.826 üçgen, sınır 30.000.
+- Vuruş anında kare süresi p95 8,6 ms, önceki sürümde 12–16 ms (1600×900, ikişer ölçüm).
+- 2D yedek yeni seviyeleri eski en iyi parçanın çizimiyle gösterir.
+
 ## 1. Bugün çalışan oyun
 
 | Sistem | Doğrulanan davranış | Sınır |
