@@ -41,4 +41,4 @@ Kılıç çeşitleri ve aslan kabartması oyunun mevcut `src/arena/forge.js` dos
 | `erkek.mp3` | Erkek gladyatörün acıyla bağırması |
 | `kadin.mp3` | Kadın gladyatörün acıyla bağırması |
 
-Ticari kullanım ve atıf koşulu hesabın planına bağlıdır. Yayından önce doğrulanmalı.
+Ticari kullanım ücretli plan ister. [ElevenLabs koşulları](https://elevenlabs.io/sound-effects-terms) sesleri oyunun parçası olarak kullanmaya izin verir, tek başına ses dosyası olarak paylaşmayı yasaklar. Bu MP3 dosyaları herkese açık depoya konmamalı.
