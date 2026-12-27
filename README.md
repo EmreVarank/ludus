@@ -17,7 +17,7 @@ Terminalin verdiği yerel adresi açın. Geliştirme sunucusu ile çevrimdışı
 
 [Avluda Akşam](arena/Avluda-Aksam.mp3) ilk tıklama veya tuşla başlar. **Ayarlar → Ses** üzerinden müziği ve dövüş seslerini birlikte ayarlayın. **M** sesi kapatır veya önceki düzeye döndürür. Sekme arka plana geçince ses durur.
 
-Oyun temayı Web Audio ile çevrimdışı çalar. Gece vurmalılar hafifler. Arenada **Kum ve Tunç** başlar. Boru ve davulların öne çıktığı 67 saniyelik bu beste tur değiştiğinde kesilmez. Dövüş sonunda şehir teması sonraki ölçüden devam eder. Bağlantıdaki MP3 gündüz düzenlemesini dinlemek içindir.
+Oyun temayı Web Audio ile çevrimdışı çalar. Gece vurmalılar hafifler. Arenada **Kızıl Kum** başlar. Boru, lavta ve tok davullarla çalan 77 saniyelik bu beste tur değiştiğinde kesilmez, vuruş seslerini bastırmayacak kadar kısıktır. Dövüş sonunda şehir teması sonraki ölçüden devam eder. Bağlantıdaki MP3 gündüz düzenlemesini dinlemek içindir.
 
 Dövüşte engellenen darbede savunanın kalkanı, kalkanı yoksa kılıcı duyulur. Hafif isabet kısa ve ince, ağır isabet tok duyulur. Yalnızca ağır vuruş yiyen erkek ya da kadın sesiyle bağırır.
 

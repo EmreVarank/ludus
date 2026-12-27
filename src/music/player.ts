@@ -153,7 +153,7 @@ export function musicRow() {
       <path d="M9 12H35M13 28H31M15 39H29M17 12V28M22 12V28M27 12V28"/>
     </svg>
     <div class="info"><strong>Ses</strong> <output id="music-value" for="music-volume"></output>
-      <small>Müzik ve dövüş · ${current === 'arena' ? 'Kum ve Tunç' : 'Avluda Akşam'}</small>
+      <small>Müzik ve dövüş · ${current === 'arena' ? 'Kızıl Kum' : 'Avluda Akşam'}</small>
       <input id="music-volume" type="range" min="0" max="100" aria-label="Müzik ve dövüş sesi">
     </div>
     <button class="btn" id="music-switch" aria-label="Ses" aria-keyshortcuts="M" title="Ses (M)"></button>
