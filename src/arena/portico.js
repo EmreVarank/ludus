@@ -1,7 +1,16 @@
 import { sculpt } from './forge.js';
 
+// The stone has its own painted light, so the hour tints the finished colour.
+function tinted(mesh, tint) {
+  const material = mesh.material.clone();
+  material.uniforms.hour = tint;
+  material.fragmentShader =
+    'uniform vec3 hour;' + material.fragmentShader.replace('gl_FragColor=vec4(outColor,1.);', 'gl_FragColor=vec4(outColor*hour,1.);');
+  mesh.material = material;
+}
+
 // The viewer stands in the shade of the entrance, in front of the fighting floor.
-export function portico(scene) {
+export function portico(scene, tint) {
   const pillars = [-1, 1].map((side) => {
     const marble = '#96654b',
       light = '#cd9560',
@@ -64,6 +73,7 @@ export function portico(scene) {
         }
     });
     column.castShadow = false;
+    tinted(column, tint);
     return column;
   });
   const grit = sculpt(scene, ({ relief }) => {
@@ -81,6 +91,10 @@ export function portico(scene) {
     }
   });
   grit.castShadow = false;
+  // Pebbles leave no depth, so they get no contour. Drawn last, they still hide behind the feet.
+  tinted(grit, tint);
+  grit.material.depthWrite = false;
+  grit.renderOrder = 1;
   return (width, view, angle) => {
     pillars.forEach((o, i) => {
       o.visible = width > 5.05 && width / view > 1.25;

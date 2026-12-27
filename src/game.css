@@ -1985,9 +1985,36 @@ dialog.character {
 .tiles button {
   padding-inline: 0.45rem;
 }
+/* One size whatever the points do, so nothing moves under the pointer. */
+dialog.character {
+  height: min(94dvh, 900px);
+}
+.character article {
+  flex: 1;
+  scrollbar-gutter: stable;
+}
+.character .abilities > small,
+.character .abilities > footer {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  height: 4rem;
+  margin: 0;
+  padding: 0;
+}
 /* Fill the terraces from the middle out as fame grows. */
 .fight {
   background-image: url(./art/seats.webp);
+}
+/* The same painting under another light. Made by tools/arena/hours.py. */
+.fight.evening {
+  --crowd: url(./art/arena-afternoon.webp);
+  background-image: url(./art/seats-afternoon.webp);
+}
+.fight.night {
+  --crowd: url(./art/arena-night.webp);
+  background-image: url(./art/seats-night.webp);
 }
 .stands,
 .stands > div {
@@ -1999,7 +2026,7 @@ dialog.character {
   z-index: -1;
 }
 .stands > div {
-  background: var(--arenaArt) center/100% 100% no-repeat;
+  background: var(--crowd, var(--arenaArt)) center/100% 100% no-repeat;
 }
 .tip {
   flex-direction: column;

@@ -1,6 +1,6 @@
 import * as T from 'three';
 import { playable } from '../arena/bodies.js';
-import { shared } from './shared.ts';
+import { breath, compiled, shared } from './shared.ts';
 import { furnish, flames } from './furniture.js';
 import { strider } from '../arena/stride.js';
 import { resting, rounded, walker } from '../gait.ts';
@@ -92,7 +92,9 @@ async function build(lost) {
   const camera = new T.PerspectiveCamera(36, 1.6, 1, 24);
   camera.position.set(eye.x, 2.35, eye.z);
   camera.lookAt(0.05, 1.28, -0.6);
+  await breath();
   furnish(scene);
+  await breath();
 
   // The arena stands outside the arches.
   const loader = new T.TextureLoader();
@@ -141,6 +143,7 @@ async function build(lost) {
     scene.add(light);
   }
 
+  await breath();
   const livia = host(scene, -1.3, bar.top, bar.z - 0.64);
   livia.root.traverse((o) => o.layers.set(moving));
   // Only the contact under the feet. The furniture's own shadows are part of the still picture.
@@ -351,6 +354,18 @@ async function build(lost) {
   return {
     canvas,
     draw,
+    /** Compiles everything on show. Drawing right away would freeze the game until the driver is done. */
+    async ready() {
+      renderer.initTexture(view.material.map);
+      await breath();
+      camera.layers.enableAll();
+      renderer.setRenderTarget(picture);
+      renderer.compile(scene, camera);
+      renderer.compile(pasteStage, flat);
+      renderer.setRenderTarget(null);
+      renderer.compile(finishStage, flat);
+      return compiled(renderer.info.programs, () => renderer.getContext().isContextLost());
+    },
     enter(outfit, place, quiet) {
       calm = quiet;
       if (hero) {
