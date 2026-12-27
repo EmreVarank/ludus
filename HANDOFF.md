@@ -289,6 +289,16 @@ A7 bekliyor: Emre önce Cassius'un yeni hâlini görecek.
 
 **Astra'ya:** `scene.js`, `portico.js`, `terraces.ts` ve `live.ts` değişti. Arena çizimine başlamadan bu sürümü al.
 
+### 27 Aralık 2026 · Cassius'un ekipmanı arenada
+
+- **Karar:** Emre görsel işi ve incelemeyi şimdilik yalnız Cassius'a göre istiyor. Diğer karakterler sonra.
+- **Işık:** Sağ meşale oyuncunun yüzüne ve göğsüne vurur, bu yüzden kısık (`scene.js`). Artırılırsa kaş silinir, metal ten gibi görünür. Kenar yumuşatma şekillerin içinde %40.
+- **Zincir gömlek:** Tunik kolu `features.js` içindeki `sleeveLength` ile gelir, geometri aynı.
+- **Kalkan:** `gladiator.js` sapı avuca taşır ve sol el parmaklarını kapatır. Klipler değişmedi.
+- **Diğer:** Bronz pala bakır renginde, gladius gece mavi parlamıyor, aslan başı dik.
+- **Test:** 173 test. Çevrimdışı oyunda ekipman, ikindi ve gece dövüşü denendi.
+- **Açık:** Miğfer, ağır zırh ve çizmeler hâlâ köşeli. Bu düzeltmelerden sonra kare süresi güvenilir ölçülemedi, bilgisayar boşken ölçülmeli.
+
 ## Teslim notu şablonu
 
 ```

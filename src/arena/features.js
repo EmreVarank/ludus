@@ -506,6 +506,17 @@ function shape(source, style) {
   return { geometry: g, canvas };
 }
 
+// Mail has no shoulder plates, so the tunic under it needs real sleeves.
+export const sleeveLength = (style) => (style.gear?.[1] === 2 ? 0.115 : 0);
+// Distance runs down the upper arm from the shoulder joint, in bind space.
+const sleeveVertex = `
+  if(sleeve>0.&&position.z>1.1){
+    float away=abs(position.x);
+    float cover=min(min(sleeve-(away-.185)*.66-(1.377-position.z)*.75,away-.07),1.51-position.z);
+    cloth=max(cloth,cover);
+    transformed+=objectNormal*.007*smoothstep(0.,.012,cover)*smoothstep(.18,.21,away);
+  }`;
+
 export function fitBody(mesh, style, expression) {
   const { geometry, canvas } = fitted('body', style, () => shape(mesh.geometry, style));
   mesh.geometry = geometry.clone();
@@ -528,12 +539,13 @@ export function fitBody(mesh, style, expression) {
       shader.uniforms.expression = { value: expression };
       shader.uniforms.dye = { value: dye };
       shader.uniforms.root = { value: root };
+      shader.uniforms.sleeve = { value: sleeveLength(style) };
       shader.uniforms.rooted = { value: shaved ? 0.5 : 0.93 };
       shader.uniforms.fade = { value: shaved ? 0.034 : 0.012 };
       shader.uniforms.portrait = { value: portrait };
       shader.vertexShader =
-        'uniform vec4 expression; attribute float fabric; attribute float scalp; varying float cloth; varying float crown; varying vec3 bindPoint; attribute vec3 portraitUV; varying vec3 faceUV;\n' +
-        shader.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\ncrown=scalp; bindPoint=position;\n' + faceVertex);
+        'uniform vec4 expression; uniform float sleeve; attribute float fabric; attribute float scalp; varying float cloth; varying float crown; varying vec3 bindPoint; attribute vec3 portraitUV; varying vec3 faceUV;\n' +
+        shader.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\ncrown=scalp; bindPoint=position;\n' + faceVertex + sleeveVertex);
       shader.fragmentShader =
         'varying float cloth; varying float crown; varying vec3 bindPoint; uniform vec3 dye; uniform vec3 root; uniform float rooted; uniform float fade; varying vec3 faceUV; uniform sampler2D portrait;\n' +
         skinShader +
