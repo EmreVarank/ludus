@@ -1,0 +1,87 @@
+{
+ "tarih": "2026-12-26T20:03:40.046Z",
+ "secenek": {
+  "url": "http://localhost:4319/",
+  "hz": "60",
+  "kart": "intel",
+  "grup": "A",
+  "sahne": "A1,A4",
+  "tekrar": "1",
+  "saniye": "15",
+  "yalin": true,
+  "out": "yuk-yalin.json",
+  "isinma": "10",
+  "en": "1366",
+  "boy": "768",
+  "deneme": false,
+  "gpu-kapali": false
+ },
+ "sahneler": {
+  "A1": [
+   {
+    "aralik": {
+     "ortanca": null,
+     "p95": null,
+     "enUzun": null,
+     "sayi": 0
+    },
+    "js": {
+     "ortanca": null,
+     "p95": null,
+     "enUzun": null,
+     "sayi": 0
+    },
+    "gpu": {
+     "ortanca": null,
+     "p95": null,
+     "enUzun": null,
+     "sayi": 0
+    },
+    "cagri": null,
+    "ekranHz": 59.9,
+    "uzunIs": [],
+    "gizli": false,
+    "anaIsYuzde": 33.9
+   }
+  ],
+  "A4": [
+   {
+    "aralik": {
+     "ortanca": null,
+     "p95": null,
+     "enUzun": null,
+     "sayi": 0
+    },
+    "js": {
+     "ortanca": null,
+     "p95": null,
+     "enUzun": null,
+     "sayi": 0
+    },
+    "gpu": {
+     "ortanca": null,
+     "p95": null,
+     "enUzun": null,
+     "sayi": 0
+    },
+    "cagri": null,
+    "ekranHz": 59.9,
+    "uzunIs": [],
+    "gizli": false,
+    "anaIsYuzde": 8.5
+   }
+  ]
+ },
+ "hatalar": [],
+ "kartlar": {
+  "A1": {
+   "contexts": [],
+   "canvases": 0
+  },
+  "A4": {
+   "contexts": [],
+   "canvases": 0
+  }
+ },
+ "ekranHz": 59.9
+}

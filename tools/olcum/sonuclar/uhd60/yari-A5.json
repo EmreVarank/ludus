@@ -1,0 +1,124 @@
+{
+ "tarih": "2026-12-26T20:26:55.136Z",
+ "secenek": {
+  "url": "http://localhost:4319/",
+  "hz": "60",
+  "kart": "intel",
+  "grup": "A",
+  "sahne": "A5",
+  "saniye": "15",
+  "en": "683",
+  "boy": "384",
+  "out": "yari-A5.json",
+  "tekrar": "3",
+  "isinma": "10",
+  "deneme": false,
+  "yalin": false,
+  "gpu-kapali": false
+ },
+ "sahneler": {
+  "A5": [
+   {
+    "aralik": {
+     "ortanca": 33.3,
+     "p95": 33.5,
+     "enUzun": 66.6,
+     "sayi": 447
+    },
+    "js": {
+     "ortanca": 2.1,
+     "p95": 2.7,
+     "enUzun": 3.4,
+     "sayi": 448
+    },
+    "gpu": {
+     "ortanca": 4.6,
+     "p95": 4.74,
+     "enUzun": 4.91,
+     "sayi": 60
+    },
+    "cagri": 97,
+    "ekranHz": 59.9,
+    "uzunIs": [],
+    "gizli": false,
+    "anaIsYuzde": 9.2
+   },
+   {
+    "aralik": {
+     "ortanca": 33.3,
+     "p95": 33.5,
+     "enUzun": 449.8,
+     "sayi": 434
+    },
+    "js": {
+     "ortanca": 2,
+     "p95": 2.3,
+     "enUzun": 3.3,
+     "sayi": 435
+    },
+    "gpu": {
+     "ortanca": 4.59,
+     "p95": 4.76,
+     "enUzun": 4.78,
+     "sayi": 47
+    },
+    "cagri": 97,
+    "ekranHz": 59.9,
+    "uzunIs": [],
+    "gizli": false,
+    "anaIsYuzde": 8.5
+   },
+   {
+    "aralik": {
+     "ortanca": 33.3,
+     "p95": 33.5,
+     "enUzun": 466.6,
+     "sayi": 431
+    },
+    "js": {
+     "ortanca": 2,
+     "p95": 2.5,
+     "enUzun": 4.3,
+     "sayi": 432
+    },
+    "gpu": {
+     "ortanca": 4.59,
+     "p95": 4.75,
+     "enUzun": 4.94,
+     "sayi": 48
+    },
+    "cagri": 97,
+    "ekranHz": 59.9,
+    "uzunIs": [],
+    "gizli": false,
+    "anaIsYuzde": 8.3
+   }
+  ]
+ },
+ "hatalar": [],
+ "kartlar": {
+  "A5": {
+   "contexts": [
+    {
+     "on": "silindi",
+     "gpu": "ANGLE (Intel, Intel(R) UHD Graphics (0x00009A68) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+     "timer": true,
+     "lost": true
+    },
+    {
+     "on": "combatants",
+     "gpu": "ANGLE (Intel, Intel(R) UHD Graphics (0x00009A68) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+     "timer": true,
+     "lost": false
+    }
+   ],
+   "canvases": 3,
+   "size": [
+    683,
+    384,
+    1
+   ]
+  }
+ },
+ "ekranHz": 59.9
+}
