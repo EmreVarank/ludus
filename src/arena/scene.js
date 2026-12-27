@@ -46,10 +46,10 @@ export function mount(canvas, styles = []) {
   const arena = terraces(canvas);
   const sun = lighting(scene);
   sun.castShadow = true;
-  sun.shadow.mapSize.set(1024, 1024);
+  sun.shadow.mapSize.set(512, 512);
   Object.assign(sun.shadow.camera, { left: -3, right: 3, bottom: -3, top: 3, near: 0.5, far: 14 });
   sun.shadow.normalBias = 0.006;
-  sun.shadow.radius = 3;
+  sun.shadow.radius = 1.5;
 
   const sky = scene.children.find((o) => o.isHemisphereLight);
   // The two braziers behind the fighters edge them with fire.
@@ -89,7 +89,7 @@ export function mount(canvas, styles = []) {
   function resize(bounds = canvas) {
     const { clientWidth: w, clientHeight: h } = bounds;
     if (!w || !h) return;
-    const scale = Math.min(1.65, window.devicePixelRatio, Math.sqrt(2250000 / (w * h)));
+    const scale = Math.min(1.65, window.devicePixelRatio, Math.sqrt(1050000 / (w * h)));
     if (width === w && height === h && scale === ratio) return;
     width = w;
     height = h;

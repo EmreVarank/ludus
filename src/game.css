@@ -1985,6 +1985,24 @@ dialog.character {
 .tiles button {
   padding-inline: 0.45rem;
 }
+/* One size whatever the points do, so nothing moves under the pointer. */
+dialog.character {
+  height: min(94dvh, 900px);
+}
+.character article {
+  flex: 1;
+  scrollbar-gutter: stable;
+}
+.character .abilities > small,
+.character .abilities > footer {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  height: 4rem;
+  margin: 0;
+  padding: 0;
+}
 /* Fill the terraces from the middle out as fame grows. */
 .fight {
   background-image: url(./art/seats.webp);

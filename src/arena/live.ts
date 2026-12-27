@@ -144,7 +144,8 @@ export function startLive(state: Scene, finish: () => void, resume: () => void) 
     lastDraw = 0,
     loser = -1,
     top = 0;
-  let frame = 0;
+  let frame = 0,
+    marked = true;
   const crowd = seats() / 100,
     hour = fightHour();
   const ob = new ResizeObserver(() => {
@@ -213,11 +214,15 @@ export function startLive(state: Scene, finish: () => void, resume: () => void) 
       loser,
       fall: loser < 0 ? 0 : Math.min(1, Math.max(0, since / 1.35)),
     });
-    c.clearRect(0, 0, state.w, state.h);
+    // Touching the layer makes the browser upload it again, so an empty one is left alone.
+    if (marked) c.clearRect(0, 0, state.w, state.h);
+    marked = false;
     if (seq)
       for (const beat of seq.beats) {
         const dt = elapsed - beat.at;
-        if (dt >= -0.42 && dt <= 0.55) accent(state, beat, dt, top);
+        if (dt < -0.42 || dt > 0.55) continue;
+        accent(state, beat, dt, top);
+        marked = true;
       }
     rattle(shot, time);
   }
