@@ -1,0 +1,141 @@
+{
+ "tarih": "2026-12-26T20:02:27.457Z",
+ "secenek": {
+  "url": "http://localhost:4319/",
+  "hz": "60",
+  "kart": "intel",
+  "grup": "A",
+  "sahne": "A1,A4",
+  "tekrar": "1",
+  "saniye": "15",
+  "out": "yuk-tam.json",
+  "isinma": "10",
+  "en": "1366",
+  "boy": "768",
+  "deneme": false,
+  "yalin": false,
+  "gpu-kapali": false
+ },
+ "sahneler": {
+  "A1": [
+   {
+    "aralik": {
+     "ortanca": 16.7,
+     "p95": 16.8,
+     "enUzun": 50,
+     "sayi": 889
+    },
+    "js": {
+     "ortanca": 4.6,
+     "p95": 5.8,
+     "enUzun": 8.2,
+     "sayi": 890
+    },
+    "gpu": {
+     "ortanca": 3.44,
+     "p95": 3.59,
+     "enUzun": 3.89,
+     "sayi": 88
+    },
+    "cagri": 78,
+    "ekranHz": 59.9,
+    "uzunIs": [],
+    "gizli": false,
+    "anaIsYuzde": 34.4
+   }
+  ],
+  "A4": [
+   {
+    "aralik": {
+     "ortanca": 33.3,
+     "p95": 33.5,
+     "enUzun": 449.9,
+     "sayi": 422
+    },
+    "js": {
+     "ortanca": 2.3,
+     "p95": 3,
+     "enUzun": 6,
+     "sayi": 423
+    },
+    "gpu": {
+     "ortanca": 22.23,
+     "p95": 23.07,
+     "enUzun": 23.44,
+     "sayi": 40
+    },
+    "cagri": 212,
+    "ekranHz": 59.9,
+    "uzunIs": [],
+    "gizli": false,
+    "anaIsYuzde": 8.8
+   }
+  ]
+ },
+ "hatalar": [],
+ "kartlar": {
+  "A1": {
+   "contexts": [
+    {
+     "on": "silindi",
+     "gpu": "ANGLE (Intel, Intel(R) UHD Graphics (0x00009A68) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+     "timer": true,
+     "lost": true
+    },
+    {
+     "on": "residents",
+     "gpu": "ANGLE (Intel, Intel(R) UHD Graphics (0x00009A68) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+     "timer": true,
+     "lost": false
+    },
+    {
+     "on": "adsiz",
+     "gpu": "ANGLE (Intel, Intel(R) UHD Graphics (0x00009A68) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+     "timer": true,
+     "lost": false
+    }
+   ],
+   "canvases": 3,
+   "size": [
+    1366,
+    768,
+    1
+   ]
+  },
+  "A4": {
+   "contexts": [
+    {
+     "on": "silindi",
+     "gpu": "ANGLE (Intel, Intel(R) UHD Graphics (0x00009A68) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+     "timer": true,
+     "lost": true
+    },
+    {
+     "on": "residents",
+     "gpu": "ANGLE (Intel, Intel(R) UHD Graphics (0x00009A68) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+     "timer": true,
+     "lost": false
+    },
+    {
+     "on": "adsiz",
+     "gpu": "ANGLE (Intel, Intel(R) UHD Graphics (0x00009A68) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+     "timer": true,
+     "lost": false
+    },
+    {
+     "on": "room",
+     "gpu": "ANGLE (Intel, Intel(R) UHD Graphics (0x00009A68) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+     "timer": true,
+     "lost": false
+    }
+   ],
+   "canvases": 1,
+   "size": [
+    1366,
+    768,
+    1
+   ]
+  }
+ },
+ "ekranHz": 59.9
+}

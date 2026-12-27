@@ -1,0 +1,212 @@
+{
+ "tarih": "2026-12-26T20:12:11.779Z",
+ "secenek": {
+  "url": "http://localhost:4319/",
+  "hz": "60",
+  "kart": "intel",
+  "grup": "C",
+  "sahne": "arenaKarti",
+  "out": "C-arenaKarti.json",
+  "saniye": "30",
+  "tekrar": "3",
+  "isinma": "10",
+  "en": "1366",
+  "boy": "768",
+  "deneme": false,
+  "yalin": false,
+  "gpu-kapali": false
+ },
+ "sahneler": {
+  "C-arenaKarti": {
+   "soguk": [
+    {
+     "ilkKare": null,
+     "enUzunDonma": 383,
+     "uzunIs": [
+      314,
+      62,
+      376,
+      174,
+      189,
+      130,
+      228,
+      154,
+      163
+     ]
+    },
+    {
+     "ilkKare": null,
+     "enUzunDonma": 350,
+     "uzunIs": [
+      220,
+      61,
+      347,
+      136,
+      197,
+      153,
+      213,
+      153,
+      150
+     ]
+    },
+    {
+     "ilkKare": null,
+     "enUzunDonma": 361,
+     "uzunIs": [
+      293,
+      65,
+      361,
+      135,
+      194,
+      141,
+      211,
+      152,
+      166
+     ]
+    },
+    {
+     "ilkKare": null,
+     "enUzunDonma": 350,
+     "uzunIs": [
+      282,
+      62,
+      348,
+      173,
+      189,
+      157,
+      212,
+      127,
+      143,
+      151
+     ]
+    },
+    {
+     "ilkKare": null,
+     "enUzunDonma": 350,
+     "uzunIs": [
+      215,
+      62,
+      347,
+      134,
+      196,
+      141,
+      195,
+      154,
+      147,
+      155
+     ]
+    }
+   ],
+   "sicak": [
+    {
+     "ilkKare": null,
+     "enUzunDonma": 433,
+     "uzunIs": [
+      255,
+      158,
+      192,
+      140,
+      213,
+      156,
+      169,
+      149
+     ]
+    },
+    {
+     "ilkKare": null,
+     "enUzunDonma": 243,
+     "uzunIs": [
+      243,
+      168,
+      187,
+      148,
+      213,
+      157,
+      161,
+      133
+     ]
+    },
+    {
+     "ilkKare": null,
+     "enUzunDonma": 650,
+     "uzunIs": [
+      261,
+      143,
+      188,
+      124,
+      193,
+      138,
+      136,
+      134
+     ]
+    },
+    {
+     "ilkKare": null,
+     "enUzunDonma": 255,
+     "uzunIs": [
+      255,
+      157,
+      195,
+      139,
+      212,
+      155,
+      148,
+      135
+     ]
+    },
+    {
+     "ilkKare": null,
+     "enUzunDonma": 254,
+     "uzunIs": [
+      254,
+      159,
+      181,
+      138,
+      194,
+      152,
+      154,
+      143
+     ]
+    }
+   ]
+  }
+ },
+ "hatalar": [],
+ "kartlar": {
+  "C-arenaKarti": {
+   "contexts": [
+    {
+     "on": "silindi",
+     "gpu": "ANGLE (Intel, Intel(R) UHD Graphics (0x00009A68) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+     "timer": true,
+     "lost": true
+    },
+    {
+     "on": "residents",
+     "gpu": "ANGLE (Intel, Intel(R) UHD Graphics (0x00009A68) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+     "timer": true,
+     "lost": false
+    },
+    {
+     "on": "adsiz",
+     "gpu": "ANGLE (Intel, Intel(R) UHD Graphics (0x00009A68) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+     "timer": true,
+     "lost": false
+    },
+    {
+     "on": "combatants",
+     "gpu": "ANGLE (Intel, Intel(R) UHD Graphics (0x00009A68) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+     "timer": true,
+     "lost": false
+    }
+   ],
+   "canvases": 10,
+   "size": [
+    1366,
+    768,
+    1
+   ]
+  }
+ },
+ "ekranHz": 59.9
+}
