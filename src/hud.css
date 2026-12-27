@@ -906,3 +906,123 @@ section:last-child > .vital {
   color: #ffcf75;
   text-align: center;
 }
+
+/* Fighting paths: three standards, climbed from the bottom up. */
+.waysPanel {
+  width: min(94vw, 62rem);
+}
+.ways {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+}
+.ways section {
+  padding: 0.7rem 0.7rem;
+  border: 2px solid #d79a48;
+  border-radius: 0.5rem;
+  background: linear-gradient(90deg, #0004, #0000 18% 46%, #ffffff14 54%, #0000 78%, #0004), var(--cloth);
+}
+.ways h3 {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4em;
+  margin: 0;
+  font: 800 1.25rem/1.1 Cinzel, Georgia, serif;
+  color: #ffeccb;
+}
+.ways p {
+  margin: 0.2rem 0 0.55rem;
+  text-align: center;
+}
+.ways ol {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 0.6rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ways li {
+  position: relative;
+}
+/* The rope between two steps. */
+.ways li + li::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: -0.6rem;
+  width: 4px;
+  height: 0.6rem;
+  margin-left: -2px;
+  background: #ffdc8d;
+}
+.ways button {
+  display: block;
+  width: 100%;
+  min-height: 4.7rem;
+  padding: 0.45rem 0.65rem;
+  text-align: left;
+  font: inherit;
+  color: #f4dfbd;
+  background: #1a0c08d9;
+  border: 2px solid #0000;
+  border-radius: 0.45rem;
+}
+.ways button.open:not(:disabled) {
+  cursor: pointer;
+  border-color: #ffdc8d;
+}
+.ways button.open:not(:disabled):hover {
+  background: #43200f;
+}
+.ways button.has {
+  color: #381807;
+  background: linear-gradient(#ffe9b0, #dba553);
+  opacity: 1;
+  filter: none;
+}
+.ways button:not(.has, .open) {
+  opacity: 0.68;
+}
+.ways b {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5em;
+}
+.ways b i {
+  font-style: normal;
+  font-size: 0.8em;
+  color: #ffb765;
+}
+.ways .has b i {
+  color: #8d2a12;
+}
+.ways small {
+  display: block;
+  margin-top: 0.25rem;
+  margin-top: 0.12rem;
+  font-size: 0.83rem;
+  line-height: 1.28;
+  color: inherit;
+}
+/* Six moves and more still fit one row on a desktop. */
+.moves.many {
+  gap: 0.6vw;
+}
+.moves.many .move {
+  flex: 1 1 0;
+  min-width: 0;
+  max-width: 13.5em;
+  font-size: 0.98em;
+  padding: 0.5em 0.5em;
+  gap: 0.45em;
+}
+.moves.many .move > :first-child {
+  flex: none;
+}
+@media (max-width: 1500px) {
+  .moves.many .move > :first-child {
+    display: none;
+  }
+}

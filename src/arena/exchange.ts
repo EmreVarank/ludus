@@ -6,7 +6,7 @@ export type Beat = {
   target: 0 | 1;
   amount: number;
   critical: boolean;
-  type: 'heal' | 'magic' | 'blade' | 'block';
+  type: 'heal' | 'magic' | 'blade' | 'block' | 'sand';
   /** The blow of a heavy move. A riposte is never one. */
   heavy?: boolean;
 };
@@ -22,6 +22,8 @@ export type Shot = {
   /** What the defender's guard did. In a moon shot `missed` means the magic passed the guard. */
   guard: 'none' | 'held' | 'broken' | 'missed';
   beats: Beat[];
+  /** Sand flies instead of moonlight. */
+  dust?: boolean;
 };
 
 // The rules already resolved and saved this turn. Only schedule its presentation here.
@@ -60,7 +62,11 @@ export function exchange(index: number, plan: string, fx: TurnEffect, won: boole
     idle = guarding || plan === 's';
   const enemy = plan === 'h' ? 'heavy' : 'quick';
   const blow = plan === 'p' ? 'pierce' : enemy;
-  if (index === 2) {
+  if (index === 5) {
+    // The shield catches the blow and shoves back in one motion.
+    if (idle) strike('quick', 'quick', false, 'none');
+    else strike('parry', blow, false, 'held');
+  } else if (index === 2) {
     if (idle) gesture('brace', 0.57, guarding ? 'held' : 'none');
     else if (fx.hit) strike('parry', blow, false, 'held');
     else strike(enemy, blow, true, 'missed');
@@ -74,7 +80,11 @@ export function exchange(index: number, plan: string, fx: TurnEffect, won: boole
       if (fx.healed)
         shot.beats.push({ at: 0.24, target: 0, amount: fx.healed, type: 'heal', critical: false });
       shot.beats.push({ at: 0.64, target: 1, amount: fx.hit, type: 'magic', critical: fx.critical });
-    } else if (index === 1) strike('heavy', 'heavy', false, guarding ? 'broken' : 'none');
+    } else if (index === 7) {
+      const shot = gesture('moon', 1.04, guarding ? 'missed' : 'none');
+      shot.dust = true;
+      shot.beats.push({ at: 0.64, target: 1, amount: 0, type: 'sand', critical: false });
+    } else if (index === 1 || index === 6) strike('heavy', 'heavy', false, guarding ? 'broken' : 'none');
     else strike('quick', 'quick', false, guarding ? 'held' : 'none');
     if (!idle && !won) strike(enemy, blow, true, 'none');
   }

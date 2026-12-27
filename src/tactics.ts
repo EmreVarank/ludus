@@ -34,7 +34,7 @@ export const quirks = [
   'Canı yarıya inince tarz değiştirir.',
 ];
 
-/** How far a completed exchange shakes each side. Move 0 quick, 1 heavy, 2 parry. */
+/** How far a completed exchange shakes each side. Move 0 quick, 1 heavy, 2 parry, 5 bash, 6 whirl, 7 sand. */
 export function shaken(move: number, plan: string, weapon = 0, critical = false) {
   const fast = plan === 'l' || plan === 'p';
   let foe = 0,
@@ -50,6 +50,10 @@ export function shaken(move: number, plan: string, weapon = 0, critical = false)
     if (plan === 'h') foe = 2;
     if (fast) hero = 1;
   }
+  // Shield bash, whirl and sand.
+  if (move === 5 && plan !== 's') foe = 2;
+  if (move === 6 && plan === 'g') foe = 1;
+  if (move === 7 && plan !== 's') foe = 1;
   if (critical && weapon === 3 && plan !== 's') foe++;
   return { foe, hero };
 }

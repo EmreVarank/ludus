@@ -39,6 +39,9 @@ interface Fight {
   boon?: 'focus' | 'gold';
   /** Armour points left. Full at the start of every fight. */
   plate?: number;
+  /** Sand was thrown, and the last stand was used. Both once a fight. */
+  sand?: boolean;
+  stood?: boolean;
   /** Terms of the match, an index into `terms`. Missing means the plain one. */
   term?: number;
   /** Helmets knocked off: player, rival. */
@@ -115,6 +118,8 @@ export interface GameSave {
   known?: number[];
   /** How each rival was treated after the last defeat: 0 never, 1 spared, 2 shown off. */
   fates?: number[];
+  /** Learned steps of the three paths. */
+  perks?: number[];
   /** The last cold plunge: its day and the energy it gave. */
   plunge?: { day: number; energy: number };
 }
@@ -142,6 +147,8 @@ export interface TurnEffect {
   /** Side that lost its balance: 0 player, 1 rival. */
   broke?: number;
   finisher?: boolean;
+  /** The last stand kept the player up. */
+  stood?: boolean;
   /** Sides whose helmet flies off in this turn. */
   bared?: number[];
 }

@@ -38,6 +38,9 @@ import {
   plunged,
   canPlunge,
   plungeCost,
+  perkPoints,
+  study,
+  forget,
 } from './rules';
 import { fullCrowd, fullPoise, quirks } from './tactics';
 import { entrance, skipEntrance } from './entrance';
@@ -61,6 +64,8 @@ import {
 import { startBattle, playTurn } from './battle';
 import { warmLive } from './arena/live';
 import { offers, purse, terms } from './terms';
+import { forgetCost, paths, reachable, steps } from './paths';
+import type { Move } from './model';
 import { bindMusic, musicRow, musicScene, startMusic, toggleMusic } from './music/player';
 import { playerOutfit, rivalOutfit } from './appearance';
 import { prepareBodies } from './arena/bodies.js';
@@ -97,7 +102,8 @@ function finishBattle() {
   world.querySelector('.report').textContent = f.words;
   tactics();
   const choices = options();
-  world.querySelectorAll<HTMLButtonElement>('.moves .move').forEach((button, i) => {
+  world.querySelectorAll<HTMLButtonElement>('.moves .move').forEach((button) => {
+    const i = Number(button.dataset.do.split(':')[1]);
     button.disabled = moveDisabled(i, choices[i][1]);
     // The icon of an item is a span too. The label is always last.
     button.lastElementChild.innerHTML = moveLabel(choices[i], i);
@@ -124,8 +130,21 @@ function tactics() {
   lift.disabled = !gain;
   lift.textContent = gain ? '+' + gain + ' odak' : 'Odağın dolu';
 }
-function moveLabel([n, c, hit, plus]: ReturnType<typeof options>[number], i: number) {
+function moveLabel([n, c, hit, plus]: Move, i: number) {
   const f = s.fight;
+  if (i > 4) {
+    const text =
+      i === 5
+        ? s.gear[5]
+          ? hit + ' hasar · darbe yarıya iner'
+          : 'Kalkan ister'
+        : i === 6
+          ? 'Her durumda ' + hit + ' hasar'
+          : f.sand
+            ? 'Kullanıldı'
+            : 'Darbesi %60 zayıflar';
+    return n + '<small>' + text + (c ? ' · −' + c + ' odak' : '') + '</small>';
+  }
   const effect =
     i === 4
       ? f.cast
@@ -143,7 +162,53 @@ function moveLabel([n, c, hit, plus]: ReturnType<typeof options>[number], i: num
 }
 function moveDisabled(i: number, cost: number) {
   const f = s.fight;
-  return f.focus < cost || (i === 4 && f.cast) || (i === 3 && (f.used || !s.salve || s.hp === maxHp()));
+  return f.focus < cost || (i === 4 && f.cast) || (i === 5 && !s.gear[5]) || (i === 7 && f.sand) || (i === 3 && (f.used || !s.salve || s.hp === maxHp()));
+}
+/** Three standards side by side. A path is climbed from the bottom up. */
+function ways() {
+  const known = s.perks ?? [];
+  return (
+    '<div class="ways">' +
+    paths
+      .map(
+        (p, k) =>
+          '<section style="--cloth:' +
+          p.color +
+          '"><h3>' +
+          icon(p.icon) +
+          p.name +
+          '</h3><p>' +
+          p.motto +
+          '</p><ol>' +
+          p.perks
+            .map((perk, t) => {
+              const id = k * steps + t,
+                has = known.includes(id),
+                open = reachable(known, id);
+              return (
+                '<li><button data-do="study:' +
+                id +
+                '" class="' +
+                (has ? 'has' : open ? 'open' : '') +
+                '"' +
+                (has || !open || !perkPoints() ? ' disabled' : '') +
+                '><b>' +
+                perk.name +
+                (perk.move ? '<i>Yeni hamle</i>' : '') +
+                '</b><small>' +
+                perk.text +
+                '</small></button></li>'
+              );
+            })
+            .join('') +
+          '</ol></section>',
+      )
+      .join('') +
+    '</div><footer>' +
+    btn('Gladyatör', 'hero', false, 'quiet') +
+    (known.length ? btn('Baştan başla · ' + coins(forgetCost), 'forget', s.gold < forgetCost, 'quiet') : '') +
+    '</footer>'
+  );
 }
 /** Three banners: the terms of the match and what each one pays. */
 let term = 0;
@@ -603,7 +668,15 @@ function openPanel(id: string, keep = false) {
         offer(3) +
         '<p>Her seviye sana 2 özellik puanı ve 5 can verir.</p>' +
         btn('Gladyatör · ' + s.points + ' puan', 'hero') +
+        btn('Dövüş yolları · ' + perkPoints() + ' adım', 'paths') +
         restHint(2);
+      break;
+    case 'paths':
+      head = 'Dövüş yolları';
+      logo = 0;
+      lead = perkPoints() ? perkPoints() + ' yeni adım atabilirsin' : 'Sıradaki adım ' + (s.level + 2 - (s.level % 2)) + '. seviyede';
+      panel.className = 'waysPanel';
+      html = ways();
       break;
     case 'bath':
       head = 'Hamam';
@@ -883,9 +956,12 @@ function arena() {
     '<canvas id="battlefx" aria-hidden="true"></canvas>' +
     '<footer class="actions"><div class="report" aria-live="polite">' +
     f.words +
-    '</div><div class="moves">' +
+    '</div><div class="moves' +
+    (options().filter(Boolean).length > 5 ? ' many' : '') +
+    '">' +
     options()
       .map((choice, idx) => {
+        if (!choice) return '';
         const [, c, , , , i] = choice;
         return btn(
           (idx === 3 ? item(10) : idx === 0 ? item(s.gear[0]) : icon(i)) +
@@ -1019,6 +1095,16 @@ function act(input: string) {
       break;
     case 'city':
       return close();
+    case 'study':
+      if (!study(i)) return;
+      msg = paths[Math.floor(i / steps)].perks[i % steps].name + ' öğrenildi';
+      to = 'paths';
+      break;
+    case 'forget':
+      if (!forget()) return;
+      msg = 'Titus seni baştan çalıştırdı';
+      to = 'paths';
+      break;
     case 'term':
       term = i;
       openPanel('arena', true);
@@ -1179,7 +1265,11 @@ document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape' && draft.old) act('discard');
     return;
   }
-  if (s.fight && /^[1-5]$/.test(e.key) && !e.repeat) act('move:' + (Number(e.key) - 1));
+  // The keys follow the buttons from left to right.
+  if (s.fight && /^[1-8]$/.test(e.key) && !e.repeat) {
+    const button = world.querySelectorAll<HTMLElement>('.moves .move')[Number(e.key) - 1];
+    if (button) act(button.dataset.do);
+  }
   if (e.key === 'Escape' && !panel.open && trip === null && !s.fight && !s.result) {
     e.preventDefault();
     openPanel('settings');

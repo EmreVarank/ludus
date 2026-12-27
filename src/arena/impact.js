@@ -364,7 +364,8 @@ export function impacts(scene) {
     if (!blow) return blow;
     const { dt, force, from, type } = blow;
     const toward = from ? -1 : 1;
-    const cool = type === 'magic';
+    const dust = !!shot?.dust;
+    const cool = type === 'magic' && !dust;
     const swing = swings[blow.index];
     if (swing) origin.copy(swing.point);
     else {

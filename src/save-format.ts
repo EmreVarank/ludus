@@ -1,4 +1,5 @@
 import { terms } from './terms.ts';
+import { sound } from './paths.ts';
 import { featureOptions, normalizeFeatures } from './appearance.ts';
 import type { Features, GameSave } from './model';
 
@@ -115,7 +116,8 @@ function validateProgress(g: GameSave) {
     if (f.stagger !== undefined) check(typeof f.stagger === 'boolean', 'fight.stagger');
     if (f.crowd !== undefined) integer(f.crowd, 'fight.crowd', 0, 5);
     if (f.plate !== undefined) integer(f.plate, 'fight.plate');
-    if (f.last !== undefined) integer(f.last, 'fight.last', 0, 4);
+    if (f.last !== undefined) integer(f.last, 'fight.last', 0, 7);
+    for (const flag of [f.sand, f.stood]) check(flag === undefined || typeof flag === 'boolean', 'fight.flag');
     if (f.tired !== undefined) integer(f.tired, 'fight.tired', 0, 3);
     if (f.term !== undefined) integer(f.term, 'fight.term', 0, terms.length - 1);
     if (f.cracks !== undefined) integer(f.cracks, 'fight.cracks', 0, 2);
@@ -227,6 +229,7 @@ export function decodeSave(text: string, slots: readonly number[]): GameSave {
     integer(g.plunge.day, 'plunge', 1, g.day);
     integer(g.plunge.energy, 'plunge', 1, 3);
   }
+  if (g.perks !== undefined) check(Array.isArray(g.perks) && sound(g.perks, g.level), 'perks');
   list(g.stat, 8, 'stat');
   list(g.jobs, 4, 'jobs');
   list(g.bonds, 3, 'bonds');

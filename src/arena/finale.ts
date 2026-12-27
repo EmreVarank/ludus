@@ -23,6 +23,8 @@ export function feat(
   if (last) return 'Son darbe';
   if (finisher) return 'Bitirici';
   if (index === 2) return 'Karşı saldırı';
+  if (index === 5) return 'Kalkan darbesi';
+  if (index === 6) return 'Kasırga';
   if (index === 1 && plan === 'g') return 'Gard kırıldı';
   return beat.critical ? 'Kritik vuruş' : '';
 }

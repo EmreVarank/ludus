@@ -18,6 +18,7 @@ import {
   maxEnergy,
   save,
   seats,
+  perkPoints,
   isNight,
 } from './rules';
 import { icon, fig, meter, btn, active, town, openPanel, armorTab } from './game';
@@ -144,6 +145,7 @@ function sheet() {
     reputation() +
     '<footer>' +
     btn('Çanta', 'bag') +
+    btn('Dövüş yolları' + (perkPoints() ? ' · ' + perkPoints() : ''), 'paths') +
     btn('Talim Alanı', 'train') +
     '</footer>'
   );

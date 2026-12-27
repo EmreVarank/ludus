@@ -38,12 +38,13 @@ function accent(state: Scene, b: Beat, dt: number, top: number) {
   const x = w / 2 + (b.target ? 1 : -1) * Math.min(0.26 * w, 0.29 * h);
   const m = Math.min(w / 4.25, h / 3.95);
   const y = floor - 1.13 * m,
-    magic = b.type === 'magic',
+    dust = b.type === 'sand',
+    magic = b.type === 'magic' || dust,
     heal = b.type === 'heal';
-  const color = magic ? '#86eaff' : heal ? '#7ff2ae' : b.type === 'block' ? '#b4e8ff' : '#ffc068';
+  const color = dust ? '#d9a860' : magic ? '#86eaff' : heal ? '#7ff2ae' : b.type === 'block' ? '#b4e8ff' : '#ffc068';
   c.save();
   if (magic || heal) {
-    c.globalCompositeOperation = 'lighter';
+    if (!dust) c.globalCompositeOperation = 'lighter';
     if (magic && dt < 0 && dt > -0.42) {
       for (let i = 0; i < 12; i++) {
         const f = Math.max(0, 1 + (dt - i * 0.009) / 0.42);
@@ -64,7 +65,7 @@ function accent(state: Scene, b: Beat, dt: number, top: number) {
   }
   function ball(px: number, py: number, r: number) {
     const g = c.createRadialGradient(px, py, 0, px, py, r);
-    g.addColorStop(0, '#faffff');
+    g.addColorStop(0, dust ? '#f6e2b4' : '#faffff');
     g.addColorStop(0.27, color);
     g.addColorStop(1, color + '00');
     c.fillStyle = g;
@@ -72,7 +73,7 @@ function accent(state: Scene, b: Beat, dt: number, top: number) {
   }
   if (dt >= 0 && dt < 0.55) {
     c.globalAlpha = Math.min(1, (0.55 - dt) / 0.18);
-    const amount = (b.critical ? 'Kritik  ' : '') + (b.amount ? (heal ? '+' : '−') + b.amount : 'Blok');
+    const amount = (b.critical ? 'Kritik  ' : '') + (b.amount ? (heal ? '+' : '−') + b.amount : dust ? 'Kum!' : 'Blok');
     const ty = Math.max(top + 25, floor - m * (1.95 + dt * 0.82));
     c.font = 'bold ' + Math.max(21, m * (b.critical ? 0.27 : 0.21)) + 'px Georgia';
     c.textAlign = 'center';

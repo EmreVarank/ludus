@@ -12,13 +12,16 @@ export function fallbackEvents(i: number, plan: string, fx: TurnEffect, won: boo
   const incomingType = plan === 'h' ? 'heavy' : plan === 'p' ? 'pierce' : 'quick';
   const idle = plan === 'g' || plan === 's';
   const retaliate = !idle && !won;
-  if (i === 2) {
+  if (i === 5) {
+    if (!idle) add(1, incomingType, plan === 'h' ? 0.43 : 0.29, fx.damage, true);
+    add(0, idle ? 'quick' : 'counter', idle ? 0.29 : 0.84, fx.hit);
+  } else if (i === 2) {
     if (!idle) add(1, incomingType, plan === 'h' ? 0.43 : 0.29, fx.damage, held);
     if (fx.hit) add(0, 'counter', 0.84, fx.hit);
   } else {
-    const t = [0.29, 0.46, 0, 0.28, 0.54][i];
+    const t = [0.29, 0.46, 0, 0.28, 0.54, 0, 0.46, 0.54][i];
     if (i === 3 || i === 4) add(0, 'heal', 0.26, fx.healed);
-    if (i !== 3) add(0, i === 4 ? 'magic' : i === 1 ? 'heavy' : 'quick', t, fx.hit, held);
+    if (i !== 3) add(0, i === 4 || i === 7 ? 'magic' : i === 1 || i === 6 ? 'heavy' : 'quick', t, fx.hit, held);
     if (retaliate) add(1, incomingType, t + (plan === 'h' ? 0.65 : 0.52), fx.damage);
   }
   return events;
