@@ -29,6 +29,10 @@ Hareket eşlemesi sırasıyla Idle → Sword_Idle, Quick → Punch_Jab (ayna ve 
 
 Kılıç çeşitleri ve aslan kabartması oyunun mevcut `src/arena/forge.js` dosyasından yeni iskelete uyarlandı. Dışarıdan başka doku, ses veya model alınmadı.
 
+## Yazı tipi
+
+Şehir tabelalarındaki `src/art/cinzel.woff2`, Cinzel ExtraBold yazı tipinin Türkçe harfler ve rakamlarla sınırlı hâlidir. 27 Aralık 2026'da Google Fonts'tan alındı. SIL Open Font License 1.1 ticari kullanıma ve oyuna gömmeye izin verir. Lisans metni `src/art/cinzel-OFL.txt`.
+
 ## Dövüş sesleri
 
 `src/sound/` içindeki beş MP3, 27 Aralık 2026'da Emre'nin hesabıyla ElevenLabs `eleven_text_to_sound_v3` modeliyle üretildi. Emre her tür için üç seçenekten birini seçti. Baştaki ve sondaki boşluk kırpıldı, 48 kHz WAV dosyaları 160 kbit/s MP3'e çevrildi. Vuruş her dosyada yaklaşık 10 milisaniyede başlar, erkek sesinde 3.

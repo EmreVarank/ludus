@@ -235,7 +235,7 @@ const row = (pic: string, title: string, desc: string, action = '') =>
   action +
   '</div>';
 const places: [string, string, number, number][] = [
-  ['arena', 'Arena', 50, 27],
+  ['arena', 'Arena', 50, 21],
   ['bath', 'Hamam', 19.5, 33],
   ['train', 'Talim Alanı', 81, 34],
   ['weapon', 'Demirci', 15.5, 56.5],

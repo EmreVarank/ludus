@@ -38,6 +38,8 @@ Bu sonuçlar sınırsız ek gelir, yüksek ligler veya daha uzun döngüler içi
 
 **27 Aralık 2026 · Eğik barlar** — Emre dört taslaktan eğik barları seçti. Dövüşte ahşap paneller kalktı. İsim can barının yanında, odak ve denge zırh barının altında. Alınan hasar barda kısa süre açık renk kalıyor. Dikey telefonda isim barın üstünde.
 
+**27 Aralık 2026 · Şehir tabelaları** — Emre beşer taslaktan dükkânlar için tunç madalyonu, arena için defne çelengini seçti. Tabelalar üstüne gelince yalnızca parlıyor, boyutları değişmiyor. Arena tabelası merdivenin üstüne taşındı ve ligi sürekli gösteriyor. Yazı tipi Cinzel, 11 KB.
+
 ## 1. Bugün çalışan oyun
 
 | Sistem | Doğrulanan davranış | Sınır |
