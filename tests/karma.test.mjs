@@ -61,7 +61,7 @@ test('Yabancılar hayduttan kaçar, tanıyanlar konuşmayı sürdürür, meydan 
   s.tavern = { picks: [[], [], [], [0]], days: [0, 0, 0, 0] };
   s.day = 5;
   assert.ok(scene(3));
-  for (const night of [false, true]) assert.ok(street(0, night, 0, false, true).length < street(0, night, 0, false).length);
+  for (const night of [false, true]) assert.ok(street(0, night, 0, false, 1, true).length < street(0, night, 0, false).length);
 });
 test('Yeni ad günlüğe bir kez yazılır', () => {
   set(6);

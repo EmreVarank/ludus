@@ -39,7 +39,16 @@ export const road = (n: number) => {
 /** Pixels per metre at a height of the painting. */
 export const scaleAt = (y: number) => (y + 245) * 0.063;
 // The square is seen at a slant, so a step away from the viewer covers more ground.
-const slant = 1.83 / 0.063;
+export const depth = 1.83;
+export const tilt = Math.asin(1 / depth);
+const slant = depth / 0.063;
+
+/** Project the contact separately from the body. Even a fixed foot changes
+ * local position as the walker moves across the perspective painting. */
+export function roadContact(body: Point, foot: Point) {
+  const factor = Math.exp((foot.z - body.z) / slant);
+  return { x: foot.x * factor - body.x, z: (factor - 1) * slant };
+}
 export const floorAt = ([x, y]: number[]): Point => ({ x: (x - 793) / scaleAt(y), z: slant * Math.log((y + 245) / 800) });
 export const mapAt = ({ x, z }: Point) => {
   const y = 800 * Math.exp(z / slant) - 245;

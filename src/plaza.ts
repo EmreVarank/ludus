@@ -5,8 +5,8 @@ import { heroOnRoad, artCache } from './battle';
 
 import { loaded } from './arena/bodies.js';
 import { population, prepareCitizen } from './city/citizens.js';
-import { street, type Citizen } from './city/life';
-import { scaleAt, stroller } from './city/stroll';
+import { street, streetFoot, type Citizen } from './city/life';
+import { scaleAt, stroller, depth } from './city/stroll';
 import { pigeons } from './city/pigeons';
 import { flame, pennant } from './air';
 import { flicker, lamps } from './city/grounds';
@@ -29,7 +29,7 @@ function ensurePopulation() {
 }
 export function warmTown() {
   if (!window.requestIdleCallback || !loaded(playerOutfit(s))) return;
-  const crowd = street(0, isNight(), s.fame, s.met !== s.day, shunned(s.love));
+  const crowd = street(0, isNight(), s.fame, s.met !== s.day, 1, shunned(s.love));
   const kinds = [...new Set(crowd.map(p => p.kind))];
   function next() {
     if (s.created || unavailable) return;
@@ -116,7 +116,7 @@ function livingTown() {
   }
   // The same paths and pacing also work on browsers without WebGL 2.
   function pedestrian({ x, y, angle, kind, phase, size, activity, chat }: Citizen) {
-    const step = Math.sin(phase) * activity,
+    const step = Math.cos(phase - 0.125) * activity,
       side = Math.cos(angle) < 0 ? -1 : 1;
     const long = [1, 3, 4, 5].includes(kind),
       hem = long ? -9 : -21;
@@ -127,8 +127,9 @@ function livingTown() {
     if (dusk) c.globalAlpha = 0.8;
     dot(2, 0, 17, '#3b171054', 4);
     for (const d of [-1, 1]) {
-      const foot = step * d * 10,
-        ankle = -4 - 5 * activity * Math.max(0, d * Math.cos(phase));
+      const { forward, lift } = streetFoot(phase, d, activity);
+      const foot = forward * Math.abs(Math.cos(angle)) * 72 / 1.69,
+        ankle = -4 + (forward * Math.sin(angle) / depth - lift) * 72 / 1.69;
       line(d * 3, -26, foot, ankle, 5, skin);
       line(foot - 1, ankle + 2, foot + 4, ankle + 1, 3, '#40261d');
     }
@@ -204,7 +205,9 @@ function livingTown() {
           wing = 4 * Math.sin(t * 5 + i);
         for (let d of [-1, 1]) line(x, y, x + d * 6, y - wing - 2, 1.7, '#523e36');
       }
-    const crowd = street(t, dusk, s.fame, s.met !== s.day, shunned(s.love));
+    const aspect = drawPeople && loaded(outfit) && canvas.clientWidth
+      ? Math.min(1.76, 1.6 * canvas.clientHeight / canvas.clientWidth) : 1;
+    const crowd = street(t, dusk, s.fame, s.met !== s.day, aspect || 1, shunned(s.love));
     const loc = body.at(),
       { state } = body;
     // Small changing reflections on the harbour, and wind along the arena steps.
