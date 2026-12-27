@@ -159,7 +159,7 @@ function heroOnRoad(
   c.fillText(s.name, 0, 0);
   c.restore();
 }
-function actorRig(c: CanvasRenderingContext2D, id: number, p: Pose, npc: boolean) {
+function actorRig(c: CanvasRenderingContext2D, id: number, p: Pose, npc: boolean, split = false) {
   const robe = robes[id],
     dark = id === 5 || (id >= 12 && id <= 14);
   const skin = dark ? '#a6542a' : '#dc8241',
@@ -416,7 +416,9 @@ function actorRig(c: CanvasRenderingContext2D, id: number, p: Pose, npc: boolean
   c.translate(sx, sy);
   c.rotate(-0.23 + guard * 0.22);
   const shield = npc ? Number(id === 6 || id === 8) + 1 : s.gear[5];
-  if (shield) {
+  if (split) {
+    // The broken shield is gone.
+  } else if (shield) {
     cut(c, 'relics', [1331, (shield - 1) * 444, 441, 442], -69, -94, 138, 188);
   } else {
     ellipse(0, 0, 63, 95, gradient(-43, -89, 39, 70, rim, metal, '#713517'), 4);
@@ -525,6 +527,7 @@ function startBattle() {
     calm: s.calm || globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches,
     kits: [playerOutfit(s), rivalOutfit(r.i)].map(kitOf),
   });
+  scene.split = (s.fight.cracks ?? 0) >= 2;
   const resize = () => {
     const { width: w, height: h, top } = el.getBoundingClientRect(),
       d = Math.min(2, globalThis.devicePixelRatio || 1);
@@ -586,6 +589,7 @@ function completeTurn(scene: Scene) {
     scene.ob?.disconnect();
     fightScene = null;
   } else {
+    scene.split = (s.fight.cracks ?? 0) >= 2;
     // Calm mode and suspended tabs can skip the frame that moved a bar.
     const hp = [s.hp, s.fight.hp];
     hp.forEach((value, i) => {
@@ -751,7 +755,7 @@ function drawBattle(scene: Scene, now: number) {
       }
       c.globalAlpha = 1;
     }
-    actorRig(c, side ? scene.enemy : scene.hero, p, !!side);
+    actorRig(c, side ? scene.enemy : scene.hero, p, !!side, !!side && scene.split);
     c.restore();
   }
 

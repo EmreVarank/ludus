@@ -55,11 +55,13 @@ export function exchange(index: number, plan: string, fx: TurnEffect, won: boole
       });
     }
   }
-  const guarding = plan === 'g';
+  const guarding = plan === 'g',
+    // A staggered rival neither guards nor strikes.
+    idle = guarding || plan === 's';
   const enemy = plan === 'h' ? 'heavy' : 'quick';
   const blow = plan === 'p' ? 'pierce' : enemy;
   if (index === 2) {
-    if (guarding) gesture('brace', 0.57, 'held');
+    if (idle) gesture('brace', 0.57, guarding ? 'held' : 'none');
     else if (fx.hit) strike('parry', blow, false, 'held');
     else strike(enemy, blow, true, 'missed');
   } else {
@@ -74,7 +76,7 @@ export function exchange(index: number, plan: string, fx: TurnEffect, won: boole
       shot.beats.push({ at: 0.64, target: 1, amount: fx.hit, type: 'magic', critical: fx.critical });
     } else if (index === 1) strike('heavy', 'heavy', false, guarding ? 'broken' : 'none');
     else strike('quick', 'quick', false, guarding ? 'held' : 'none');
-    if (!guarding && !won) strike(enemy, blow, true, 'none');
+    if (!idle && !won) strike(enemy, blow, true, 'none');
   }
   return { shots, duration, beats: shots.flatMap((s) => s.beats) };
 }

@@ -178,6 +178,20 @@ export function gladiator(asset, style, side = 0) {
   }
   if (guard === 3) shield.scale.set(1, 1, 1.41);
   helmet.visible = !!helm;
+  // In the arena a hard blow can knock the helmet off, so the head under it is kept ready.
+  const whole = style.loose &&
+    helm && { index: body.geometry.index.clone(), position: body.geometry.attributes.position.clone() };
+  let hair;
+  if (!helm || whole) {
+    hair = add(tailored('locks', style, body, () => locks(style, body.geometry)));
+    if (hair) {
+      owned.add(hair.material);
+      hair.position.copy(helmet.position);
+      hair.quaternion.copy(helmet.quaternion);
+      hair.visible = !helm;
+      helmet.parent.add(hair);
+    }
+  }
   const closed = ranked && helm > 0;
   if (closed) {
     helmet.traverse((o) => {
@@ -192,15 +206,7 @@ export function gladiator(asset, style, side = 0) {
     });
     tuck(body.geometry);
   }
-  if (!helm) {
-    const hair = add(tailored('locks', style, body, () => locks(style, body.geometry)));
-    if (hair) {
-      owned.add(hair.material);
-      hair.position.copy(helmet.position);
-      hair.quaternion.copy(helmet.quaternion);
-      helmet.parent.add(hair);
-    }
-  } else if (closed) {
+  if (!helm || closed) {
     // Already dressed above.
   } else if (helm === 1) {
     helmet.traverse((o) => {
@@ -281,6 +287,15 @@ export function gladiator(asset, style, side = 0) {
     }
   }
   if (closed) hollow(body.geometry);
+  const worn = whole && { index: body.geometry.index, position: body.geometry.attributes.position };
+  function bare(off) {
+    if (!whole || helmet.visible === !off) return;
+    const head = off ? whole : worn;
+    body.geometry.setIndex(head.index);
+    body.geometry.setAttribute('position', head.position);
+    helmet.visible = !off;
+    if (hair) hair.visible = off;
+  }
   const release = () => {
     actor.mixer.stopAllAction();
     actor.mixer.uncacheRoot(root);
@@ -290,5 +305,5 @@ export function gladiator(asset, style, side = 0) {
     for (const m of materials.values()) m.dispose();
     root.removeFromParent();
   };
-  return { ...actor, pose, expression, body, helmet, chest, shield, style, release };
+  return { ...actor, pose, expression, body, helmet, chest, shield, style, release, bare };
 }

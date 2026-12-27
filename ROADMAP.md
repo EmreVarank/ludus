@@ -24,6 +24,16 @@ Bu sonuçlar sınırsız ek gelir, yüksek ligler veya daha uzun döngüler içi
 - Saç ve yüz güncellemesiyle 54 test geçti. Portrede göz kırpma, kısa bakışlar ve asimetrik gülümseme var. Dövüş ifadeleri oynatılan harekete bağlı. Saç baş kemiğini izliyor, bağımsız saç fiziği yok.
 - Aşama 5 için onay bekleniyor.
 
+**27 Aralık 2026 · Dövüş taktikleri ve arena anları** — Emre altı taktik fikrini ve üç görsel fikri onayladı. Yeni hamle düğmesi eklenmedi.
+
+- Denge üç çentik. Rakibinki bitince bir tur vuramaz ve Ağır vur o tur Bitirici olur. Oyuncununki bitince 2 odak gider.
+- Rakip notları dövüştükçe açılır, Titus'la talim oranı da gösterir. Coşku dolunca dövüşte bir kez +2 odak veya zaferde +%25 altın seçilir.
+- Yenilen rakip teslim olur. Seçim halk sevgisini ve aynı rakibin sonraki ligdeki dengesini veya saldırısını değiştirir. Niko'da bu sahne yok.
+- Silahların ve rakiplerin birer huyu var. Umbra'nın saldırısı, kısa döngüler %60 sınırını aştığı için 50'den 54'e çıktı.
+- Son darbede zaman yavaşlar, görüntü yaklaşır. Can %35'in altına inince miğfer düşer, savunma değişmez. Giriş kapısı tıklama veya tuşla geçilir. Az hareket açıkken üçü de oynamaz.
+- Yapı başına 1.000 dövüş, tohum 42. Durumsal bot Selene'yi %91,0, Umbra'yı %87,4, Aurelius'u %85,7 yeniyor. Bu üçünde sabit taktiklerin en iyisi beş yapının ortalamasında %32'yi geçmedi.
+- Kare süresi 145 Hz ekranda önceki sürümle aynı: beklerken ortanca 34,7 ms, hamlede 13,8 ms, 131–132 çizim çağrısı.
+
 ## 1. Bugün çalışan oyun
 
 | Sistem | Doğrulanan davranış | Sınır |
@@ -35,7 +45,7 @@ Bu sonuçlar sınırsız ek gelir, yüksek ligler veya daha uzun döngüler içi
 | Sosyal hayat | Livia, Bruno ve Titus ile günde birer sohbet. Üç kalpte sabah merhemi, ekipmanda %20 indirim veya +1 başlangıç odağı | Diyalog ilerleyişi doğrusal. Karizma sohbetleri değiştirmiyor |
 | Meydan | 12 ana olay, 4 devam olayı. Günlükte 3 ödüllü görev ve son 40 kayıt | Ana sıra sabit. Tek `follow` alanı yalnızca tam ertesi gün eşleşiyor |
 | Meslekler | Demircide zamanlama, hancıda sipariş, şifacıda ölçü. Üç vardiyada bir terfi, 4 rütbe. Okçuluk ayrı talim | Az hareket açıkken iki zamanlama oyunu merkezde sabitleniyor |
-| Şehir | Sabah, ikindi, gece. Enerji ve elle geceye geçme etkili. Şöhrete göre gündüz 7–11, gece 3–5 yaya, ayrıca nöbetçiler, sohbet edenler ve olay kişisi | Rotalar belirli. Vatandaşların kalıcı kişisel hafızası yok |
+| Şehir | Sabah, ikindi, gece. Enerji ve elle geceye geçme etkili. Hamamdaki soğuk havuz günde bir kez 20 altına en fazla 3 enerji verir ve saati geri almaz. Şöhrete göre gündüz 7–11, gece 3–5 yaya, ayrıca nöbetçiler, sohbet edenler ve olay kişisi | Rotalar belirli. Vatandaşların kalıcı kişisel hafızası yok |
 | Kayıt ve video | Doğrulamalı otomatik kayıt, bozuk verinin ayrı kopyası, JSON içe ve dışa aktarma, eski kayıt dönüşümü, süren dövüş ve vardiya. Kişisel klip özelliği 26 Aralık 2026'da kaldırıldı | Altı sahne Three.js ile çalışıyor. WebGL 2 kapalıysa sabit kare gösteriliyor. Dövüşte beş ses efekti var, şehirde ve dükkânlarda yok |
 
 ### Sekiz özelliğin gerçek etkisi

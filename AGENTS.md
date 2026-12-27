@@ -44,6 +44,7 @@ Emre 26 Aralık 2026'da oyundan video değiştirmeyi ve tekrar oynatma düğmesi
 | Oyun durumu | `src/model.ts` tipler, `src/rules.ts` kayıt, geçişler, ekonomi, rakipler, tur çözümü |
 | Kayıt koruması | `src/save-format.ts` şema ve göç, `src/save-store.ts` korumalı yazma, `src/save-panel.ts` uyarı ve JSON aktarımı. `tests/saves.test.mjs` ve `tests/ludus.test.mjs` kayıt testleri. |
 | 3B gladyatör | `src/appearance.ts` yüz, vücut, ekipman ve rakip kimlikleri. Şehir, arena, profil, çanta ve oluşturucu aynı `src/arena/bodies.js` yükleyicisini ve `gladiator.js` giydirme kodunu kullanır. Cassius ve Valeria GLB dosyaları ortak iskeletli ayrı gövdelerdir. İki GLB de taşınabilir dosyaya gömülmeli. `src/arena/preview.js` önizlemeyi çizer. WebGL 2 kapalıysa eski çizimler kalır. |
+| Dövüş taktikleri | `src/tactics.ts` denge, coşku, silah ve rakip huyları, notlar (DOM yok). `src/rules.ts` bunları `resolveTurn` içinde uygular. `src/arena/finale.ts` son darbenin zamanı ve düşen miğferin yolu, `src/entrance.ts` kapıdan giriş. Testler `tests/tactics.test.mjs` ve `tests/finale.test.mjs` |
 | Karakter | `src/identity.ts` görünüm, başlangıç tarzı ve eşya listesi, `src/growth.ts` puanlar, itibar, ekipman yuvaları, tribün ve dükkân metinleri |
 | Yürüyüş | `src/gait.ts` hız, dönüş ve yere basan ayaklar (DOM ve Three.js yok), `src/arena/stride.js` bunu iskelete uygular. Taverna ve şehir ortak kullanır, dövüş kullanmaz. `src/city/stroll.ts` şehir durakları ve harita ölçeği |
 | Dünya | `src/plaza.ts` harita ve yürüyüş, `src/city/life.ts` şehir nüfusu ve yollar, `citizens.js` 3D karakterler, `shadow.js` düşen gölge, `grounds.ts` vakit renkleri ve fenerler, `pigeons.ts` güvercinler, `src/air.ts` ortak efektler |
@@ -57,7 +58,7 @@ Emre 26 Aralık 2026'da oyundan video değiştirmeyi ve tekrar oynatma düğmesi
 | Taverna odası | `src/tavern/` içine girilen oda. `patrons.ts` müşteriler ve kararlar, `layout.ts` oturaklar ve yol bulma, `visit.ts` ekran ve etkileşim, `room.js` çizim. WebGL 2 yoksa eski panel. Test `tests/tavern.test.mjs` |
 | Doğrulama | `tests/ludus.test.mjs`, `vite.config.ts`, `scripts/portable.mjs` |
 
-Rakibin hamlesi onaydan önce açıklanmaz. Menü, ipuçları ve hasar tahmini rakibin planına göre değişmemeli. Eski dövüş kayıtlarındaki iki hamleyi sırayla tüket. Titus +1 başlangıç odağı verir. Emre şehir müziğini beğendi, savaş müziği ayrı kalsın.
+Rakibin hamlesi onaydan önce açıklanmaz. Rakip notları yalnızca olası hamlelerden hesaplanır, seçilmiş plana bakmaz. Menü, ipuçları ve hasar tahmini rakibin planına göre değişmemeli. Eski dövüş kayıtlarındaki iki hamleyi sırayla tüket. Titus +1 başlangıç odağı verir. Emre şehir müziğini beğendi, savaş müziği ayrı kalsın.
 
 Şehirde Arena ve Meydan ile altı işletme var. Sahne anahtarları `armor` Rufus, `weapon` Bruno, `tavern` Livia, `barber` Milo, `bath` Flora, `train` Titus. Dostluk hikâyeleri şimdilik Livia, Bruno ve Titus için var.
 

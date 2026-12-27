@@ -1,5 +1,6 @@
 import { s, record, save, gear, price, effects } from './rules';
 import { tierOf } from './tiers';
+import { traits } from './tactics';
 import {
   panel,
   notice,
@@ -319,6 +320,7 @@ function rack(t: number, bag = false) {
             ? ' <b class="' + (diff > 0 ? 'pos' : 'neg') + '">(' + (diff > 0 ? '+' : '') + diff + ')</b>'
             : '') +
           '</small>' +
+          (!t && traits[i] ? '<small class="trait">' + traits[i] + '</small>' : '') +
           btn(
             current ? 'Kuşanıldı' : own ? 'Kuşan' : coins(cost) + ' Satın al',
             'equip:' + t + ':' + i,

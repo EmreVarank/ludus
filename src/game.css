@@ -302,6 +302,13 @@ aside .icon,
   font: bold 1.25em Georgia;
   line-height: 0;
 }
+.row > .bolt {
+  flex: none;
+  width: 1.13em;
+  font-size: 1.9em;
+  line-height: 1;
+  text-align: center;
+}
 article {
   padding: 1rem 1.4rem 1.5rem;
   overflow-y: auto;
