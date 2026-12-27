@@ -109,3 +109,25 @@ test('Yenilgi oyuncunun eşyalarını silmez', () => {
   assert.equal(s.hp, 1);
   assert.equal(s.gear[0], 2);
 });
+
+test('Dövüş, başladığı vakitte geçer', () => {
+  game.resetSave();
+  const { s } = game;
+  for (const [energy, late, hour] of [
+    [6, false, 'day'],
+    [5, false, 'day'],
+    [4, false, 'evening'],
+    [3, false, 'evening'],
+    [2, false, 'night'],
+    [6, true, 'night'],
+  ]) {
+    Object.assign(s, { energy, late, fight: null, result: null, hp: game.maxHp() });
+    assert.equal(game.fightHour(), hour);
+    const shown = { Sabah: 'day', İkindi: 'evening', Gece: 'night' }[game.period()];
+    assert.equal(shown, hour, 'şehirde görülen vakit');
+    game.begin();
+    assert.equal(s.energy, energy - game.fightCost);
+    assert.equal(game.fightHour(), hour, 'enerji harcandıktan sonra');
+  }
+  game.resetSave();
+});

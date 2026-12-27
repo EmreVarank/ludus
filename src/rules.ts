@@ -1,6 +1,6 @@
 import { newGame } from './save-format.ts';
 import { openSave } from './save-store.ts';
-import type { Move, Reward } from './model';
+import type { Hour, Move, Reward } from './model';
 
 const gear: [string, number, number][][] = [
   [
@@ -150,10 +150,11 @@ function rival() {
     xp: 60 + 10 * i + 20 * k,
   };
 }
+export const fightCost = 2;
 function begin() {
-  if (s.energy < 2 || !s.hp || s.fight) return;
+  if (s.energy < fightCost || !s.hp || s.fight) return;
   const r = rival();
-  s.energy -= 2;
+  s.energy -= fightCost;
   s.fight = {
     hp: r.hp,
     turn: 1,
@@ -313,6 +314,11 @@ const val = (t: number) => gear[t][s.gear[t]][1];
 const maxEnergy = () => 6 + s.stat[6];
 const isNight = () => s.late || s.energy <= 2;
 const period = () => (isNight() ? 'Gece' : s.energy <= maxEnergy() - 2 ? 'İkindi' : 'Sabah');
+/** A fight keeps the hour in which it began, although its energy is spent at the start. */
+const fightHour = (): Hour => {
+  const before = s.energy + (s.fight || s.result ? fightCost : 0);
+  return s.late || before <= 2 ? 'night' : before <= maxEnergy() - 2 ? 'evening' : 'day';
+};
 const publicMood = () =>
   s.love >= 20 ? 'Halkın kahramanı' : s.love >= 8 ? 'Sevilen' : s.love <= -8 ? 'Güvenilmez' : 'Yeni yüz';
 const goodwill = () => (s.love >= 20 ? 10 : s.love >= 8 ? 5 : s.love <= -8 ? -8 : 0);
@@ -400,6 +406,7 @@ export {
   effects,
   gain,
   period,
+  fightHour,
   rival,
   val,
   friends,

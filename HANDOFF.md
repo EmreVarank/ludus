@@ -277,6 +277,18 @@ A7 bekliyor: Emre önce Cassius'un yeni hâlini görecek.
 - **Dosya:** Şehre özel kurallar `game.css` içinden silinip `src/hud.css` dosyasına taşındı. Hepsi `.town` altında, taverna ve dövüş etkilenmez.
 - **Kural:** Bu ekranda bulanıklık (`backdrop-filter`) ve sürekli dönen CSS animasyonu kullanma, arkadaki şehir her kare çiziliyor.
 
+### 27 Aralık 2026 · Hafif taverna, arenada kontur, ışık ve vakit
+
+- **Taverna:** Her karede çizilen yüzeyde 4× MSAA kalktı. Son geçiş yalnız kişilerin ve alevlerin kenarını yumuşatır (`room.js`). Intel UHD, gece: 27 ms'den 13 ms'ye.
+- **Kontur:** `src/arena/ink.js` dövüşçüleri bir yüzeye çizer, çizgiyi derinlikten çıkarır, sonra kenarları yumuşatır. Çizgi yakın cismin dışına düşer, içeride olursa ince kolları kaplar. Zemin ve taşlar derinlik yazmaz.
+- **Vuruş efektleri** ayrı bir sahnededir (`above`). Aynı sahneyi ikinci kez çizmek ışıkları her karede değişmiş gösterir ve ilk dövüşe yaklaşık 350 ms donma ekler.
+- **Vakit:** `fightHour` dövüşün başladığı vakti verir, çünkü enerji baştan harcanır. Kayıt biçimi aynı. Çizimler `tools/arena/hours.py` ile gündüz çiziminden üretilir. `arena.webp` veya `seats.webp` değişirse yeniden çalıştır.
+- **Ölçüm:** Intel UHD, 1366×768, vuruş sırasında ortanca 9,5 ms'den 13,1 ms'ye, p95 11,7 ms'den 16,3 ms'ye çıktı. Sınır 16,7 ms, arenaya ağır efekt eklemeden önce yer aç. Ekran 180 Hz'deydi ve bilgisayar kullanımdaydı.
+- **Test:** 162 test, vakit kuralı için bir yenisi. Çevrimdışı oyunda üç vakit, taverna ve şehirden girip biten dövüş denendi.
+- **Açık:** Valeria, ağır zırh ve diğer rakipler yeni konturla incelenmedi. 2B yedekte arka plan vakte uyar, dövüşçülerin ışığı uymaz. Rakip kartı açılır açılmaz dövüşe girilirse yaklaşık 2 saniye donar, eski sürümde de vardı.
+
+**Astra'ya:** `scene.js`, `portico.js`, `terraces.ts` ve `live.ts` değişti. Arena çizimine başlamadan bu sürümü al.
+
 ## Teslim notu şablonu
 
 ```

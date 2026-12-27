@@ -8,7 +8,7 @@ Object.defineProperty(globalThis, 'localStorage', {
 });
 const game = await import('../src/rules.ts');
 const { patrons, scene, answer, guestsOfDay } = await import('../src/tavern/patrons.ts');
-const { shared } = await import('../src/tavern/shared.ts');
+const { shared, compiled } = await import('../src/tavern/shared.ts');
 
 test('Bağlam kopunca o anki ziyaret haber alır, oda sonraki girişte yeniden kurulur', async () => {
   let built = 0,
@@ -66,4 +66,36 @@ test('Seçimden önce yalnızca bedel yazar, kazanç ve kayıp karardan sonra g�
   assert.ok(now.choices.every((c) => !('change' in c)));
   assert.deepEqual(now.choices.map((c) => c.cost), [payoff({ energy: -1 }), payoff({ energy: -1 })]);
   assert.equal(answer(tax, 0).change, payoff({ gold: 20, love: -8 }), 'sonuç karardan sonra tam yazar');
+});
+test('Oda, bütün çizim programları derlenmeden çizilmez ve beklerken oyunu kilitlemez', async () => {
+  let left = 3,
+    pauses = 0;
+  const getUniforms = () => {};
+  const programs = [{ isReady: () => true, getUniforms }, { isReady: () => left <= 0, getUniforms }];
+  const pause = async () => {
+    pauses++;
+    left--;
+  };
+  assert.equal(await compiled(programs, () => false, pause), true);
+  assert.equal(left, -2, 'üç yoklama ve iki program için oyuna sıra verilir');
+  assert.equal(pauses, 5);
+});
+test('Hazır programlar tek karede değil, birer birer kullanıma açılır', async () => {
+  const order = [];
+  const program = (name) => ({ isReady: () => true, getUniforms: () => order.push(name) });
+  const pause = async () => order.push('kare');
+  assert.equal(await compiled([program('a'), program('b')], () => false, pause), true);
+  assert.deepEqual(order, ['a', 'kare', 'b', 'kare']);
+});
+test('Beklerken bırakılan bir program kullanıma açılmaz', async () => {
+  const gone = { isReady: () => true, getUniforms: assert.fail };
+  const programs = [{ isReady: () => true, getUniforms: () => programs.pop() }, gone];
+  assert.equal(await compiled(programs, () => false, async () => {}), true);
+});
+test('Derleme sürerken bağlam koparsa bekleme biter', async () => {
+  let gone = false;
+  const pause = async () => {
+    gone = true;
+  };
+  assert.equal(await compiled([{ isReady: () => null, getUniforms: assert.fail }], () => gone, pause), false);
 });

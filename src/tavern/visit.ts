@@ -7,6 +7,7 @@ import { musicScene } from '../music/player';
 import { counter, door, route, seats, spotBy, type Point } from './layout';
 import { answer, idle, mealPrice, patrons, scene, guestsOfDay, type Guest } from './patrons';
 import { openRoom, type Room } from './room.js';
+import { breath } from './shared';
 
 let root: HTMLElement | undefined,
   room: Room | undefined,
@@ -45,15 +46,28 @@ export function enterTavern() {
     try {
       const opened = await openRoom(() => fail(visit, 'WebGL bağlantısı koptu'));
       if (root !== visit || !visit.isConnected) return;
+      // Short steps, so the page keeps answering while the room is set up.
+      const steps: (() => unknown)[] = [
+        () => opened.setHour(hour()),
+        () => opened.setGuests(guests),
+        () => opened.enter(outfit, door, quiet()),
+        () => opened.ready(),
+      ];
+      for (const step of steps) {
+        await breath();
+        if (root === visit && visit.isConnected) await step();
+        // The player left meanwhile. A newer visit takes the room over as it is.
+        if (root !== visit || !visit.isConnected) {
+          if (!root) opened.leave();
+          return;
+        }
+      }
       room = opened;
       visit.prepend(room.canvas);
-      room.setHour(hour());
-      room.setGuests(guests);
-      room.enter(outfit, door, quiet());
+      refreshTavern();
       room.draw(performance.now());
       visit.querySelector('.opening').remove();
       room.canvas.onclick = (e) => stroll(e);
-      signs();
       walk({ x: 1.05, z: 0.85 }, { x: counter.x, z: -2 }, () => {});
       frame = requestAnimationFrame(loop);
     } catch (error) {

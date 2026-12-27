@@ -2,6 +2,7 @@ import * as T from 'three';
 import { playable, loaded } from './bodies.js';
 import { lighting } from './gladiator.js';
 import { turns } from './turns.js';
+import { succession } from './succession.ts';
 
 let renderer,
   unavailable = false;
@@ -57,6 +58,8 @@ export function preview(host, style, mode = 'body', angle = 0, animated = false)
   if (!host || unavailable || !loaded(style)) return;
   const wardrobe = mode === 'wardrobe',
     interactive = wardrobe || mode === 'body' || mode === 'face';
+  // The panel is written anew on every click. The living model moves over to it.
+  if (wardrobe && active?.adopt?.(host, style, angle, animated)) return;
   if (active && (interactive || !active.canvas.isConnected)) active.dispose();
   const face = mode === 'face',
     small = mode === 'icon',
@@ -93,14 +96,15 @@ export function preview(host, style, mode = 'body', angle = 0, animated = false)
 
   function render() {
     const scene = new T.Scene();
-    let frame, observer, actor;
+    let frame, observer, actor, span;
+    const models = succession();
     const dialog = host.closest('dialog');
     function dispose() {
       cancelAnimationFrame(frame);
       observer?.disconnect();
       dialog?.removeEventListener('close', dispose);
       if (active?.canvas === canvas) active = undefined;
-      actor?.release();
+      models.clear();
       actor = undefined;
     }
     try {
@@ -110,31 +114,38 @@ export function preview(host, style, mode = 'body', angle = 0, animated = false)
         renderer.toneMapping = T.ACESFilmicToneMapping;
         renderer.toneMappingExposure = 1.07;
       }
-      actor = playable(style);
-      if (!actor) return;
-      actor.root.position.x = 0;
-      scene.add(actor.root);
       lighting(scene);
-      const h = style.height;
       const startAngle = close ? 0.14 : 0.34;
       let aim = angle + startAngle;
       const cam = new T.OrthographicCamera(-1, 1, 1, -1, 0.01, 12);
-      const span = close
-        ? (style.gear[2] ? 0.65 : small ? 0.442 : 0.51) * h
-        : wardrobe || mode === 'mini'
-          ? (style.gear[2] === 2 ? 2.08 : 1.88) * h
-          : 2.09;
-      cam.zoom = 2 / span;
-      cam.updateProjectionMatrix();
       const t0 = performance.now();
       let last = -100,
         visible = true;
       const socket = new T.Vector3();
+      function dress(look) {
+        const next = playable(look);
+        if (!next) return;
+        if (actor) actor.root.visible = false;
+        actor = next;
+        style = look;
+        actor.root.position.x = 0;
+        scene.add(actor.root);
+        span = close
+          ? (style.gear[2] ? 0.65 : small ? 0.442 : 0.51) * style.height
+          : wardrobe || mode === 'mini'
+            ? (style.gear[2] === 2 ? 2.08 : 1.88) * style.height
+            : 2.09;
+        cam.zoom = 2 / span;
+        cam.updateProjectionMatrix();
+        draw(performance.now());
+        return { drop: next.release };
+      }
       function draw(now) {
         last = now;
         const t = animated ? (now - t0) / 1000 : 0;
         actor.pose('Display', t % 3.6, 1, t);
         actor.helmet.getWorldPosition(socket);
+        const h = style.height;
         const y = close ? socket.y - (style.gear[2] ? -0.012 : 0.042) * h : span * 0.465;
         const x = close ? socket.x : 0.027;
         cam.position.set(x + 5 * Math.cos(aim), y + (close ? 0.09 : 0.31), 5 * Math.sin(aim));
@@ -144,7 +155,8 @@ export function preview(host, style, mode = 'body', angle = 0, animated = false)
         c.clearRect(0, 0, size, size);
         c.drawImage(renderer.domElement, 0, 0);
       }
-      draw(t0);
+      models.show(JSON.stringify(style), () => dress(style));
+      if (!actor) return;
       host.replaceChildren(canvas);
       if (!interactive) {
         dispose();
@@ -155,19 +167,41 @@ export function preview(host, style, mode = 'body', angle = 0, animated = false)
       if (!wardrobe && !animated) return dispose();
       active = { canvas, dispose };
       dialog?.addEventListener('close', dispose);
-      if (wardrobe)
-        controls(host, canvas, (delta) => {
+      if (wardrobe) {
+        const rotate = (delta) => {
           aim += delta;
           dialog.dataset.angle = String(aim - startAngle);
           draw(performance.now());
-        });
+        };
+        controls(host, canvas, rotate);
+        active.adopt = (place, look, turn, moving) => {
+          if (moving !== animated || place.closest('dialog') !== dialog) return false;
+          originals.set(canvas, [...place.childNodes]);
+          place.replaceChildren(canvas);
+          controls(place, canvas, rotate);
+          if (aim !== turn + startAngle) {
+            aim = turn + startAngle;
+            draw(performance.now());
+          }
+          models.show(JSON.stringify(look), () => {
+            try {
+              return dress(look);
+            } catch (e) {
+              dispose();
+              disablePreviews();
+              console.warn('Karakterin çizimi kullanılıyor.', e);
+            }
+          });
+          return true;
+        };
+      }
       if (animated) {
         observer = new IntersectionObserver(([entry]) => {
           visible = entry.isIntersecting;
         });
-        observer.observe(host);
+        observer.observe(canvas);
         function tick(now) {
-          if (!host.isConnected || !host.contains(canvas)) return dispose();
+          if (!canvas.isConnected) return dispose();
           if (visible && now - last >= 30) draw(now);
           frame = requestAnimationFrame(tick);
         }

@@ -1,5 +1,6 @@
 import type { Drill } from './motion';
 import type { Shot } from './exchange';
+import type { Hour } from '../model';
 export interface Outfit {
   dye: string;
   metal: string;
@@ -32,6 +33,7 @@ export interface Direction {
   floor?: number;
   crown?: number;
   occupancy?: number;
+  hour?: Hour;
 }
 export function mount(
   canvas: HTMLCanvasElement,
