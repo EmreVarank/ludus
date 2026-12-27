@@ -1,7 +1,10 @@
 import { cinemaMarkup } from './cinema';
+import type { PersonKey } from './people';
+import { firm } from './ties';
 import { place, shunned, side, steps } from './karma';
 import {
   s,
+  tie,
   audience,
   gatePay,
   publicMood,
@@ -261,8 +264,12 @@ const venues: Record<string, [number, string, string]> = {
 };
 function storefront(id: string, revisit: boolean) {
   const [, n, line] = venues[id];
+  const own = tie(n.toLowerCase() as PersonKey);
   let quote = line;
-  if (shunned(s.love)) quote = 'Ne alacaksan al, çabuk ol. Seninle görünmek istemiyorum.';
+  if (own <= -firm) quote = 'Yüzün var da mı geldin? Bana yaptığını unutmadım.';
+  else if (own < 0) quote = 'Sana kırgınım. Yine de tezgâhım açık.';
+  else if (own >= firm) quote = s.name + ', dostum! Ne konuşurlarsa konuşsunlar, ben seni bilirim.';
+  else if (shunned(s.love)) quote = 'Ne alacaksan al, çabuk ol. Seninle görünmek istemiyorum.';
   else if (side(s.love) < 0) quote = 'Meydan senin yaptıklarını konuşuyor. Sana güvenmem için zaman lazım.';
   else if (side(s.love) >= 2) quote = s.name + '! Mahallenin kapısı sana her zaman açık.';
   else if (s.fame >= 80) quote = 'Dışarıdaki kalabalığı duydun mu? Hepsi seni görmek için geldi!';

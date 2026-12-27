@@ -385,7 +385,7 @@ const refusal = (t: number) =>
   ' sana satmıyor. ' +
   // A personal grudge is mended in person, a bad name in the city.
   (tie(smith(t)) <= -firm
-    ? 'Sana küs, önce gönlünü al.'
+    ? 'Sana küs. ' + mend(smith(t))
     : toTrust(s.love) + ' iyilik puanı daha kazanırsan fikri değişir.');
 function town() {
   // Inside the tavern, only the signs over the room change.

@@ -1613,6 +1613,10 @@ dialog.bill {
 .tie.cold em {
   color: #ff9d87;
 }
+.refusal .btn {
+  display: inline-flex;
+  margin: 0.4rem 0 0;
+}
 .tie-change {
   color: #ffdc8d;
   white-space: nowrap;
