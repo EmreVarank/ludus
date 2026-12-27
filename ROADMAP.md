@@ -101,7 +101,7 @@ Kaynak kapsamı `README.md`, giriş ve yapılandırma, `src/` altındaki 12 Type
 
 ### Ses efektleri
 
-- [x] **27 Aralık 2026 · Dövüş sesleri.** Kılıç, kalkan, ete isabet, erkek ve kadın bağırması temas anında çalıyor. Aynı ses düzeyini ve M kısayolunu müzikle paylaşıyor. Az harekette ve 2D yedekte de çalışıyor. Çevrimdışı pakete 0,13 MB ekledi.
+- [x] **27 Aralık 2026 · Dövüş sesleri.** Kılıç, kalkan, ete isabet, erkek ve kadın bağırması temas anında çalıyor. Bağırma yalnızca isabet eden ağır vuruşta. Aynı ses düzeyini ve M kısayolunu müzikle paylaşıyor. Az harekette ve 2D yedekte de çalışıyor. Çevrimdışı pakete 0,13 MB ekledi.
 - [ ] Yayından önce ElevenLabs planının ticari kullanım ve atıf koşulunu doğrula.
 
 ### P0 · Geri dönüş ve kayıt koruması

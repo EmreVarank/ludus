@@ -19,7 +19,7 @@ Terminalin verdiği yerel adresi açın. Geliştirme sunucusu ile çevrimdışı
 
 Oyun temayı Web Audio ile çevrimdışı çalar. Gece vurmalılar hafifler. Arenada **Kum ve Tunç** başlar. Boru ve davulların öne çıktığı 67 saniyelik bu beste tur değiştiğinde kesilmez. Dövüş sonunda şehir teması sonraki ölçüden devam eder. Bağlantıdaki MP3 gündüz düzenlemesini dinlemek içindir.
 
-Dövüşte engellenen darbede savunanın kalkanı, kalkanı yoksa kılıcı duyulur. Hasar alan erkek ya da kadın sesiyle bağırır.
+Dövüşte engellenen darbede savunanın kalkanı, kalkanı yoksa kılıcı duyulur. Hafif isabet kısa ve ince, ağır isabet tok duyulur. Yalnızca ağır vuruş yiyen erkek ya da kadın sesiyle bağırır.
 
 ## Şehir ve dövüş
 

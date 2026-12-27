@@ -7,6 +7,8 @@ export type Beat = {
   amount: number;
   critical: boolean;
   type: 'heal' | 'magic' | 'blade' | 'block';
+  /** The blow of a heavy move. A riposte is never one. */
+  heavy?: boolean;
 };
 export type Shot = {
   move: Drill;
@@ -49,6 +51,7 @@ export function exchange(index: number, plan: string, fx: TurnEffect, won: boole
         amount: target ? fx.hit : fx.damage,
         critical: !!target && fx.critical,
         type: held && e.kind !== 'riposte' ? 'block' : 'blade',
+        heavy: kind === 'heavy' && e.kind !== 'riposte',
       });
     }
   }
