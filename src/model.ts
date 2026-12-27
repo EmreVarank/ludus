@@ -157,13 +157,13 @@ export interface Scene {
   hero: number;
   hp: number[];
   caps: number[];
-  bars: NodeListOf<Element>;
+  bars: NodeListOf<HTMLElement>;
   actions: Element;
   tip: Element;
   calm: boolean;
   plate: number;
   plateCap: number;
-  plateBar: Element | null;
+  plateBar: HTMLElement | null;
   kits: Kit[];
   /** The rival's shield is broken. */
   split?: boolean;

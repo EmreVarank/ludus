@@ -36,6 +36,8 @@ Bu sonuçlar sınırsız ek gelir, yüksek ligler veya daha uzun döngüler içi
 
 **27 Aralık 2026 · Zırh barı** — Gövde, miğfer, bilek, çizme ve kalkan savunma veya diğer bonuslarına ek olarak seviyeyle artan zırh puanı verir. Dövüşte hasar önce bu barı azaltır. Zırh her dövüşte dolar, merhem onu onarmaz. Rakiplerin zırh barı yok, pantolon yuvası da yok. Oyuncu güçlendiği için Selene'nin saldırısı 44'ten 48'e çıktı. Yapı başına 1.000 dövüşte durumsal bot Selene'yi %89,7, Umbra'yı %89,6, Aurelius'u %87,8 yeniyor. 150 dövüşlük döngü taramasında Umbra %66 göründü, 2.000 dövüşte en güçlü döngü %54,3 çıktı. Kare süresi değişmedi: beklerken ortanca 34,7 ms, hamlede 13,8 ms.
 
+**27 Aralık 2026 · Eğik barlar** — Emre dört taslaktan eğik barları seçti. Dövüşte ahşap paneller kalktı. İsim can barının yanında, odak ve denge zırh barının altında. Alınan hasar barda kısa süre açık renk kalıyor. Dikey telefonda isim barın üstünde.
+
 ## 1. Bugün çalışan oyun
 
 | Sistem | Doğrulanan davranış | Sınır |

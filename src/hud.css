@@ -643,21 +643,144 @@
   }
 }
 
-/* Armour points take the blows before health does. */
-.plateRow {
+/* Slanted bars over the arena, without a panel. Armour takes the blows before health does. */
+.duelHUD::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: -4vh -6% auto;
+  height: 32vh;
+  background: linear-gradient(#140405d9, #14040500);
+  pointer-events: none;
+}
+.duelHUD section {
+  width: 43%;
+  padding: 0;
+  background: none;
+  border: 0;
+  box-shadow: none;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.34em;
+  text-align: left;
+}
+.duelHUD section:last-child {
+  align-items: flex-end;
+  text-align: right;
+}
+.duelHUD {
+  align-items: flex-start;
+}
+.vital {
   display: flex;
   align-items: center;
-  gap: 0.5em;
+  gap: 0.7em;
+  width: 100%;
 }
-.plateRow span {
-  font-size: 0.76em;
-  color: #c9d3dc;
+section:last-child > .vital {
+  flex-direction: row-reverse;
 }
-.duelHUD .plateRow .bar {
-  flex: 1;
-  height: 0.84em;
-  margin: 0 0 0.2em;
+.vital strong {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
-.plateRow .bar div {
-  background: linear-gradient(#dfe8ee, #8b9dab 48%, #55656f);
+.duelHUD .bar {
+  position: relative;
+  flex: none;
+  box-sizing: border-box;
+  width: 65%;
+  height: 1.5em;
+  margin: 0;
+  overflow: hidden;
+  background: #1a0a0ccc;
+  border: 0;
+  border-radius: 0.2em;
+  box-shadow: 0 0 0 2px #ffe9bdb0, 0 3px 9px #000a;
+  transform: skewX(-20deg);
+}
+.duelHUD .bar.plate {
+  width: 51%;
+  height: 1.1em;
+}
+.duelHUD .bar::before,
+.duelHUD .bar > div {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 0;
+  height: auto;
+  border-radius: 0;
+  box-shadow: none;
+}
+.duelHUD .bar::before {
+  width: var(--fill);
+  background: #fff0c4;
+  transition: width 0.45s 0.3s ease-in;
+}
+.duelHUD .bar > div {
+  background: linear-gradient(#ff8a78, #e0202b 38%, #a50f1e 62%, #d92a35);
+}
+.duelHUD .bar.plate > div {
+  background: linear-gradient(#fff, #c4ced9 40%, #7f8b99 60%, #dfe6ed);
+}
+.duelHUD .bar > b {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: 0.82em;
+  line-height: 1;
+  color: #fff;
+  text-shadow: 0 1px 3px #000;
+  -webkit-text-stroke: 0.24em #1a0a0c;
+  paint-order: stroke fill;
+  transform: skewX(20deg);
+}
+.duelHUD .bar.plate > b {
+  font-size: 0.7em;
+}
+.calm .duelHUD .bar::before {
+  transition: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .duelHUD .bar::before {
+    transition: none;
+  }
+}
+.duelHUD section .focus {
+  justify-content: flex-start;
+  margin: 0;
+  text-shadow: 0 1px 3px #000;
+}
+.duelHUD .note {
+  width: max-content;
+  max-width: 100%;
+}
+.duelHUD section:last-child .note {
+  left: auto;
+}
+@media (max-aspect-ratio: 1/1) {
+  /* No room beside the bar, so the name sits right above it. */
+  .duelHUD section {
+    width: 40%;
+  }
+  .duelHUD section > .vital {
+    flex-direction: column-reverse;
+    align-items: inherit;
+    gap: 0.25em;
+  }
+  .duelHUD .vital .bar {
+    width: 100%;
+  }
+  .duelHUD .bar.plate {
+    width: 80%;
+  }
+  .duelHUD .note {
+    width: auto;
+    max-width: none;
+    left: 0 !important;
+  }
 }
