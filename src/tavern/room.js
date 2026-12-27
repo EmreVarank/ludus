@@ -165,7 +165,8 @@ async function build(lost) {
   };
   const backdrop = sheet(),
     firelight = new T.WebGLRenderTarget(4, 4, { samples: 4, type: T.HalfFloatType }),
-    picture = sheet();
+    // Redrawn every frame. Multisampling here doubled the GPU time, so `finish` smooths the edges instead.
+    picture = sheet({ samples: 0 });
   const value = (value) => ({ value });
   const quad = (material) => {
     const mesh = new T.Mesh(new T.PlaneGeometry(2, 2), material),
@@ -184,7 +185,7 @@ async function build(lost) {
     fragmentShader: `varying vec2 p;uniform sampler2D base,glow,depth;uniform float pulse;uniform vec4 part;
       void main(){
         vec2 q=part.xy+p*part.zw;
-        gl_FragColor=vec4(texture2D(base,q).rgb+texture2D(glow,q).rgb*pulse,1.);
+        gl_FragColor=vec4(texture2D(base,q).rgb+texture2D(glow,q).rgb*pulse,0.);
         gl_FragDepth=texture2D(depth,q).x;
       }`,
   });
@@ -199,12 +200,31 @@ async function build(lost) {
       // 1/z is linear across a flat surface, so its second difference marks only folds and outlines.
       float inv(vec2 q){float d=texture2D(depth,q).x;return mix(1./planes.x,1./planes.y,d);}
       float fold(vec2 d,float c){float k=inv(p+d)+inv(p-d)-2.*c;return max(max(0.,-k),.6*max(0.,k))/c;}
+      // Only people and flames leave alpha. The room's own edges were smoothed when it was baked.
+      vec4 tap(vec2 q){vec4 t=texture2D(picture,q);return vec4(t.rgb/(1.+max(t.r,max(t.g,t.b))),t.a);}
+      float grey(vec3 t){return dot(t,vec3(.299,.587,.114));}
+      vec3 smoothed(){
+        vec4 m=tap(p),nw=tap(p-texel*.5),ne=tap(p+texel*vec2(.5,-.5)),sw=tap(p+texel*vec2(-.5,.5)),se=tap(p+texel*.5);
+        vec3 col=m.rgb;
+        float a=grey(nw.rgb),b=grey(ne.rgb),c=grey(sw.rgb),d=grey(se.rgb),e=grey(col);
+        float low=min(e,min(min(a,b),min(c,d))),high=max(e,max(max(a,b),max(c,d)));
+        if(nw.a+ne.a+sw.a+se.a>0.&&high-low>max(.02,high*.1)){
+          // Blend along the edge, never across it.
+          vec2 dir=vec2(c+d-a-b,a+c-b-d);
+          dir=clamp(dir/(min(abs(dir.x),abs(dir.y))+max((a+b+c+d)*.03,.008)),-8.,8.)*texel;
+          vec3 near=.5*(tap(p-dir/6.).rgb+tap(p+dir/6.).rgb);
+          vec3 far=.5*near+.25*(tap(p-dir*.5).rgb+tap(p+dir*.5).rgb);
+          float g=grey(far);
+          col=g<low||g>high?near:far;
+        }
+        return col/max(1.-max(col.r,max(col.g,col.b)),1e-3);
+      }
       void main(){
         float c=inv(p);
         float e=max(fold(vec2(texel.x,0.),c),fold(vec2(0.,texel.y),c));
         e=max(e,.8*max(fold(texel,c),fold(vec2(texel.x,-texel.y),c)));
         float line=smoothstep(.0035,.016,e)*.86*smoothstep(.07,.16,c);
-        vec3 col=texture2D(picture,p).rgb;
+        vec3 col=smoothed();
         col=mix(col,col*vec3(.1,.055,.07),line);
         col*=1.-.62*smoothstep(.32,.86,length((p-vec2(.5,.52))*vec2(1.,.9)));
         gl_FragColor=vec4(col,1.);
